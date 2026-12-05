@@ -23,4 +23,21 @@ O APK leva o app inteiro dentro dele, então funciona sem internet.
 2. Se mudou JS ou JSON, suba o número em `CACHE_NAME` no `www/sw.js` (ex.: `lexis-engine-v5`).
 3. Faça push na `main`. Em alguns minutos sai um novo APK em Releases e o site é atualizado.
 
+## Gerar o APK no computador (Android Studio)
+
+1. Instale as dependências e copie o app para o projeto Android: `npm install` e depois `npx cap sync android` (o Capacitor 9 pede Node 24 ou mais novo).
+2. Crie `android/keystore.properties` (não vai para o git) apontando para a chave:
+
+   ```
+   storeFile=C:/caminho/para/lexis-release.keystore
+   storePassword=...
+   keyAlias=lexis
+   keyPassword=...
+   ```
+
+3. Abra a pasta `android/` no Android Studio e use *Build > Generate App Bundles or APKs > Build APK(s)* com a variante `release`, ou rode `gradlew.bat assembleRelease` dentro de `android/`.
+4. O APK sai em `android/app/build/outputs/apk/release/app-release.apk`.
+
+O `versionCode` é o número de commits do repositório, então cada commit novo gera uma versão que o Android aceita instalar por cima da anterior.
+
 O APK é assinado com uma chave guardada nos segredos do repositório (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). Mantenha uma cópia dessa chave: sem ela, o Android não aceita atualizar o app já instalado.

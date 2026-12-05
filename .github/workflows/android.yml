@@ -17,36 +17,45 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v5
         with:
-          node-version: 24
-          cache: npm
-
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-
-      # O runner ubuntu-latest já traz o Android SDK (ANDROID_HOME); o Gradle baixa o que faltar.
-      - name: Instalar dependências
-        run: npm ci
-
-      - name: Copiar o app (www/) para o projeto Android
-        run: npx cap sync android
+          fetch-depth: 0  # histórico completo: o versionCode é o número de commits
 
       - name: Preparar chave de assinatura
+        id: chave
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
             echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::error::Segredo ANDROID_KEYSTORE_BASE64 não configurado." && exit 1
+            echo "::notice::Segredos de assinatura não configurados: APK não gerado aqui (gere localmente no Android Studio)."
           fi
 
+      - uses: actions/setup-node@v5
+        if: steps.chave.outputs.ok == 'true'
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        if: steps.chave.outputs.ok == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # O runner ubuntu-latest já traz o Android SDK (ANDROID_HOME); o Gradle baixa o que faltar.
+      - name: Instalar dependências
+        if: steps.chave.outputs.ok == 'true'
+        run: npm ci
+
+      - name: Copiar o app (www/) para o projeto Android
+        if: steps.chave.outputs.ok == 'true'
+        run: npx cap sync android
+
       - name: Compilar APK
+        if: steps.chave.outputs.ok == 'true'
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -58,15 +67,17 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/lexis-engine.apk"
 
       - uses: actions/upload-artifact@v4
+        if: steps.chave.outputs.ok == 'true'
         with:
           name: lexis-engine-apk
           path: lexis-engine.apk
 
       - name: Publicar na página de Releases
+        if: steps.chave.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0.${{ github.run_number }}"
+          TAG="v1.0.$(git rev-list --count HEAD)"
           gh release create "$TAG" lexis-engine.apk \
             --title "Lexis Engine $TAG" \
             --notes "APK gerado automaticamente a partir do commit ${{ github.sha }}. Baixe lexis-engine.apk no celular Android e abra para instalar." \

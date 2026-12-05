@@ -7,15 +7,41 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def commitCount() {
+    try {
+        def out = providers.exec { commandLine "git", "rev-list", "--count", "HEAD" }.standardOutput.asText.get().trim()
+        return out.toInteger()
+    } catch (Exception ignored) {
+        return 1
+    }
+}
+
+def signing = [:]
+def signingProps = rootProject.file("keystore.properties")
+if (signingProps.exists()) {
+    def p = new Properties()
+    signingProps.withInputStream { p.load(it) }
+    signing.storeFile = p.getProperty("storeFile")
+    signing.storePassword = p.getProperty("storePassword")
+    signing.keyAlias = p.getProperty("keyAlias")
+    signing.keyPassword = p.getProperty("keyPassword")
+} else if (System.getenv("ANDROID_KEYSTORE_PATH")) {
+    signing.storeFile = System.getenv("ANDROID_KEYSTORE_PATH")
+    signing.storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    signing.keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+    signing.keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+}
+
 android {
     namespace = "io.github.sturtew.lexis"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "io.github.sturtew.lexis"
         minSdkVersion rootProject.ext.minSdkVersion
-        // Cada build do GitHub Actions ganha um versionCode maior, para o Android aceitar a atualização.
-        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer)
-        versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        // versionCode = número de commits do repositório: sobe a cada commit, seja o build
+        // local (Android Studio) ou no GitHub Actions, então o Android sempre aceita a atualização.
+        versionCode commitCount()
+        versionName "1.0." + commitCount()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -25,19 +51,19 @@ android {
     }
     signingConfigs {
         release {
-            // A chave de assinatura vem dos segredos do repositório (ver .github/workflows/android.yml).
-            def ks = System.getenv("ANDROID_KEYSTORE_PATH")
-            if (ks) {
-                storeFile file(ks)
-                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            // SEMPRE a mesma chave (lexis-release.keystore): sem ela o Android recusa a atualização.
+            // Local: android/keystore.properties (fora do git). CI: segredos do repositório.
+            if (signing.storeFile) {
+                storeFile file(signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.keyPassword
             }
         }
     }
     buildTypes {
         release {
-            if (System.getenv("ANDROID_KEYSTORE_PATH")) {
+            if (signing.storeFile) {
                 signingConfig signingConfigs.release
             }
             minifyEnabled true
