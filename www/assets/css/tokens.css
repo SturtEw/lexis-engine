@@ -138,10 +138,11 @@
   --touch-target-md: 48px;    /* Android */
 
   /* ===== SAFE AREAS ===== */
-  --safe-top: env(safe-area-inset-top, 0);
-  --safe-bottom: env(safe-area-inset-bottom, 0);
-  --safe-left: env(safe-area-inset-left, 0);
-  --safe-right: env(safe-area-inset-right, 0);
+  /* Capacitor (insetsHandling "css") injeta --safe-area-inset-*; senão usa env() */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
 
   /* ===== HEADER / TABBAR HEIGHTS ===== */
   --header-height: 56px;
@@ -214,6 +215,7 @@
 
 /* Explicit light theme override */
 [data-theme="light"] {
+  color-scheme: light;
   --color-primary: #4F46E5;
   --color-primary-hover: #4338CA;
   --color-primary-active: #3730A3;
@@ -258,6 +260,7 @@
 
 /* Explicit dark theme override */
 [data-theme="dark"] {
+  color-scheme: dark;
   --color-primary: #818CF8;
   --color-primary-hover: #A5B4FC;
   --color-primary-active: #6366F1;
