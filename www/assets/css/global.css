@@ -301,6 +301,138 @@ textarea::placeholder {
   -webkit-overflow-scrolling: touch;
 }
 
+/* ===== BARRA DE NAVEGAÇÃO INFERIOR (fixa) ===== */
+.app-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  height: calc(var(--tabbar-height) + var(--safe-bottom));
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.app-tabbar[hidden] {
+  display: none;
+}
+
+.tab-item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--touch-target-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-1);
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--transition-fast);
+}
+
+.tab-item::before {
+  /* Pílula atrás do ícone da aba ativa */
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 56px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  opacity: 0;
+  transform: translateX(-50%) scaleX(0.6);
+  transition: opacity var(--transition-normal), transform var(--transition-normal);
+}
+
+.tab-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.tab-label {
+  position: relative;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 1.2;
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.tab-item:hover {
+  color: var(--color-primary);
+}
+
+.tab-item.active,
+.tab-item[aria-selected="true"] {
+  color: var(--color-primary);
+}
+
+.tab-item.active::before,
+.tab-item[aria-selected="true"]::before {
+  opacity: 0.16;
+  transform: translateX(-50%) scaleX(1);
+}
+
+.tab-item.active .tab-label,
+.tab-item[aria-selected="true"] .tab-label {
+  font-weight: var(--font-weight-bold, 700);
+}
+
+.tab-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -4px;
+  border-radius: var(--radius-lg);
+}
+
+.tab-badge {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 8px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-error, #DC2626);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.tab-badge[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-item,
+  .tab-item::before {
+    transition: none;
+  }
+}
+
+/* Sem barra inferior (onboarding, lição, prova): toasts descem */
+.app-tabbar[hidden] ~ .toast-container {
+  bottom: calc(var(--space-4) + var(--safe-bottom));
+}
+
 /* ===== TOAST CONTAINER ===== */
 .toast-container {
   position: fixed;

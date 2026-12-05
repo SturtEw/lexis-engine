@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexis-engine-v8';
+const CACHE_NAME = 'lexis-engine-v9';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -77,6 +77,12 @@ async function fetchHandler(event) {
 
   if (request.method !== 'GET') {
     return fetch(request);
+  }
+
+  // version.json muda a cada build do APK: sempre da rede primeiro
+  if (url.origin === location.origin && url.pathname.endsWith('/version.json')) {
+    event.respondWith(networkFirstStrategy(request));
+    return;
   }
 
   if (url.origin === location.origin) {
