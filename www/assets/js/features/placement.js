@@ -8,7 +8,7 @@
 import { state } from '../core/state.js';
 import { router } from '../core/router.js';
 import { bankQuestions } from './question-bank.js';
-import { renderQuestion, bindQuestion, isCorrect, isValidQuestion, questionTitle, escapeHtml } from './question-kit.js';
+import { applyQuestionPrefs, renderQuestion, bindQuestion, isCorrect, isValidQuestion, questionTitle, escapeHtml } from './question-kit.js';
 import { canonicalCategory, categoryLabel, categoryInfo } from './diagnostics.js';
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -71,7 +71,7 @@ function renderPlacementView(container) {
     if (!q) { finishPlacement(); return; }
     asked[currentQuestionIndex] = q;
   }
-  const question = asked[currentQuestionIndex];
+  const question = applyQuestionPrefs(asked[currentQuestionIndex]);
   const isLast = currentQuestionIndex === TOTAL_QUESTIONS - 1;
   const progress = ((currentQuestionIndex + 1) / TOTAL_QUESTIONS) * 100;
 

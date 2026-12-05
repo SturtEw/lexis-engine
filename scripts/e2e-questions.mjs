@@ -7,7 +7,10 @@
  *    including the "Anterior" button keeping the answer
  * Fails on any "não suportado", invalid question, page error or wrong grading.
  *
- * Usage: node scripts/e2e-questions.mjs [--shots <dir>]
+ * Usage: node scripts/e2e-questions.mjs [--shots <dir>] [--skip-listening]
+ *   --skip-listening: aluno com "Pular questões de escuta" ligado no Perfil.
+ *   Nenhuma questão de escuta pode aparecer; cada uma vira "order" e precisa
+ *   ser aceita, com 100% nas provas.
  * Needs: playwright (require('playwright') resolvable) and python3 for the static server.
  */
 import { spawn } from 'node:child_process';
@@ -27,6 +30,8 @@ if (shotsDir) mkdirSync(shotsDir, { recursive: true });
 const { QUESTION_BANK } = await import(pathToFileURL(join(root, 'assets/js/features/question-bank.js')));
 const curriculum = JSON.parse(readFileSync(join(root, 'assets/data/curriculum.json'), 'utf8'));
 
+const skipListening = process.argv.includes('--skip-listening');
+const { listenToWritten } = await import(pathToFileURL(join(root, 'assets/js/features/question-kit.js')));
 const known = [];
 Object.values(QUESTION_BANK).forEach(list => known.push(...list));
 const lessons = [];
@@ -41,6 +46,10 @@ for (const [domainId, domain] of Object.entries(curriculum.domains)) {
       }));
     }
   }
+}
+
+if (skipListening) {
+  known.filter(k => k.type === 'listen').forEach(k => known.push(listenToWritten(JSON.parse(JSON.stringify(k)))));
 }
 
 const PORT = 8000 + Math.floor(Math.random() * 900);
@@ -77,7 +86,7 @@ async function boot(stateOverrides, hash) {
       user: { name: 'Teste', domainId: 'tech', interactionMode: 'speaking' },
       level: 'A1', module: 0, lesson: 0, ...s
     }));
-  }, stateOverrides);
+  }, skipListening ? { skipListening: true, ...stateOverrides } : stateOverrides);
   await page.reload();
   await page.waitForTimeout(300);
   // Same path as tapping in the app: a hash change after startup.
@@ -231,8 +240,11 @@ await browser.close();
 server.kill();
 
 console.log('\nTipos vistos:', JSON.stringify({ placement: seenTypes.placement, lesson: seenTypes.lesson, exam: seenTypes.exam }));
-for (const t of ['mcq', 'fill', 'order', 'correct', 'listen']) {
+for (const t of ['mcq', 'fill', 'order', 'correct', ...(skipListening ? [] : ['listen'])]) {
   if (!seenTypes.lesson[t]) fail(`nenhuma lição testou o tipo ${t}`);
+}
+if (skipListening && (seenTypes.lesson.listen || seenTypes.exam.listen || seenTypes.placement.listen)) {
+  fail('com "Pular questões de escuta" ligado ainda apareceu questão de escuta');
 }
 if (!seenTypes.exam.write) fail('nenhuma prova testou o tipo write (produção)');
 for (const t of ['mcq', 'fill', 'order', 'correct']) {

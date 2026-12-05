@@ -7,10 +7,22 @@
  * No navegador usa a Web Speech API.
  */
 
+import { state } from '../core/state.js';
+
 let availableVoices = [];
 let preferredVoice = null;
 
 const LANG = 'en-US';
+
+/** Velocidades da fala (Perfil > Áudio). "slow" do botão tartaruga = 'slower'. */
+export const SPEECH_RATES = { normal: 0.9, slow: 0.65, slower: 0.45 };
+
+/** Velocidade escolhida no Perfil; options.slow força a mais lenta. */
+export function speechRate(options = {}) {
+  if (options.rate) return options.rate;
+  if (options.slow) return SPEECH_RATES.slower;
+  return SPEECH_RATES[state.get('audioRate')] || SPEECH_RATES.normal;
+}
 
 function nativePlugin() {
   const cap = window.Capacitor;
@@ -71,7 +83,7 @@ export class TTS {
   static async speak(text, options = {}) {
     const clean = this.speakable(text);
     if (!clean) return;
-    const rate = options.rate || 0.9;
+    const rate = speechRate(options);
 
     const native = nativePlugin();
     if (native) {
