@@ -17,6 +17,7 @@ import { renderExam } from './features/exam.js';
 import { renderPlacement } from './features/placement.js';
 import { initTabs } from './ui/tabs.js';
 import { showToast } from './ui/components.js';
+import { checkForUpdate } from './features/updater.js';
 
 // Global error handler
 window.addEventListener('error', (e) => {
@@ -71,6 +72,9 @@ async function initApp() {
     renderRoute(route, params);
 
     console.log('Lexis Engine initialized');
+
+    // 7. No APK Android: verifica se há versão nova publicada no GitHub
+    setTimeout(() => checkForUpdate(), 3000);
   } catch (e) {
     console.error('App initialization failed:', e);
     document.getElementById('app').innerHTML = `
