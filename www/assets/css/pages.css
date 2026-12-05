@@ -379,6 +379,8 @@
 }
 
 .exercise-fill-input {
+  color: var(--color-foreground);
+  background: var(--color-surface);
   width: 100%;
   padding: var(--space-3) var(--space-4);
   font-size: var(--text-lg);
@@ -826,6 +828,8 @@
 }
 
 .exam-fill-input {
+  color: var(--color-foreground);
+  background: var(--color-surface);
   width: 100%;
   padding: var(--space-3) var(--space-4);
   font-size: var(--text-lg);
@@ -842,6 +846,8 @@
 }
 
 .exam-write-textarea {
+  color: var(--color-foreground);
+  background: var(--color-surface);
   width: 100%;
   min-height: 120px;
   padding: var(--space-4);

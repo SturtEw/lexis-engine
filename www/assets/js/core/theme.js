@@ -65,6 +65,14 @@ export class Theme {
       const primaryColor = resolved === 'dark' ? '#818CF8' : '#4F46E5';
       metaThemeColor.setAttribute('content', primaryColor);
     }
+
+    // App Android (Capacitor): ícones da barra de status legíveis no tema atual
+    try {
+      const bars = window.Capacitor?.Plugins?.SystemBars;
+      if (bars?.setStyle) {
+        bars.setStyle({ style: resolved === 'dark' ? 'DARK' : 'LIGHT' }).catch(() => {});
+      }
+    } catch (_) { /* fora do app nativo */ }
   }
 
   get current() {
