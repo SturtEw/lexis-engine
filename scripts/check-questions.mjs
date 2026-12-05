@@ -14,6 +14,9 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'www');
 const kit = await import(pathToFileURL(join(root, 'assets/js/features/question-kit.js')));
 const { QUESTION_BANK } = await import(pathToFileURL(join(root, 'assets/js/features/question-bank.js')));
+const { CATEGORY_CODES } = await import(pathToFileURL(join(root, 'assets/js/features/diagnostics.js')));
+const { buildCurriculum, DOMAINS } = await import(pathToFileURL(join(root, '..', 'scripts/build-curriculum.mjs')));
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const problems = [];
 const counts = {};
@@ -27,6 +30,7 @@ function check(q, where) {
     problems.push(`${where}: ${issues.join('; ')}\n    ${JSON.stringify(q?.prompt)}`);
     return;
   }
+  if (!CATEGORY_CODES.includes(q.category)) problems.push(`${where}: categoria "${q.category}" fora da matriz (${CATEGORY_CODES.join(', ')})`);
   const html = kit.renderQuestion({ ...q });
   if (!html.trim() || html.includes('qk-invalid')) problems.push(`${where}: não renderiza`);
   // The expected answer must grade as correct.
@@ -35,9 +39,25 @@ function check(q, where) {
     fill: { text: q.answer },
     listen: { text: q.audioText || q.answer },
     order: { words: q.answer },
-    correct: { wordIndex: q.errorIndex ?? 0, text: q.answer }
+    correct: { wordIndex: q.errorIndex ?? 0, text: q.answer },
+    write: { text: q.answer }
   }[q.type];
-  if (!kit.isCorrect(q, right)) problems.push(`${where}: a resposta certa não é aceita`);
+  if (!kit.isCorrect(q, right)) {
+    const extra = q.type === 'write' ? ` (faltam: ${JSON.stringify(kit.writeReport(q, q.answer))})` : '';
+    problems.push(`${where}: a resposta certa não é aceita${extra}`);
+  }
+  // A wrong answer must not be accepted.
+  const wrongFor = {
+    mcq: () => ({ index: (q.answer + 1) % q.options.length }),
+    fill: () => ({ text: 'xyz' }),
+    listen: () => ({ text: 'xyz' }),
+    order: () => ({ words: [...q.answer].reverse() }),
+    correct: () => ({ wordIndex: q.errorIndex ?? 0, text: 'xyz' }),
+    write: () => ({ text: 'ok' })
+  };
+  const wrong = wrongFor[q.type]();
+  const reversedSame = q.type === 'order' && [...q.answer].reverse().join(' ') === q.answer.join(' ');
+  if (!reversedSame && kit.isCorrect(q, wrong)) problems.push(`${where}: uma resposta errada é aceita`);
 }
 
 // Curriculum
@@ -56,15 +76,40 @@ for (const [domainId, domain] of Object.entries(curriculum.domains || {})) {
   }
 }
 
+// Curriculum must be built from content/levels and cover every area x level.
+const built = await buildCurriculum();
+if (JSON.stringify(built) !== JSON.stringify(curriculum)) {
+  problems.push('curriculum.json desatualizado: rode node scripts/build-curriculum.mjs');
+}
+for (const domainId of Object.keys(DOMAINS)) {
+  for (const level of LEVELS) {
+    const data = curriculum.domains?.[domainId]?.core?.[level];
+    if (!data?.modules?.length) { problems.push(`${domainId}/${level}: sem módulos ("Conteúdo em produção")`); continue; }
+    if (data.modules.length < 5) problems.push(`${domainId}/${level}: só ${data.modules.length} módulos (mínimo 5)`);
+    data.modules.forEach((m, mi) => {
+      if ((m.lessons || []).length < 2) problems.push(`${domainId}/${level} módulo ${mi + 1}: menos de 2 lições`);
+      m.lessons?.forEach((l, li) => {
+        if (!l.title || !l.context || !l.contrast) problems.push(`${domainId}/${level} módulo ${mi + 1} lição ${li + 1}: falta título, contexto ou contraste`);
+        if ((l.chunks || []).length < 4) problems.push(`${domainId}/${level} módulo ${mi + 1} lição ${li + 1}: menos de 4 blocos`);
+        if ((l.exercises || []).length < 4) problems.push(`${domainId}/${level} módulo ${mi + 1} lição ${li + 1}: menos de 4 exercícios`);
+      });
+    });
+    const exam = data.exam;
+    if ((exam?.questions || []).length < 10) problems.push(`${domainId}/${level}: prova com menos de 10 questões`);
+    const expectedPass = level === 'C2' ? 80 : 75;
+    if (exam?.passScore !== expectedPass) problems.push(`${domainId}/${level}: nota mínima ${exam?.passScore}, esperado ${expectedPass}`);
+  }
+}
+
 // Bank: every level needs enough questions for the placement test and exams.
-for (const level of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) {
+for (const level of LEVELS) {
   const list = QUESTION_BANK[level] || [];
   if (list.length < 6) problems.push(`banco ${level}: só ${list.length} questões (mínimo 6)`);
   list.forEach((q, i) => check(q, `banco ${level} questão ${i + 1}`));
 }
 
 // Every screen that shows questions must go through question-kit.js.
-for (const file of ['placement.js', 'exam.js', 'exercise-engine.js']) {
+for (const file of ['placement.js', 'exam.js', 'exercise-engine.js', 'practice.js']) {
   const src = readFileSync(join(root, 'assets/js/features', file), 'utf8');
   if (!src.includes("from './question-kit.js'")) problems.push(`${file} não usa question-kit.js`);
   if (/não suportado|desconhecido/i.test(src)) problems.push(`${file} ainda tem um caminho "tipo não suportado"`);

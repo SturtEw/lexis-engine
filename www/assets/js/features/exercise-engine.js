@@ -76,7 +76,7 @@ export class ExerciseEngine {
 
     submitBtn?.addEventListener('click', check);
     content.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && e.target.classList.contains('qk-text')) check();
+      if (e.key === 'Enter' && e.target.classList.contains('qk-text') && e.target.tagName !== 'TEXTAREA') check();
     });
   }
 
