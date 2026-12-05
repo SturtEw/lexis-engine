@@ -15,7 +15,7 @@ export class Curriculum {
 
     curriculumPromise = (async () => {
       try {
-        const response = await fetch('/assets/data/curriculum.json');
+        const response = await fetch('./assets/data/curriculum.json');
         if (!response.ok) throw new Error('Failed to load curriculum');
         curriculumCache = await response.json();
         return curriculumCache;
@@ -99,7 +99,9 @@ export class Curriculum {
   static getExam(level) {
     const levelData = this.getLevel(level);
     if (!levelData) return null;
-    return levelData.exam || this.generateDefaultExam(level);
+    // Real exam from curriculum.json, if any. exam.js completes it with lesson
+    // exercises and the level bank (question-bank.js).
+    return levelData.exam || null;
   }
 
   static getNextLesson(currentLevel, currentModule, currentLesson) {
@@ -160,16 +162,6 @@ export class Curriculum {
       return levels[idx + 1];
     }
     return null;
-  }
-
-  static generateDefaultExam(level) {
-    // Fallback exam structure
-    return {
-      level,
-      questions: [
-        { type: 'mcq', prompt: `Sample question for ${level}`, options: ['A', 'B', 'C', 'D'], answer: 'A', explanation: 'Sample explanation' }
-      ]
-    };
   }
 
   static filterByDomainMode(domain, mode) {

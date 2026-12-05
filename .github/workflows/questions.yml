@@ -1,0 +1,17 @@
+name: Checar questões
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Toda questão do currículo e do banco renderiza e aceita a resposta certa
+        run: node scripts/check-questions.mjs
