@@ -8,7 +8,7 @@ import { Curriculum } from './curriculum.js';
 import { Progression } from './progression.js';
 import { router } from '../core/router.js';
 import { bankQuestions } from './question-bank.js';
-import { renderQuestion, bindQuestion, isCorrect, isValidQuestion, questionTitle, formatExpected, formatGiven, escapeHtml } from './question-kit.js';
+import { applyQuestionPrefs, renderQuestion, bindQuestion, isCorrect, isValidQuestion, questionTitle, formatExpected, formatGiven, escapeHtml } from './question-kit.js';
 
 const EXAM_SIZE = 10;
 const MAX_FROM_LESSONS = 6;
@@ -91,7 +91,7 @@ function renderExamView() {
     return;
   }
   const total = examData.questions.length;
-  const question = examData.questions[currentQuestionIndex];
+  const question = applyQuestionPrefs(examData.questions[currentQuestionIndex]);
   const isLast = currentQuestionIndex === total - 1;
   const progress = ((currentQuestionIndex + 1) / total) * 100;
 

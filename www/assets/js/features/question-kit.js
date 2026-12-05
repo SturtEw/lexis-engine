@@ -17,8 +17,14 @@
  *           each group needs one of its alternatives in the text), minWords?,
  *           answer: a model answer (shown after grading)
  *
+ * Escuta e acessibilidade: "Não consigo ouvir" (ou Perfil > Pular questões de
+ * escuta) troca a questão listen por uma "order" com a mesma frase, mesma
+ * categoria e explicação: listenToWritten(q).
+ *
  * This module must stay importable from Node (no DOM access at import time).
  */
+
+import { state } from '../core/state.js';
 
 export const SUPPORTED_TYPES = ['mcq', 'fill', 'order', 'correct', 'listen', 'write'];
 
@@ -141,8 +147,46 @@ export function isValidQuestion(q) {
   return validateQuestion(q).length === 0;
 }
 
+export const WRITTEN_PROMPT = 'Monte a frase';
+
+/**
+ * Troca, no próprio objeto, uma questão de escuta por uma escrita equivalente:
+ * montar a mesma frase com as palavras embaralhadas. Mantém categoria e
+ * explicação, então nota e diagnóstico continuam valendo.
+ */
+export function listenToWritten(q) {
+  if (!q || q.type !== 'listen') return q;
+  const sentence = String(q.audioText || q.answer || '').trim().replace(/[.!?]+$/, '');
+  const words = sentence.split(/\s+/).filter(Boolean);
+  if (words.length < 2) return q; // nunca acontece no currículo (checado em e2e-audio)
+  delete q.audioText;
+  delete q._display;
+  Object.assign(q, {
+    type: 'order',
+    prompt: WRITTEN_PROMPT,
+    options: [...words],
+    answer: [...words],
+    _fromListen: true
+  });
+  return q;
+}
+
+/** Aluno pediu no Perfil para nunca receber questões de escuta. */
+export function skipsListening() {
+  return state.get('skipListening') === true;
+}
+
+/** Aplica as preferências do aluno à questão (antes de desenhar a tela). */
+export function applyQuestionPrefs(q) { return applyPrefs(q); }
+
+function applyPrefs(q) {
+  if (q?.type === 'listen' && skipsListening() && isValidQuestion(q)) listenToWritten(q);
+  return q;
+}
+
 /** Heading shown above the input. */
 export function questionTitle(q) {
+  applyPrefs(q);
   if (q.type === 'correct') return TYPE_TITLES.correct;
   if (q.type === 'listen' && (!q.prompt || /digite o que/i.test(q.prompt))) return TYPE_TITLES.listen;
   return q.prompt;
@@ -185,6 +229,7 @@ function shuffledIndices(n) {
  * shuffled once per question object and kept, so going back shows the same layout.
  */
 export function renderQuestion(q) {
+  applyPrefs(q);
   if (!isValidQuestion(q)) {
     return `<p class="qk-invalid">Esta questão está com dados inválidos e foi pulada.</p>`;
   }
@@ -202,7 +247,12 @@ export function renderQuestion(q) {
       return `<input type="text" class="exam-fill-input qk-text" placeholder="Digite sua resposta..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Preencha a lacuna">`;
     case 'order':
       q._display = q._display || shuffledIndices(q.options.length);
+      // Embaralhado igual à resposta não é exercício: gira uma posição
+      if (q._display.length > 1 && q._display.every((v, i) => q.options[v] === q.answer[i])) {
+        q._display.push(q._display.shift());
+      }
       return `
+        ${q._fromListen ? '<p class="qk-from-listen">Questão escrita no lugar da escuta.</p>' : ''}
         <p class="qk-hint">Toque nas palavras na ordem certa. Toque de novo para devolver.</p>
         <div class="qk-order-answer" aria-label="Sua frase" aria-live="polite"></div>
         <div class="qk-order-bank" aria-label="Palavras disponíveis"></div>`;
@@ -219,7 +269,12 @@ export function renderQuestion(q) {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
             <span>Ouvir</span>
           </button>
+          <button type="button" class="btn btn-outline btn-lg qk-play-slow" aria-label="Ouvir devagar">
+            <span aria-hidden="true">🐢</span>
+            <span>Devagar</span>
+          </button>
         </div>
+        <button type="button" class="btn btn-ghost btn-sm qk-skip-listen">Não consigo ouvir: trocar por questão escrita</button>
         <input type="text" class="exam-fill-input qk-text" placeholder="Sua transcrição..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Transcrição do áudio">`;
     case 'write':
       return `
@@ -263,17 +318,34 @@ export function bindQuestion(root, q, onChange, saved = null) {
       if (saved?.text) emit();
       if (q.type === 'listen') {
         const play = root.querySelector('.qk-play');
-        play.addEventListener('click', async () => {
-          play.disabled = true;
+        const slow = root.querySelector('.qk-play-slow');
+        const speak = async (btn, opts) => {
+          play.disabled = slow.disabled = true;
+          const { TTS } = await import('./tts.js');
           try {
-            const { TTS } = await import('./tts.js');
-            await TTS.speak(q.audioText || q.answer);
+            await TTS.speak(q.audioText || q.answer, opts);
           } catch (e) {
-            const { TTS } = await import('./tts.js');
             await TTS.reportFailure(e);
           }
-          play.disabled = false;
-          play.querySelector('span').textContent = 'Ouvir novamente';
+          play.disabled = slow.disabled = false;
+          if (btn === play) play.querySelector('span').textContent = 'Ouvir novamente';
+        };
+        play.addEventListener('click', () => speak(play, {}));
+        slow.addEventListener('click', () => speak(slow, { slow: true }));
+        root.querySelector('.qk-skip-listen').addEventListener('click', async () => {
+          listenToWritten(q);
+          root.innerHTML = renderQuestion(q);
+          const title = root.parentElement?.querySelector('.exam-question-prompt, .exercise-prompt');
+          if (title) title.textContent = questionTitle(q);
+          const holder = root.closest('[data-question-type],[data-exercise-type]');
+          if (holder?.dataset.questionType) holder.dataset.questionType = q.type;
+          if (holder?.dataset.exerciseType) holder.dataset.exerciseType = q.type;
+          onChange(null);
+          bindQuestion(root, q, onChange);
+          if (!skipsListening()) {
+            const { showToast } = await import('../ui/components.js');
+            showToast('Para pular sempre as questões de escuta, ative em Perfil > Áudio e acessibilidade.', 'info', 6000);
+          }
         });
       } else {
         input.focus({ preventScroll: true });

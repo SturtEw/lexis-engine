@@ -32,6 +32,8 @@ const MODES = [
 export function renderConfig(container, params) {
   const user = state.get('user') || {};
   const currentTheme = theme.current;
+  const audioRate = state.get('audioRate') || 'normal';
+  const skipListening = state.get('skipListening') === true;
 
   container.innerHTML = `
     <div class="config-page">
@@ -97,6 +99,28 @@ export function renderConfig(container, params) {
                 Sistema
               </button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Áudio e acessibilidade -->
+      <section class="config-section" aria-labelledby="audio-title">
+        <h2 id="audio-title" class="config-section-title">Áudio e acessibilidade</h2>
+        <div class="config-form">
+          <div class="config-option">
+            <label class="config-option-label">Velocidade da fala</label>
+            <div class="tab-list" role="tablist" aria-label="Velocidade da fala">
+              ${[['normal', 'Normal'], ['slow', 'Lenta'], ['slower', 'Muito lenta']].map(([v, label]) => `
+              <button class="tab-trigger" role="tab" data-audio-rate="${v}" aria-selected="${audioRate === v}">${label}</button>`).join('')}
+            </div>
+            <p class="config-option-hint">O botão 🐢 ao lado de cada áudio sempre toca bem devagar.</p>
+          </div>
+          <div class="config-option">
+            <label class="config-toggle">
+              <input type="checkbox" id="skip-listening" ${skipListening ? 'checked' : ''}>
+              <span>Pular questões de escuta</span>
+            </label>
+            <p class="config-option-hint">Para quem tem dificuldade de audição: lições, provas e treinos trocam cada questão de escuta por uma questão escrita com a mesma frase, sem perder pontos.</p>
           </div>
         </div>
       </section>
@@ -266,6 +290,26 @@ function attachConfigListeners() {
         b.setAttribute('aria-selected', String(b.dataset.theme === theme.current));
       });
     });
+  });
+
+  // Velocidade da fala e pular escuta (salvos no estado: vão junto no backup e na nuvem)
+  document.querySelectorAll('.tab-trigger[data-audio-rate]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      state.set('audioRate', btn.dataset.audioRate);
+      document.querySelectorAll('.tab-trigger[data-audio-rate]').forEach(b => {
+        b.setAttribute('aria-selected', String(b === btn));
+      });
+      try {
+        const { TTS } = await import('./tts.js');
+        await TTS.speak('This is how fast I will speak.');
+      } catch (e) { /* sem voz: a escolha fica salva mesmo assim */ }
+    });
+  });
+  document.getElementById('skip-listening')?.addEventListener('change', (e) => {
+    state.set('skipListening', e.target.checked);
+    showToast(e.target.checked
+      ? 'Questões de escuta serão trocadas por questões escritas.'
+      : 'Questões de escuta voltaram.', 'success');
   });
 
   // Export backup
