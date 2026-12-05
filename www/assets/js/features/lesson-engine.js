@@ -178,7 +178,7 @@ function renderChunkCard(chunk, index) {
       </div>
       <div class="chunk-footer">
         <span class="chunk-phonetic">${chunk.phonetic || TTS.fallbackPhonetic(chunk.phrase)}</span>
-        <button class="icon-btn speaker-btn" data-chunk="${chunk.phrase}" aria-label="Ouvir pronúncia: ${chunk.phrase}">
+        <button class="icon-btn speaker-btn" data-chunk="${chunk.phrase}" data-phonetic="${chunk.phonetic || TTS.fallbackPhonetic(chunk.phrase)}" aria-label="Ouvir pronúncia: ${chunk.phrase}">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         </button>
       </div>
@@ -196,8 +196,7 @@ function initChunkButtons() {
       try {
         await TTS.speak(text);
       } catch (e) {
-        const phonetic = TTS.fallbackPhonetic(text);
-        showToast(`Áudio indisponível. Fonética: ${phonetic}`, 'warning');
+        await TTS.reportFailure(e, btn.dataset.phonetic);
       }
 
       btn.disabled = false;
