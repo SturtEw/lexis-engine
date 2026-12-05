@@ -2,7 +2,8 @@
 /**
  * End-to-end check of the main flows in headless Chromium (Playwright),
  * at a phone viewport, tapping the real buttons (no hash shortcuts):
- *  - onboarding for every track (area x skill with lessons), "Começar do Zero"
+ *  - onboarding for every area (A1, a different skill each), "Começar do Zero"
+ *  - Estudar never shows "em produção" for any area x skill x level
  *  - Estudar > "Continuar" > every lesson start to finish > "Continuar" to the
  *    next lesson (also across modules) > level exam > results > next level
  *  - onboarding with "Teste de Nivelamento", and Provas > placement test
@@ -38,6 +39,7 @@ for (const [domainId, domain] of Object.entries(curriculum.domains)) {
   for (const [mode, levels] of Object.entries(domain)) {
     if (typeof levels !== 'object' || !levels) continue;
     for (const [level, data] of Object.entries(levels)) {
+      known.push(...(data?.exam?.questions || []));
       const lessons = [];
       data?.modules?.forEach((m, mi) => m.lessons?.forEach((l, li) => {
         lessons.push({ mi, li, title: l.title, count: l.exercises?.length || 0 });
@@ -155,6 +157,10 @@ async function answer(scopeSel, wantRight) {
     } else if (type === 'listen') {
       const said = window.__spoken[window.__spoken.length - 1];
       q = known.find(k => k.type === 'listen' && (k.audioText || k.answer) === said);
+    } else if (type === 'mcq' || type === 'order') {
+      // Several questions share a generic prompt ("Qual frase está correta?"): match the options too.
+      const opts = [...scope.querySelectorAll('.exam-option-text, .qk-order-bank .qk-chip')].map(o => o.textContent).sort().join('|');
+      q = known.find(k => k.type === type && k.prompt === title && [...k.options].sort().join('|') === opts);
     } else {
       q = known.find(k => k.type === type && k.prompt === title);
     }
@@ -176,7 +182,8 @@ async function answer(scopeSel, wantRight) {
     } else if (type === 'correct') {
       const words = [...scope.querySelectorAll('.qk-word')];
       words[q.errorIndex ?? 0].click();
-      setText(wantRight ? q.answer : 'xyz');
+      setText(wantRight ? q.answer : 'xyz');    } else if (type === 'write') {
+      setText(wantRight ? q.answer : 'ok');
     }
     return { type };
   }, { scopeSel, wantRight, known });
@@ -241,9 +248,10 @@ async function onboarding(domainId, mode, start) {
 const mainText = () => page.textContent('#main-content').catch(() => '');
 
 // ---------- 1. Every track: onboarding > Continuar > all lessons > exam > next level ----------
-const trackRuns = tracks.map(t => ({ ...t, chosen: t.mode }));
-// Also choose "Formação Completa" on each area (it falls back to Conversação).
-for (const t of tracks.filter(t => t.mode === 'speaking')) trackRuns.push({ ...t, chosen: 'full' });
+// Every skill uses the same core track, so each area runs A1 with a different skill.
+const SKILLS = ['speaking', 'reading', 'writing', 'listening', 'full'];
+const trackRuns = tracks.filter(t => t.level === 'A1')
+  .map((t, i) => ({ ...t, chosen: SKILLS[i % SKILLS.length] }));
 
 for (const t of trackRuns) {
   const name = `${t.domainId}/${t.chosen}`;
@@ -290,7 +298,24 @@ for (const t of trackRuns) {
   const level = await page.evaluate(() => window.LexisEngine.state.get('level'));
   if (level !== 'A2') fail(`${name}: após passar na prova o nível é ${level}`);
   if ((await hash()) !== '#study') fail(`${name}: Continuar após prova foi para ${await hash()}`);
-  if (!/Conteúdo em produção|Continuar/.test(await mainText())) fail(`${name}: Estudar após a prova não mostra nada útil`);
+  { const t2 = await mainText(); if (/em produção/i.test(t2) || !/Continuar/.test(t2)) fail(`${name}: Estudar após a prova não mostra a próxima lição`); }
+}
+
+// ---------- 1b. No area x skill x level shows "em produção" ----------
+console.log('Estudar em todas as áreas, habilidades e níveis');
+await newPage();
+for (const domainId of Object.keys(curriculum.domains)) {
+  for (const mode of SKILLS) {
+    for (const level of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) {
+      if (frozen) break;
+      await seed({ level, user: { name: 'Teste', domain: domainId, domainId, interactionMode: mode } });
+      await goHash('#study', `Estudar ${domainId}/${mode}/${level}`);
+      const txt = await mainText();
+      if (/em produção/i.test(txt)) fail(`Estudar ${domainId}/${mode}/${level}: mostra "em produção"`);
+      const first = curriculum.domains[domainId].core[level].modules[0].lessons[0].title;
+      if (!txt.includes(first)) fail(`Estudar ${domainId}/${mode}/${level}: não mostra a lição "${first}"`);
+    }
+  }
 }
 
 // ---------- 2. Onboarding with placement test ----------
@@ -305,7 +330,7 @@ else {
   if ((await hash()) !== '#study') fail(`nivelamento: Começar a Estudar foi para ${await hash()}`);
   const stLevel = await page.evaluate(() => window.LexisEngine.state.get('level'));
   if (stLevel !== lvl) fail(`nivelamento: resultado ${lvl} mas nível salvo ${stLevel}`);
-  if (!/Conteúdo em produção|Continuar/.test(await mainText())) fail('nivelamento: Estudar vazio após o teste');
+  { const t3 = await mainText(); if (/em produção/i.test(t3) || !/Continuar/.test(t3)) fail('nivelamento: Estudar sem lição após o teste'); }
   if (await page.$('.track-option')) {
     await tap('.track-option', 'Conteúdo em produção: escolher trilha');
   }
