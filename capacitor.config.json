@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.sturtew.lexis",
+  "appName": "Lexis Engine",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#EEF2FF"
+  }
+}

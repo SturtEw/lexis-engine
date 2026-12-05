@@ -1,0 +1,140 @@
+const CACHE_NAME = 'lexis-engine-v4';
+const STATIC_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './assets/css/tokens.css',
+  './assets/css/global.css',
+  './assets/css/components.css',
+  './assets/css/pages.css',
+  './assets/js/app.js',
+  './assets/js/core/state.js',
+  './assets/js/core/storage.js',
+  './assets/js/core/router.js',
+  './assets/js/core/theme.js',
+  './assets/js/features/analytics.js',
+  './assets/js/features/config.js',
+  './assets/js/features/curriculum.js',
+  './assets/js/features/exam.js',
+  './assets/js/features/exams.js',
+  './assets/js/features/exercise-engine.js',
+  './assets/js/features/lesson-engine.js',
+  './assets/js/features/onboarding.js',
+  './assets/js/features/placement.js',
+  './assets/js/features/progression.js',
+  './assets/js/features/study.js',
+  './assets/js/features/tts.js',
+  './assets/js/ui/components.js',
+  './assets/js/ui/tabs.js',
+  './assets/data/curriculum.json',
+  './assets/icons/icon-192.svg',
+  './assets/icons/icon-512.svg',
+  './assets/css/fonts.css',
+  './assets/fonts/baloo-2-latin-400-normal.woff2',
+  './assets/fonts/baloo-2-latin-500-normal.woff2',
+  './assets/fonts/baloo-2-latin-600-normal.woff2',
+  './assets/fonts/baloo-2-latin-700-normal.woff2',
+  './assets/fonts/comic-neue-latin-300-normal.woff2',
+  './assets/fonts/comic-neue-latin-400-normal.woff2',
+  './assets/fonts/comic-neue-latin-700-normal.woff2',
+  './assets/vendor/chart.umd.min.js',
+  './assets/icons/icon-72.png',
+  './assets/icons/icon-96.png',
+  './assets/icons/icon-128.png',
+  './assets/icons/icon-144.png',
+  './assets/icons/icon-152.png',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-384.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/icon-maskable-192.png',
+  './assets/icons/icon-maskable-512.png',
+  './assets/icons/apple-touch-icon.png',
+  './assets/icons/favicon-32.png'
+];
+
+
+async function installServiceWorker() {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.addAll(STATIC_ASSETS);
+
+
+  return self.skipWaiting();
+}
+
+async function activateServiceWorker() {
+  const cacheNames = await caches.keys();
+  await Promise.all(
+    cacheNames
+      .filter(name => name.startsWith('lexis-engine-') && name !== CACHE_NAME)
+      .map(name => caches.delete(name))
+  );
+  return self.clients.claim();
+}
+
+async function fetchHandler(event) {
+  const { request } = event;
+  const url = new URL(request.url);
+
+  if (request.method !== 'GET') {
+    return fetch(request);
+  }
+
+  if (url.origin === location.origin) {
+    event.respondWith(staleWhileRevalidate(request));
+    return;
+  }
+
+  event.respondWith(networkFirstStrategy(request));
+}
+
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cachedResponse = await cache.match(request);
+
+  const fetchPromise = fetch(request).then(networkResponse => {
+    if (networkResponse.ok) {
+      cache.put(request, networkResponse.clone());
+    }
+    return networkResponse;
+  }).catch(() => cachedResponse);
+
+  return cachedResponse || fetchPromise;
+}
+
+async function networkFirstStrategy(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse.ok) {
+      cache.put(request, networkResponse.clone());
+    }
+    return networkResponse;
+  } catch (error) {
+    const cachedResponse = await cache.match(request);
+    if (cachedResponse) {
+      return cachedResponse;
+    }
+    if (request.mode === 'navigate') {
+      return cache.match('./index.html');
+    }
+    throw error;
+  }
+}
+
+self.addEventListener('install', event => {
+  event.waitUntil(installServiceWorker());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(activateServiceWorker());
+});
+
+self.addEventListener('fetch', event => {
+  fetchHandler(event);
+});
+
+self.addEventListener('message', event => {
+  if (event.data === 'skipWaiting') {
+    self.skipWaiting();
+  }
+});

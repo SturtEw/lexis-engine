@@ -1,0 +1,1355 @@
+{
+  "version": "1.1",
+  "levels": [
+    "A1",
+    "A2",
+    "B1",
+    "B2",
+    "C1",
+    "C2"
+  ],
+  "domains": {
+    "tech": {
+      "name": "Tecnologia & Desenvolvimento",
+      "speaking": {
+        "A1": {
+          "modules": [
+            {
+              "id": 0,
+              "title": "Fundamentos: Apresentação no Tech",
+              "lessons": [
+                {
+                  "id": 0,
+                  "title": "Apresentando-se como Desenvolvedor",
+                  "context": "Você está no seu primeiro dia de estágio em uma startup. Precisa se apresentar para a equipe no Slack e no stand-up matinal.",
+                  "contrast": "Em português dizemos 'Sou desenvolvedor' (sem artigo). Em inglês, profissões usam 'a/an': 'I am **a** developer'. Também: 'I work **as a** developer' (trabalho como desenvolvedor). Cuidado: não diga 'I am developer' — soa incompleto para nativos.",
+                  "chunks": [
+                    {
+                      "phrase": "I'm a developer",
+                      "meaning": "Sou desenvolvedor",
+                      "example": "Hi, I'm a frontend developer.",
+                      "phonetic": "/aɪm ə dɪˈvɛləpər/"
+                    },
+                    {
+                      "phrase": "I work as a...",
+                      "meaning": "Trabalho como...",
+                      "example": "I work as a backend engineer.",
+                      "phonetic": "/aɪ wɜrk əz ə/"
+                    },
+                    {
+                      "phrase": "I'm new to the team",
+                      "meaning": "Sou novo na equipe",
+                      "example": "I'm new to the team, nice to meet you.",
+                      "phonetic": "/aɪm nu tu ðə tim/"
+                    },
+                    {
+                      "phrase": "What's your stack?",
+                      "meaning": "Qual sua stack?",
+                      "example": "What's your stack? I use React and Node.",
+                      "phonetic": "/wʌts jɔr stæk/"
+                    },
+                    {
+                      "phrase": "I use [tech] daily",
+                      "meaning": "Uso [tech] diariamente",
+                      "example": "I use TypeScript daily.",
+                      "phonetic": "/aɪ juz ˈdeɪli/"
+                    },
+                    {
+                      "phrase": "Nice to meet you",
+                      "meaning": "Prazer em conhecer você",
+                      "example": "Nice to meet you, I'm from Brazil.",
+                      "phonetic": "/naɪs tu mit ju/"
+                    },
+                    {
+                      "phrase": "I'm from Brazil",
+                      "meaning": "Sou do Brasil",
+                      "example": "I'm from Brazil, São Paulo.",
+                      "phonetic": "/aɪm frʌm brəˈzɪl/"
+                    },
+                    {
+                      "phrase": "Let's sync later",
+                      "meaning": "Vamos sincronizar depois",
+                      "example": "Let's sync later about the project.",
+                      "phonetic": "/lɛts sɪŋ ˈleɪtər/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Como se diz 'Sou desenvolvedor' corretamente?",
+                      "options": [
+                        "I am developer",
+                        "I'm a developer",
+                        "I work developer",
+                        "I am the developer"
+                      ],
+                      "answer": 1,
+                      "explanation": "Profissões em inglês exigem artigo 'a/an'. 'I'm a developer' é a forma natural."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'Hi, I ____ a backend engineer.'",
+                      "answer": "am",
+                      "explanation": "Use 'am' com 'I'. Contraído: 'I'm'."
+                    },
+                    {
+                      "type": "mcq",
+                      "prompt": "Qual a forma natural de perguntar a stack de alguém?",
+                      "options": [
+                        "What is your stack?",
+                        "Which stack you use?",
+                        "What's your stack?",
+                        "Your stack is what?"
+                      ],
+                      "answer": 2,
+                      "explanation": "'What's your stack?' é a forma curta e natural usada no dia a dia tech."
+                    },
+                    {
+                      "type": "order",
+                      "prompt": "Ordene as palavras: 'team / new / I'm / to / the'",
+                      "answer": [
+                        "I'm",
+                        "new",
+                        "to",
+                        "the",
+                        "team"
+                      ],
+                      "explanation": "Ordem padrão: Subject + Verb + Complement + Prepositional Phrase.",
+                      "options": [
+                        "I'm",
+                        "new",
+                        "to",
+                        "the",
+                        "team"
+                      ]
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "Nice to meet you",
+                      "explanation": "Cumprimento padrão em apresentações."
+                    }
+                  ]
+                },
+                {
+                  "id": 1,
+                  "title": "Descrevendo sua Função e Stack",
+                  "context": "Em uma call com um cliente estrangeiro, você precisa explicar seu papel no projeto e quais tecnologias domina.",
+                  "contrast": "Para descrever função, use 'I'm responsible for...' (sou responsável por...) ou 'I handle...' (eu cuido de...). Para stack: 'I work with...' (trabalho com...) ou 'My stack includes...' (minha stack inclui...). Evite traduzir 'eu programo em' como 'I program in' — prefira 'I code in' ou 'I develop in'.",
+                  "chunks": [
+                    {
+                      "phrase": "I'm responsible for...",
+                      "meaning": "Sou responsável por...",
+                      "example": "I'm responsible for the API layer.",
+                      "phonetic": "/aɪm rɪˈspɒnsəbəl fɔr/"
+                    },
+                    {
+                      "phrase": "I handle the...",
+                      "meaning": "Eu cuido do...",
+                      "example": "I handle the frontend architecture.",
+                      "phonetic": "/aɪ ˈhændl ðə/"
+                    },
+                    {
+                      "phrase": "I work with...",
+                      "meaning": "Trabalho com...",
+                      "example": "I work with React and TypeScript.",
+                      "phonetic": "/aɪ wɜrk wɪð/"
+                    },
+                    {
+                      "phrase": "My stack includes...",
+                      "meaning": "Minha stack inclui...",
+                      "example": "My stack includes Node, PostgreSQL, and Docker.",
+                      "phonetic": "/maɪ stæk ɪnˈkludz/"
+                    },
+                    {
+                      "phrase": "I code in...",
+                      "meaning": "Eu programo em...",
+                      "example": "I code in Python and Go.",
+                      "phonetic": "/aɪ koʊd ɪn/"
+                    },
+                    {
+                      "phrase": "I specialize in...",
+                      "meaning": "Eu me especializo em...",
+                      "example": "I specialize in cloud infrastructure.",
+                      "phonetic": "/aɪ ˈspɛʃəlaɪz ɪn/"
+                    },
+                    {
+                      "phrase": "I've been using... for X years",
+                      "meaning": "Uso... há X anos",
+                      "example": "I've been using React for 3 years.",
+                      "phonetic": "/aɪv bɪn ˈjuzɪŋ fɔr/"
+                    },
+                    {
+                      "phrase": "I'm comfortable with...",
+                      "meaning": "Tenho facilidade com...",
+                      "example": "I'm comfortable with CI/CD pipelines.",
+                      "phonetic": "/aɪm ˈkʌmfərtəbəl wɪð/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Como dizer 'Eu cuido do backend' de forma natural?",
+                      "options": [
+                        "I take care the backend",
+                        "I handle the backend",
+                        "I am responsible the backend",
+                        "I manage backend"
+                      ],
+                      "answer": 1,
+                      "explanation": "'Handle' + 'the' + substantivo. 'I handle the backend' é direto e profissional."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'My stack ____ React, Node, and PostgreSQL.'",
+                      "answer": "includes",
+                      "explanation": "'Includes' não precisa de preposição depois. 'My stack includes...'"
+                    },
+                    {
+                      "type": "mcq",
+                      "prompt": "Qual a forma correta de dizer 'Programo em Python'?",
+                      "options": [
+                        "I program in Python",
+                        "I code in Python",
+                        "I do Python",
+                        "I make Python"
+                      ],
+                      "answer": 1,
+                      "explanation": "'Code in' é mais natural que 'program in' no contexto tech atual."
+                    },
+                    {
+                      "type": "correct",
+                      "prompt": "I've been working with React since 2 years.",
+                      "errorIndex": 5,
+                      "answer": "for",
+                      "explanation": "Para duração use 'for' (for 2 years). 'Since' vem com ponto no tempo (since 2022). Com Present Perfect Continuous: 'I've been working... for 2 years'."
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "I specialize in cloud infrastructure",
+                      "explanation": "Expressão para descrever especialização técnica."
+                    }
+                  ]
+                },
+                {
+                  "id": 2,
+                  "title": "Comunicação Assíncrona (Slack/Email)",
+                  "context": "Você precisa mandar uma mensagem no Slack para pedir code review, reportar um bug ou atualizar o status de uma task.",
+                  "contrast": "No Slack/email tech, o tom é direto mas educado. Use 'Could you...' (poderia...) para pedidos, 'Just a heads up...' (só um aviso...) para avisos rápidos, 'FYI' (para seu conhecimento) para compartilhar info sem ação. Evite 'Please do this' — soa como ordem. Prefira 'Could you please review?' ou 'Would you mind reviewing?'",
+                  "chunks": [
+                    {
+                      "phrase": "Could you please review?",
+                      "meaning": "Poderia revisar, por favor?",
+                      "example": "Could you please review this PR? #123",
+                      "phonetic": "/kʊd ju pliz rɪˈvju/"
+                    },
+                    {
+                      "phrase": "Just a heads up...",
+                      "meaning": "Só um aviso rápido...",
+                      "example": "Just a heads up: deploying to staging in 10 min.",
+                      "phonetic": "/dʒʌst ə hɛdz ʌp/"
+                    },
+                    {
+                      "phrase": "FYI",
+                      "meaning": "Para seu conhecimento",
+                      "example": "FYI: the API docs were updated.",
+                      "phonetic": "/ɛf waɪ aɪ/"
+                    },
+                    {
+                      "phrase": "Blocked on...",
+                      "meaning": "Travado em...",
+                      "example": "Blocked on the auth service review.",
+                      "phonetic": "/blɒkt ɒn/"
+                    },
+                    {
+                      "phrase": "Looking into it",
+                      "meaning": "Estou verificando",
+                      "example": "Thanks for reporting. Looking into it now.",
+                      "phonetic": "/ˈlʊkɪŋ ˈɪntu ɪt/"
+                    },
+                    {
+                      "phrase": "Will update shortly",
+                      "meaning": "Atualizo em breve",
+                      "example": "Fix deployed. Will update shortly.",
+                      "phonetic": "/wɪl ˈʌpdeɪt ˈʃɔrtli/"
+                    },
+                    {
+                      "phrase": "Ready for review",
+                      "meaning": "Pronto para revisão",
+                      "example": "PR #456 ready for review.",
+                      "phonetic": "/ˈrɛdi fɔr rɪˈvju/"
+                    },
+                    {
+                      "phrase": "Merged! 🎉",
+                      "meaning": "Mergeado!",
+                      "example": "Merged! Thanks for the review.",
+                      "phonetic": "/mɜrdʒd/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Como pedir code review de forma educada no Slack?",
+                      "options": [
+                        "Review this now",
+                        "Please review this",
+                        "Could you please review this PR?",
+                        "Do the review"
+                      ],
+                      "answer": 2,
+                      "explanation": "'Could you please' é a forma padrão para pedidos educados em contexto profissional."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: '____: the deployment failed, retrying...'",
+                      "answer": "FYI",
+                      "explanation": "'FYI' (For Your Information) avisa sem exigir ação imediata."
+                    },
+                    {
+                      "type": "mcq",
+                      "prompt": "O que significa 'Blocked on the PR review'?",
+                      "options": [
+                        "O PR foi aprovado",
+                        "Estou travado esperando a revisão do PR",
+                        "O PR tem conflitos",
+                        "A revisão foi rejeitada"
+                      ],
+                      "answer": 1,
+                      "explanation": "'Blocked on' = impedido de prosseguir porque depende de algo/alguém."
+                    },
+                    {
+                      "type": "order",
+                      "prompt": "Ordene: 'review / ready / for / PR / #789'",
+                      "answer": [
+                        "PR",
+                        "#789",
+                        "ready",
+                        "for",
+                        "review"
+                      ],
+                      "explanation": "Padrão: Identificador + Status + Ação.",
+                      "options": [
+                        "PR",
+                        "#789",
+                        "ready",
+                        "for",
+                        "review"
+                      ]
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "Will update shortly",
+                      "explanation": "Promessa de atualização rápida."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 1,
+              "title": "Daily Stand-ups & Status Updates",
+              "lessons": [
+                {
+                  "id": 0,
+                  "title": "O que você fez ontem?",
+                  "context": "No stand-up matinal, você precisa reportar o que completou ontem usando verbos de ação no passado.",
+                  "contrast": "Em stand-ups, use Past Simple para ações concluídas: 'I completed...', 'I fixed...', 'I deployed...'. Evite Present Perfect ('I have completed') — soa como se a ação ainda estivesse em andamento. Use verbos fortes: shipped, deployed, resolved, implemented, refactored, optimized.",
+                  "chunks": [
+                    {
+                      "phrase": "Yesterday I completed...",
+                      "meaning": "Ontem completei...",
+                      "example": "Yesterday I completed the user authentication module.",
+                      "phonetic": "/ˈjɛstərdeɪ aɪ kəmˈplɪtɪd/"
+                    },
+                    {
+                      "phrase": "I fixed the bug in...",
+                      "meaning": "Corrigi o bug em...",
+                      "example": "I fixed the bug in the payment flow.",
+                      "phonetic": "/aɪ fɪkst ðə bʌg ɪn/"
+                    },
+                    {
+                      "phrase": "I deployed... to staging",
+                      "meaning": "Deployei... no staging",
+                      "example": "I deployed the new API to staging.",
+                      "phonetic": "/aɪ dɪˈplɔɪd tu ˈsteɪdʒɪŋ/"
+                    },
+                    {
+                      "phrase": "I implemented...",
+                      "meaning": "Implementei...",
+                      "example": "I implemented the dark mode toggle.",
+                      "phonetic": "/aɪ ˈɪmpləmɛntɪd/"
+                    },
+                    {
+                      "phrase": "I refactored...",
+                      "meaning": "Refatorei...",
+                      "example": "I refactored the legacy user service.",
+                      "phonetic": "/aɪ riˈfæktərd/"
+                    },
+                    {
+                      "phrase": "I optimized...",
+                      "meaning": "Otimizei...",
+                      "example": "I optimized the database queries.",
+                      "phonetic": "/aɪ ˈɒptɪmaɪzd/"
+                    },
+                    {
+                      "phrase": "I shipped...",
+                      "meaning": "Entreguei/Lancei...",
+                      "example": "I shipped the v2.1 release.",
+                      "phonetic": "/aɪ ʃɪpt/"
+                    },
+                    {
+                      "phrase": "I resolved...",
+                      "meaning": "Resolvi...",
+                      "example": "I resolved the merge conflict.",
+                      "phonetic": "/aɪ rɪˈzɒlvd/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Qual o tempo verbal mais adequado para stand-up: 'Yesterday I ____ the feature'?",
+                      "options": [
+                        "have completed",
+                        "completed",
+                        "complete",
+                        "am completing"
+                      ],
+                      "answer": 1,
+                      "explanation": "Past Simple para ações concluídas num tempo definido (yesterday)."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'Yesterday I ____ the memory leak in production.'",
+                      "answer": "fixed",
+                      "explanation": "Verbo 'fix' no passado: 'fixed'. Ação concluída ontem."
+                    },
+                    {
+                      "type": "mcq",
+                      "prompt": "Qual verbo NÃO é forte para stand-up?",
+                      "options": [
+                        "shipped",
+                        "worked on",
+                        "deployed",
+                        "resolved"
+                      ],
+                      "answer": 1,
+                      "explanation": "'Worked on' é vago. Prefira verbos de resultado: shipped, deployed, resolved."
+                    },
+                    {
+                      "type": "correct",
+                      "prompt": "Yesterday I deploy the hotfix.",
+                      "errorIndex": 2,
+                      "answer": "deployed",
+                      "explanation": "Com 'yesterday', use Past Simple: 'deployed'."
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "I implemented the new endpoint",
+                      "explanation": "Verbo 'implement' no passado."
+                    }
+                  ]
+                },
+                {
+                  "id": 1,
+                  "title": "O que vou fazer hoje",
+                  "context": "No stand-up, depois de contar o que fez ontem, você diz o que planeja fazer hoje.",
+                  "contrast": "Para planos do dia use 'going to' ou Present Continuous: 'Today I'm going to...' / 'Today I'm working on...'. Em português usamos o presente ('Hoje eu faço os testes'), mas 'Today I do the tests' soa errado em inglês.",
+                  "chunks": [
+                    {
+                      "phrase": "Today I'm going to...",
+                      "meaning": "Hoje vou...",
+                      "example": "Today I'm going to write the unit tests.",
+                      "phonetic": "/təˈdeɪ aɪm ˈgoʊɪŋ tu/"
+                    },
+                    {
+                      "phrase": "Today I'm working on...",
+                      "meaning": "Hoje estou trabalhando em...",
+                      "example": "Today I'm working on the login page.",
+                      "phonetic": "/təˈdeɪ aɪm ˈwɜrkɪŋ ɑn/"
+                    },
+                    {
+                      "phrase": "I plan to...",
+                      "meaning": "Pretendo...",
+                      "example": "I plan to finish the PR by lunch.",
+                      "phonetic": "/aɪ plæn tu/"
+                    },
+                    {
+                      "phrase": "by end of day",
+                      "meaning": "até o fim do dia",
+                      "example": "I'll have it ready by end of day.",
+                      "phonetic": "/baɪ ɛnd əv deɪ/"
+                    },
+                    {
+                      "phrase": "I'll pair with...",
+                      "meaning": "Vou programar junto com...",
+                      "example": "I'll pair with Ana on the bug.",
+                      "phonetic": "/aɪl pɛr wɪð/"
+                    },
+                    {
+                      "phrase": "I'll pick up...",
+                      "meaning": "Vou pegar (uma task)...",
+                      "example": "I'll pick up the next ticket.",
+                      "phonetic": "/aɪl pɪk ʌp/"
+                    },
+                    {
+                      "phrase": "Next, I'll...",
+                      "meaning": "Depois, vou...",
+                      "example": "Next, I'll update the docs.",
+                      "phonetic": "/nɛkst aɪl/"
+                    },
+                    {
+                      "phrase": "That's it for me",
+                      "meaning": "É isso da minha parte",
+                      "example": "That's it for me, thanks.",
+                      "phonetic": "/ðæts ɪt fɔr mi/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Como dizer 'Hoje vou escrever os testes'?",
+                      "options": [
+                        "Today I write the tests",
+                        "Today I'm going to write the tests",
+                        "Today I will to write the tests",
+                        "Today I writing the tests"
+                      ],
+                      "answer": 1,
+                      "explanation": "Para planos use 'going to' + verbo: 'I'm going to write'."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'Today I'm ____ on the checkout page.'",
+                      "answer": "working",
+                      "explanation": "Present Continuous: 'I'm working on...' para o que você está fazendo hoje."
+                    },
+                    {
+                      "type": "correct",
+                      "prompt": "I'll have it ready in end of day.",
+                      "errorIndex": 4,
+                      "answer": "by",
+                      "explanation": "Prazo usa 'by': 'by end of day' (até o fim do dia)."
+                    },
+                    {
+                      "type": "order",
+                      "prompt": "Ordene: 'me / it / That's / for'",
+                      "options": [
+                        "That's",
+                        "it",
+                        "for",
+                        "me"
+                      ],
+                      "answer": [
+                        "That's",
+                        "it",
+                        "for",
+                        "me"
+                      ],
+                      "explanation": "Frase fixa para encerrar sua vez no stand-up."
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "I'll pick up the next ticket",
+                      "explanation": "'Pick up' = pegar uma tarefa da fila."
+                    }
+                  ]
+                },
+                {
+                  "id": 2,
+                  "title": "Reportando bloqueios",
+                  "context": "No fim do stand-up, você conta que está travado em algo e pede ajuda para a equipe.",
+                  "contrast": "'Estou travado' = 'I'm blocked' ou 'I'm stuck on...'. 'Preciso de ajuda com' = 'I need help with' (não 'help in'). 'Depende de' = 'depends on' (nunca 'depends of').",
+                  "chunks": [
+                    {
+                      "phrase": "I'm blocked by...",
+                      "meaning": "Estou bloqueado por...",
+                      "example": "I'm blocked by the API changes.",
+                      "phonetic": "/aɪm blɑkt baɪ/"
+                    },
+                    {
+                      "phrase": "I'm stuck on...",
+                      "meaning": "Estou travado em...",
+                      "example": "I'm stuck on a CSS bug.",
+                      "phonetic": "/aɪm stʌk ɑn/"
+                    },
+                    {
+                      "phrase": "It depends on...",
+                      "meaning": "Depende de...",
+                      "example": "It depends on the backend team.",
+                      "phonetic": "/ɪt dɪˈpɛndz ɑn/"
+                    },
+                    {
+                      "phrase": "I need help with...",
+                      "meaning": "Preciso de ajuda com...",
+                      "example": "I need help with the Docker setup.",
+                      "phonetic": "/aɪ nid hɛlp wɪð/"
+                    },
+                    {
+                      "phrase": "Can someone take a look?",
+                      "meaning": "Alguém pode dar uma olhada?",
+                      "example": "Can someone take a look at my PR?",
+                      "phonetic": "/kæn ˈsʌmwʌn teɪk ə lʊk/"
+                    },
+                    {
+                      "phrase": "I'm waiting for...",
+                      "meaning": "Estou esperando...",
+                      "example": "I'm waiting for access to the server.",
+                      "phonetic": "/aɪm ˈweɪtɪŋ fɔr/"
+                    },
+                    {
+                      "phrase": "No blockers",
+                      "meaning": "Sem bloqueios",
+                      "example": "No blockers today.",
+                      "phonetic": "/noʊ ˈblɑkərz/"
+                    },
+                    {
+                      "phrase": "Let's take it offline",
+                      "meaning": "Vamos falar disso fora da reunião",
+                      "example": "Good point, let's take it offline.",
+                      "phonetic": "/lɛts teɪk ɪt ˌɔfˈlaɪn/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Como dizer 'Depende do time de backend'?",
+                      "options": [
+                        "It depends of the backend team",
+                        "It depends on the backend team",
+                        "It depends from the backend team",
+                        "It depends to the backend team"
+                      ],
+                      "answer": 1,
+                      "explanation": "'Depend' sempre vem com 'on'."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'I need help ____ the deploy.'",
+                      "answer": "with",
+                      "explanation": "'Help with' + tarefa."
+                    },
+                    {
+                      "type": "mcq",
+                      "prompt": "O que significa 'Let's take it offline'?",
+                      "options": [
+                        "Vamos desligar a internet",
+                        "Vamos discutir isso depois, fora da reunião",
+                        "Vamos cancelar a reunião",
+                        "Vamos trabalhar offline"
+                      ],
+                      "answer": 1,
+                      "explanation": "Expressão para tirar um assunto longo da reunião e tratar à parte."
+                    },
+                    {
+                      "type": "correct",
+                      "prompt": "I'm waiting of access to the server.",
+                      "errorIndex": 2,
+                      "answer": "for",
+                      "explanation": "'Wait for' + algo: 'waiting for access'."
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "No blockers today",
+                      "explanation": "Resposta padrão quando nada te impede."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "business": {
+      "name": "Negócios & Corporativo",
+      "speaking": {
+        "A1": {
+          "modules": [
+            {
+              "id": 0,
+              "title": "Primeiros passos no escritório",
+              "lessons": [
+                {
+                  "id": 0,
+                  "title": "Apresentando-se em uma reunião",
+                  "context": "É sua primeira reunião com a equipe internacional da empresa. Você se apresenta e explica seu cargo.",
+                  "contrast": "Para a empresa use 'at': 'I work at Natura'. Para a área use 'in': 'I work in sales'. Em português os dois são 'na/em', por isso é fácil trocar. Cargo leva artigo: 'I'm a sales manager' (não 'I'm sales manager').",
+                  "chunks": [
+                    {
+                      "phrase": "Let me introduce myself",
+                      "meaning": "Deixe eu me apresentar",
+                      "example": "Let me introduce myself: I'm Ana, the project manager.",
+                      "phonetic": "/lɛt mi ˌɪntrəˈdus maɪˈsɛlf/"
+                    },
+                    {
+                      "phrase": "I work at [company]",
+                      "meaning": "Trabalho na [empresa]",
+                      "example": "I work at Natura.",
+                      "phonetic": "/aɪ wɜrk æt/"
+                    },
+                    {
+                      "phrase": "I work in sales",
+                      "meaning": "Trabalho em vendas",
+                      "example": "I work in sales, in the São Paulo office.",
+                      "phonetic": "/aɪ wɜrk ɪn seɪlz/"
+                    },
+                    {
+                      "phrase": "I'm in charge of...",
+                      "meaning": "Sou responsável por...",
+                      "example": "I'm in charge of the new clients.",
+                      "phonetic": "/aɪm ɪn tʃɑrdʒ əv/"
+                    },
+                    {
+                      "phrase": "I report to...",
+                      "meaning": "Respondo a... (meu chefe é...)",
+                      "example": "I report to the sales director.",
+                      "phonetic": "/aɪ rɪˈpɔrt tu/"
+                    },
+                    {
+                      "phrase": "This is my colleague...",
+                      "meaning": "Este é meu colega...",
+                      "example": "This is my colleague, Pedro, from finance.",
+                      "phonetic": "/ðɪs ɪz maɪ ˈkɑlig/"
+                    },
+                    {
+                      "phrase": "Glad to be here",
+                      "meaning": "Que bom estar aqui",
+                      "example": "Thanks for having me. Glad to be here.",
+                      "phonetic": "/glæd tu bi hɪr/"
+                    },
+                    {
+                      "phrase": "Looking forward to working with you",
+                      "meaning": "Ansioso para trabalhar com vocês",
+                      "example": "I'm looking forward to working with you all.",
+                      "phonetic": "/ˈlʊkɪŋ ˈfɔrwərd tu ˈwɜrkɪŋ wɪð ju/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Como dizer 'Trabalho na Petrobras'?",
+                      "options": [
+                        "I work in Petrobras",
+                        "I work at Petrobras",
+                        "I work on Petrobras",
+                        "I work to Petrobras"
+                      ],
+                      "answer": 1,
+                      "explanation": "Para empresa use 'at'. 'In' é para área ou setor ('I work in marketing')."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'I work ____ marketing.'",
+                      "answer": "in",
+                      "explanation": "Área ou setor usa 'in'."
+                    },
+                    {
+                      "type": "order",
+                      "prompt": "Ordene: 'myself / me / Let / introduce'",
+                      "options": [
+                        "Let",
+                        "me",
+                        "introduce",
+                        "myself"
+                      ],
+                      "answer": [
+                        "Let",
+                        "me",
+                        "introduce",
+                        "myself"
+                      ],
+                      "explanation": "Abertura clássica para se apresentar."
+                    },
+                    {
+                      "type": "correct",
+                      "prompt": "I work in Unilever as a sales manager.",
+                      "errorIndex": 2,
+                      "answer": "at",
+                      "explanation": "Nome de empresa pede 'at': 'I work at Unilever'."
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "Looking forward to working with you",
+                      "explanation": "Frase comum para fechar uma apresentação."
+                    }
+                  ]
+                },
+                {
+                  "id": 1,
+                  "title": "Marcando uma reunião",
+                  "context": "Você precisa marcar uma call com um cliente de outro país e combinar dia, horário e fuso.",
+                  "contrast": "'Marcar uma reunião' = 'schedule' ou 'set up a meeting' (não 'mark a meeting'). Dia da semana usa 'on' (on Monday); horário usa 'at' (at 3 p.m.). 'Remarcar' = 'reschedule'.",
+                  "chunks": [
+                    {
+                      "phrase": "Can we schedule a call?",
+                      "meaning": "Podemos marcar uma call?",
+                      "example": "Can we schedule a call for next week?",
+                      "phonetic": "/kæn wi ˈskɛdʒul ə kɔl/"
+                    },
+                    {
+                      "phrase": "Does Monday work for you?",
+                      "meaning": "Segunda funciona para você?",
+                      "example": "Does Monday at 10 a.m. work for you?",
+                      "phonetic": "/dʌz ˈmʌndeɪ wɜrk fɔr ju/"
+                    },
+                    {
+                      "phrase": "What time works for you?",
+                      "meaning": "Que horário é bom para você?",
+                      "example": "What time works for you on Thursday?",
+                      "phonetic": "/wʌt taɪm wɜrks fɔr ju/"
+                    },
+                    {
+                      "phrase": "What time zone are you in?",
+                      "meaning": "Em que fuso horário você está?",
+                      "example": "Sorry, what time zone are you in?",
+                      "phonetic": "/wʌt taɪm zoʊn ɑr ju ɪn/"
+                    },
+                    {
+                      "phrase": "Let's say 3 p.m.",
+                      "meaning": "Pode ser às 15h",
+                      "example": "Let's say 3 p.m. my time.",
+                      "phonetic": "/lɛts seɪ θri pi ɛm/"
+                    },
+                    {
+                      "phrase": "I'll send an invite",
+                      "meaning": "Vou mandar o convite",
+                      "example": "Great, I'll send an invite now.",
+                      "phonetic": "/aɪl sɛnd ən ˈɪnvaɪt/"
+                    },
+                    {
+                      "phrase": "Can we reschedule?",
+                      "meaning": "Podemos remarcar?",
+                      "example": "Something came up. Can we reschedule?",
+                      "phonetic": "/kæn wi riˈskɛdʒul/"
+                    },
+                    {
+                      "phrase": "See you then",
+                      "meaning": "Até lá",
+                      "example": "Perfect, see you then!",
+                      "phonetic": "/si ju ðɛn/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Como dizer 'Podemos marcar uma reunião?'",
+                      "options": [
+                        "Can we mark a meeting?",
+                        "Can we schedule a meeting?",
+                        "Can we do a meeting date?",
+                        "Can we put a meeting?"
+                      ],
+                      "answer": 1,
+                      "explanation": "'Schedule a meeting' é a forma padrão. 'Mark' não tem esse sentido."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'Let's meet ____ Tuesday.'",
+                      "answer": "on",
+                      "explanation": "Dias da semana usam 'on'."
+                    },
+                    {
+                      "type": "order",
+                      "prompt": "Ordene: 'for / works / you? / What / time'",
+                      "options": [
+                        "What",
+                        "time",
+                        "works",
+                        "for",
+                        "you?"
+                      ],
+                      "answer": [
+                        "What",
+                        "time",
+                        "works",
+                        "for",
+                        "you?"
+                      ],
+                      "explanation": "Pergunta aberta para o outro escolher o horário."
+                    },
+                    {
+                      "type": "correct",
+                      "prompt": "See you in Monday at 10.",
+                      "errorIndex": 2,
+                      "answer": "on",
+                      "explanation": "Dia da semana pede 'on': 'on Monday'."
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "I'll send an invite",
+                      "explanation": "Confirma que o convite de calendário vai chegar."
+                    }
+                  ]
+                },
+                {
+                  "id": 2,
+                  "title": "Problemas na call",
+                  "context": "Durante uma videochamada, o áudio falha, alguém está no mudo e você precisa pedir para repetir.",
+                  "contrast": "'Pode repetir?' = 'Could you say that again?'. Evite 'Repeat, please', que soa seco. 'Você está me ouvindo?' = 'Can you hear me?' (não 'Are you hearing me?'). 'Você está no mudo' = 'You're on mute'.",
+                  "chunks": [
+                    {
+                      "phrase": "Can you hear me?",
+                      "meaning": "Vocês estão me ouvindo?",
+                      "example": "Hi everyone, can you hear me?",
+                      "phonetic": "/kæn ju hɪr mi/"
+                    },
+                    {
+                      "phrase": "You're on mute",
+                      "meaning": "Você está no mudo",
+                      "example": "Carlos, I think you're on mute.",
+                      "phonetic": "/jʊr ɑn mjut/"
+                    },
+                    {
+                      "phrase": "Could you say that again?",
+                      "meaning": "Poderia repetir?",
+                      "example": "Sorry, could you say that again?",
+                      "phonetic": "/kʊd ju seɪ ðæt əˈgɛn/"
+                    },
+                    {
+                      "phrase": "You're breaking up",
+                      "meaning": "Sua voz está cortando",
+                      "example": "Sorry, you're breaking up a little.",
+                      "phonetic": "/jʊr ˈbreɪkɪŋ ʌp/"
+                    },
+                    {
+                      "phrase": "Could you speak a bit slower?",
+                      "meaning": "Poderia falar um pouco mais devagar?",
+                      "example": "Could you speak a bit slower, please?",
+                      "phonetic": "/kʊd ju spik ə bɪt ˈsloʊər/"
+                    },
+                    {
+                      "phrase": "Let me share my screen",
+                      "meaning": "Deixe eu compartilhar minha tela",
+                      "example": "Let me share my screen with the numbers.",
+                      "phonetic": "/lɛt mi ʃɛr maɪ skrin/"
+                    },
+                    {
+                      "phrase": "Can everyone see my screen?",
+                      "meaning": "Todos conseguem ver minha tela?",
+                      "example": "Can everyone see my screen now?",
+                      "phonetic": "/kæn ˈɛvriˌwʌn si maɪ skrin/"
+                    },
+                    {
+                      "phrase": "Sorry, go ahead",
+                      "meaning": "Desculpe, pode falar",
+                      "example": "Oh, sorry, go ahead.",
+                      "phonetic": "/ˈsɑri goʊ əˈhɛd/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Como perguntar se as pessoas estão te ouvindo?",
+                      "options": [
+                        "Are you hearing me?",
+                        "Can you hear me?",
+                        "Do you listen me?",
+                        "You hear me?"
+                      ],
+                      "answer": 1,
+                      "explanation": "'Hear' quase nunca vai para o contínuo. Use 'Can you hear me?'."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'Sorry, you're ____ up. Can you repeat?'",
+                      "answer": "breaking",
+                      "explanation": "'Breaking up' = a voz está cortando."
+                    },
+                    {
+                      "type": "mcq",
+                      "prompt": "Você e um colega começam a falar ao mesmo tempo. O que você diz?",
+                      "options": [
+                        "Sorry, go ahead",
+                        "Stop, please",
+                        "Wait me",
+                        "Speak you"
+                      ],
+                      "answer": 0,
+                      "explanation": "'Sorry, go ahead' cede a vez com educação."
+                    },
+                    {
+                      "type": "order",
+                      "prompt": "Ordene: 'screen / share / Let / my / me'",
+                      "options": [
+                        "Let",
+                        "me",
+                        "share",
+                        "my",
+                        "screen"
+                      ],
+                      "answer": [
+                        "Let",
+                        "me",
+                        "share",
+                        "my",
+                        "screen"
+                      ],
+                      "explanation": "Usado antes de apresentar algo na call."
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "Could you say that again",
+                      "explanation": "Forma educada de pedir repetição."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "travel": {
+      "name": "Turismo & Hospitalidade",
+      "speaking": {
+        "A1": {
+          "modules": [
+            {
+              "id": 0,
+              "title": "Chegando ao destino",
+              "lessons": [
+                {
+                  "id": 0,
+                  "title": "Na imigração do aeroporto",
+                  "context": "Você desembarca e precisa responder às perguntas do agente de imigração.",
+                  "contrast": "O agente pergunta 'What's the purpose of your visit?'. Responda 'I'm here on vacation' ou 'on business' (com 'on', não 'in'). 'Vou ficar 10 dias' = 'I'm staying for ten days'. 'Estou hospedado no...' = 'I'm staying at...'.",
+                  "chunks": [
+                    {
+                      "phrase": "I'm here on vacation",
+                      "meaning": "Estou aqui de férias",
+                      "example": "I'm here on vacation with my family.",
+                      "phonetic": "/aɪm hɪr ɑn veɪˈkeɪʃən/"
+                    },
+                    {
+                      "phrase": "I'm here on business",
+                      "meaning": "Estou aqui a trabalho",
+                      "example": "I'm here on business for a conference.",
+                      "phonetic": "/aɪm hɪr ɑn ˈbɪznəs/"
+                    },
+                    {
+                      "phrase": "I'm staying for [X] days",
+                      "meaning": "Vou ficar [X] dias",
+                      "example": "I'm staying for ten days.",
+                      "phonetic": "/aɪm ˈsteɪɪŋ fɔr/"
+                    },
+                    {
+                      "phrase": "I'm staying at...",
+                      "meaning": "Estou hospedado no...",
+                      "example": "I'm staying at a hotel downtown.",
+                      "phonetic": "/aɪm ˈsteɪɪŋ æt/"
+                    },
+                    {
+                      "phrase": "Here's my passport",
+                      "meaning": "Aqui está meu passaporte",
+                      "example": "Good morning. Here's my passport.",
+                      "phonetic": "/hɪrz maɪ ˈpæspɔrt/"
+                    },
+                    {
+                      "phrase": "This is my first time here",
+                      "meaning": "É minha primeira vez aqui",
+                      "example": "This is my first time here in the U.S.",
+                      "phonetic": "/ðɪs ɪz maɪ fɜrst taɪm hɪr/"
+                    },
+                    {
+                      "phrase": "I have a return ticket",
+                      "meaning": "Tenho passagem de volta",
+                      "example": "Yes, I have a return ticket for the 20th.",
+                      "phonetic": "/aɪ hæv ə rɪˈtɜrn ˈtɪkɪt/"
+                    },
+                    {
+                      "phrase": "Nothing to declare",
+                      "meaning": "Nada a declarar",
+                      "example": "No, I have nothing to declare.",
+                      "phonetic": "/ˈnʌθɪŋ tu dɪˈklɛr/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "O agente pergunta: 'What's the purpose of your visit?' Qual resposta é natural?",
+                      "options": [
+                        "I'm here on vacation",
+                        "I am in vacations",
+                        "I come for vacations",
+                        "Vacation is my purpose"
+                      ],
+                      "answer": 0,
+                      "explanation": "'On vacation' é a expressão fixa (no singular)."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'I'm staying ____ two weeks.'",
+                      "answer": "for",
+                      "explanation": "Duração usa 'for'."
+                    },
+                    {
+                      "type": "correct",
+                      "prompt": "I'm here in vacation with my family.",
+                      "errorIndex": 2,
+                      "answer": "on",
+                      "explanation": "A expressão é 'on vacation'."
+                    },
+                    {
+                      "type": "order",
+                      "prompt": "Ordene: 'here / first / my / This / time / is'",
+                      "options": [
+                        "This",
+                        "is",
+                        "my",
+                        "first",
+                        "time",
+                        "here"
+                      ],
+                      "answer": [
+                        "This",
+                        "is",
+                        "my",
+                        "first",
+                        "time",
+                        "here"
+                      ],
+                      "explanation": "Útil quando perguntam se você já esteve no país."
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "Here's my passport",
+                      "explanation": "Primeira frase ao chegar no guichê."
+                    }
+                  ]
+                },
+                {
+                  "id": 1,
+                  "title": "Check-in no hotel",
+                  "context": "Você chega ao hotel, confirma a reserva e pergunta sobre café da manhã e Wi-Fi.",
+                  "contrast": "'Tenho uma reserva' = 'I have a reservation' (não 'a reserve', que é falso amigo). 'O café está incluído?' = 'Is breakfast included?'. Wi-Fi se pronuncia 'uai-fai'.",
+                  "chunks": [
+                    {
+                      "phrase": "I have a reservation",
+                      "meaning": "Tenho uma reserva",
+                      "example": "Hi, I have a reservation for two nights.",
+                      "phonetic": "/aɪ hæv ə ˌrɛzərˈveɪʃən/"
+                    },
+                    {
+                      "phrase": "under the name...",
+                      "meaning": "no nome de...",
+                      "example": "It's under the name Carlos Silva.",
+                      "phonetic": "/ˈʌndər ðə neɪm/"
+                    },
+                    {
+                      "phrase": "Is breakfast included?",
+                      "meaning": "O café da manhã está incluído?",
+                      "example": "Is breakfast included in the rate?",
+                      "phonetic": "/ɪz ˈbrɛkfəst ɪnˈkludɪd/"
+                    },
+                    {
+                      "phrase": "What time is check-out?",
+                      "meaning": "Que horas é o check-out?",
+                      "example": "What time is check-out on Sunday?",
+                      "phonetic": "/wʌt taɪm ɪz ˈtʃɛkaʊt/"
+                    },
+                    {
+                      "phrase": "What's the Wi-Fi password?",
+                      "meaning": "Qual a senha do Wi-Fi?",
+                      "example": "Excuse me, what's the Wi-Fi password?",
+                      "phonetic": "/wʌts ðə ˈwaɪfaɪ ˈpæswɜrd/"
+                    },
+                    {
+                      "phrase": "Could I have a late check-out?",
+                      "meaning": "Posso fazer check-out mais tarde?",
+                      "example": "Could I have a late check-out tomorrow?",
+                      "phonetic": "/kʊd aɪ hæv ə leɪt ˈtʃɛkaʊt/"
+                    },
+                    {
+                      "phrase": "The air conditioning isn't working",
+                      "meaning": "O ar-condicionado não está funcionando",
+                      "example": "Hi, the air conditioning isn't working in room 304.",
+                      "phonetic": "/ði ɛr kənˈdɪʃənɪŋ ˈɪzənt ˈwɜrkɪŋ/"
+                    },
+                    {
+                      "phrase": "Could you call a taxi?",
+                      "meaning": "Poderia chamar um táxi?",
+                      "example": "Could you call a taxi for 7 a.m.?",
+                      "phonetic": "/kʊd ju kɔl ə ˈtæksi/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Como dizer 'Tenho uma reserva'?",
+                      "options": [
+                        "I have a reserve",
+                        "I have a reservation",
+                        "I did a reserve",
+                        "I am reserved"
+                      ],
+                      "answer": 1,
+                      "explanation": "'Reservation' é a reserva de hotel ou restaurante. 'Reserve' é falso amigo aqui."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'Is breakfast ____?'",
+                      "answer": "included",
+                      "explanation": "'Included' = incluído."
+                    },
+                    {
+                      "type": "correct",
+                      "prompt": "I have a reserve under Silva.",
+                      "errorIndex": 3,
+                      "answer": "reservation",
+                      "explanation": "Use 'reservation' para reserva de hotel."
+                    },
+                    {
+                      "type": "order",
+                      "prompt": "Ordene: 'check-out? / is / time / What'",
+                      "options": [
+                        "What",
+                        "time",
+                        "is",
+                        "check-out?"
+                      ],
+                      "answer": [
+                        "What",
+                        "time",
+                        "is",
+                        "check-out?"
+                      ],
+                      "explanation": "Pergunta básica na recepção."
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "Is breakfast included",
+                      "explanation": "Pergunta frequente no check-in."
+                    }
+                  ]
+                },
+                {
+                  "id": 2,
+                  "title": "Pedindo direções",
+                  "context": "Você está na rua procurando a estação de metrô e precisa pedir ajuda a um desconhecido.",
+                  "contrast": "Para abordar alguém use 'Excuse me' (não 'Hey' nem 'Attention'). 'Como chego a...?' = 'How do I get to...?'. Direções: 'turn left/right', 'go straight ahead', 'on the corner'.",
+                  "chunks": [
+                    {
+                      "phrase": "Excuse me",
+                      "meaning": "Com licença",
+                      "example": "Excuse me, can you help me?",
+                      "phonetic": "/ɪkˈskjuz mi/"
+                    },
+                    {
+                      "phrase": "How do I get to...?",
+                      "meaning": "Como chego a...?",
+                      "example": "How do I get to the subway station?",
+                      "phonetic": "/haʊ du aɪ gɛt tu/"
+                    },
+                    {
+                      "phrase": "Is it far from here?",
+                      "meaning": "É longe daqui?",
+                      "example": "Is it far from here?",
+                      "phonetic": "/ɪz ɪt fɑr frʌm hɪr/"
+                    },
+                    {
+                      "phrase": "Is it within walking distance?",
+                      "meaning": "Dá para ir a pé?",
+                      "example": "Is the museum within walking distance?",
+                      "phonetic": "/ɪz ɪt wɪˈðɪn ˈwɔkɪŋ ˈdɪstəns/"
+                    },
+                    {
+                      "phrase": "Go straight ahead",
+                      "meaning": "Siga em frente",
+                      "example": "Go straight ahead for two blocks.",
+                      "phonetic": "/goʊ streɪt əˈhɛd/"
+                    },
+                    {
+                      "phrase": "Turn left / Turn right",
+                      "meaning": "Vire à esquerda / à direita",
+                      "example": "Turn left at the bank.",
+                      "phonetic": "/tɜrn lɛft/ /tɜrn raɪt/"
+                    },
+                    {
+                      "phrase": "It's on the corner",
+                      "meaning": "Fica na esquina",
+                      "example": "The pharmacy is on the corner.",
+                      "phonetic": "/ɪts ɑn ðə ˈkɔrnər/"
+                    },
+                    {
+                      "phrase": "Thanks for your help",
+                      "meaning": "Obrigado pela ajuda",
+                      "example": "Great, thanks for your help!",
+                      "phonetic": "/θæŋks fɔr jɔr hɛlp/"
+                    }
+                  ],
+                  "exercises": [
+                    {
+                      "type": "mcq",
+                      "prompt": "Como chamar a atenção de um desconhecido na rua?",
+                      "options": [
+                        "Hey you",
+                        "Excuse me",
+                        "Listen",
+                        "Attention"
+                      ],
+                      "answer": 1,
+                      "explanation": "'Excuse me' é educado e natural."
+                    },
+                    {
+                      "type": "fill",
+                      "prompt": "Complete: 'How do I ____ to the museum?'",
+                      "answer": "get",
+                      "explanation": "'Get to' = chegar a um lugar."
+                    },
+                    {
+                      "type": "mcq",
+                      "prompt": "O que significa 'Go straight ahead'?",
+                      "options": [
+                        "Vire à direita",
+                        "Siga em frente",
+                        "Volte",
+                        "Atravesse a rua"
+                      ],
+                      "answer": 1,
+                      "explanation": "'Straight ahead' = reto, em frente."
+                    },
+                    {
+                      "type": "order",
+                      "prompt": "Ordene: 'here? / far / Is / from / it'",
+                      "options": [
+                        "Is",
+                        "it",
+                        "far",
+                        "from",
+                        "here?"
+                      ],
+                      "answer": [
+                        "Is",
+                        "it",
+                        "far",
+                        "from",
+                        "here?"
+                      ],
+                      "explanation": "Pergunta para saber a distância."
+                    },
+                    {
+                      "type": "listen",
+                      "prompt": "Digite o que você ouviu",
+                      "answer": "Turn left at the bank",
+                      "explanation": "Direção típica com ponto de referência."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

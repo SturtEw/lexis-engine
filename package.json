@@ -1,0 +1,17 @@
+{
+  "name": "lexis-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lexis Engine: curso adaptativo de inglês (PWA + app Android via Capacitor)",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/core": "^9.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.0"
+  }
+}

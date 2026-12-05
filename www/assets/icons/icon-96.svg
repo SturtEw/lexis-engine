@@ -1,0 +1,14 @@
+<svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="192" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#4F46E5" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect width="96" height="96" rx="19" fill="url(#bgGrad)" filter="url(#shadow)"/>
+  <text x="48" y="64" font-family="Baloo 2, sans-serif" font-size="36" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="middle">L</text>
+  <text x="48" y="78" font-family="Comic Neue, cursive" font-size="8" font-weight="400" fill="rgba(255,255,255,0.9)" text-anchor="middle" dominant-baseline="middle">Lexis Engine</text>
+</svg>
