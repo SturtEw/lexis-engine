@@ -6,6 +6,7 @@
 
 import { state } from '../core/state.js';
 import { Progression } from './progression.js';
+import { emitLearned } from '../core/events.js';
 import { applyQuestionPrefs, renderQuestion, bindQuestion, isCorrect, isValidQuestion, validateQuestion, questionTitle, formatExpected, escapeHtml } from './question-kit.js';
 
 let currentExercise = null;
@@ -13,12 +14,14 @@ let exerciseStartTime = 0;
 let isFirstTry = true;
 
 export class ExerciseEngine {
-  static renderExercise(exerciseData, container, onComplete) {
-    currentExercise = { ...exerciseData, onComplete };
+  /** options.source: 'lesson' (default) or 'practice', for the learning journal. */
+  static renderExercise(exerciseData, container, onComplete, options = {}) {
+    currentExercise = { ...exerciseData, onComplete, _source: options.source || 'lesson' };
     exerciseStartTime = Date.now();
     isFirstTry = true;
 
     const q = applyQuestionPrefs(currentExercise);
+    currentExercise._qtype = q.type; // "listen" becomes "order" when listening is skipped
     const valid = isValidQuestion(q);
     const autoCheck = q.type === 'mcq';
 
@@ -88,6 +91,7 @@ export class ExerciseEngine {
     if (correct) {
       const xp = Progression.awardXP(isFirstTry, isAdvanced);
       Progression.recordExerciseResult(true, currentExercise.category);
+      emitLearned({ type: 'answer', correct: true, category: currentExercise.category, qtype: currentExercise._qtype, ms: timeSpent, xp, source: currentExercise._source });
 
       feedbackContainer.innerHTML = `
         <div class="exercise-feedback success" role="alert">
@@ -102,6 +106,7 @@ export class ExerciseEngine {
     } else {
       Progression.applyErrorPenalty();
       Progression.recordExerciseResult(false, currentExercise.category);
+      emitLearned({ type: 'answer', correct: false, category: currentExercise.category, qtype: currentExercise._qtype, ms: timeSpent, xp: 0, source: currentExercise._source });
       isFirstTry = false;
 
       feedbackContainer.innerHTML = `

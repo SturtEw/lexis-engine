@@ -14,10 +14,11 @@ const ROUTES = {
   ONBOARDING: 'onboarding',
   LESSON: 'lesson',
   EXAM: 'exam',
-  PLACEMENT: 'placement'
+  PLACEMENT: 'placement',
+  ACHIEVEMENTS: 'achievements'
 };
 
-const PROTECTED_ROUTES = [ROUTES.STUDY, ROUTES.EXAMS, ROUTES.ANALYTICS, ROUTES.CONFIG];
+const PROTECTED_ROUTES = [ROUTES.STUDY, ROUTES.EXAMS, ROUTES.ANALYTICS, ROUTES.CONFIG, ROUTES.ACHIEVEMENTS];
 
 export class Router {
   constructor() {

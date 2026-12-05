@@ -17,6 +17,16 @@ O APK leva o app inteiro dentro dele, então funciona sem internet.
 - `.github/workflows/android.yml`: a cada push na `main`, gera o APK assinado e publica em Releases.
 - `.github/workflows/pages.yml`: a cada mudança em `www/`, publica o site no GitHub Pages.
 
+### Código do app (`www/assets/js/`)
+
+A organização muda aos poucos, fase a fase: código novo já nasce no lugar certo.
+
+- `core/`: estado, armazenamento e migrações do progresso salvo (`migrations.js`), rotas, tema, acessibilidade, nuvem e o diário de aprendizagem (`events.js`: todo acerto, lição e prova vira um evento `lexis:learned`).
+- `services/`: regras sem tela, testadas em Node por `npm run check` (`scripts/check-services.mjs`): perfil e objetivo, estatísticas, XP e metas, conquistas.
+- `pages/`: telas novas (Dashboard, Conquistas).
+- `components/`: peças de tela reaproveitadas.
+- `features/`: telas e motores mais antigos; vão migrando para `pages/` e `services/`.
+
 ## Atualizar o app
 
 1. Edite os arquivos em `www/`.

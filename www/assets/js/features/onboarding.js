@@ -1,12 +1,16 @@
 /**
  * Lexis Engine - Onboarding Flow
- * 3-step wizard: Domain → Interaction Mode → Start Mode
+ * 4-step wizard: Goal → Domain → Interaction Mode → Start Mode (+ daily goal).
+ * The goal pre-selects area and skill; the student can still change them.
  */
 
 import { state } from '../core/state.js';
 import { Storage } from '../core/storage.js';
 import { router } from '../core/router.js';
 import { showToast } from '../ui/components.js';
+import { GOALS, DAILY_GOALS, goalById } from '../services/profile.js';
+import { defaultStats } from '../services/stats.js';
+import { defaultGamification } from '../services/gamification.js';
 
 // Domain options
 const DOMAINS = [
@@ -43,6 +47,8 @@ const ICONS = {
 };
 
 let onboardingData = {
+  goal: null,
+  dailyMinutes: 10,
   domain: null,
   interactionMode: null,
   startMode: null,
@@ -50,6 +56,7 @@ let onboardingData = {
 };
 
 let currentStep = 1;
+const TOTAL_STEPS = 4;
 
 function getIconSVG(name) {
   const path = ICONS[name] || ICONS.code;
@@ -59,7 +66,7 @@ function getIconSVG(name) {
 export function renderOnboarding(container, params) {
   // Restore step from state if exists
   const savedStep = state.get('onboardingStep');
-  if (savedStep && savedStep > 0 && savedStep <= 3) {
+  if (savedStep && savedStep > 0 && savedStep <= TOTAL_STEPS) {
     currentStep = savedStep;
   }
 
@@ -71,13 +78,11 @@ export function renderOnboarding(container, params) {
 
   container.innerHTML = `
     <div class="onboarding-page">
-      <div class="onboarding-progress" role="progressbar" aria-valuenow="${currentStep}" aria-valuemin="1" aria-valuemax="3" aria-label="Progresso do onboarding: etapa ${currentStep} de 3">
+      <div class="onboarding-progress" role="progressbar" aria-valuenow="${currentStep}" aria-valuemin="1" aria-valuemax="${TOTAL_STEPS}" aria-label="Progresso do onboarding: etapa ${currentStep} de ${TOTAL_STEPS}">
         <div class="onboarding-step-indicator">
-          <div class="onboarding-step-circle ${currentStep >= 1 ? 'active' : ''} ${currentStep > 1 ? 'completed' : ''}" aria-hidden="true">1</div>
-          <div class="onboarding-step-line ${currentStep > 1 ? 'completed' : ''}" aria-hidden="true"></div>
-          <div class="onboarding-step-circle ${currentStep >= 2 ? 'active' : ''} ${currentStep > 2 ? 'completed' : ''}" aria-hidden="true">2</div>
-          <div class="onboarding-step-line ${currentStep > 2 ? 'completed' : ''}" aria-hidden="true"></div>
-          <div class="onboarding-step-circle ${currentStep >= 3 ? 'active' : ''}" aria-hidden="true">3</div>
+          ${Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map(n => `
+            ${n > 1 ? `<div class="onboarding-step-line ${currentStep >= n ? 'completed' : ''}" aria-hidden="true"></div>` : ''}
+            <div class="onboarding-step-circle ${currentStep >= n ? 'active' : ''} ${currentStep > n ? 'completed' : ''}" aria-hidden="true">${n}</div>`).join('')}
         </div>
       </div>
 
@@ -103,6 +108,20 @@ function renderStep(step) {
   switch (step) {
     case 1:
       return `
+        <h1 class="onboarding-title">Qual é o seu objetivo?</h1>
+        <p class="onboarding-subtitle">Vamos adaptar exemplos, vocabulário e situações práticas a ele</p>
+        <div class="options-grid" id="goals-grid" role="radiogroup" aria-label="Objetivos">
+          ${GOALS.map(g => `
+            <button class="option-card ${onboardingData.goal === g.id ? 'selected' : ''}" data-goal="${g.id}" role="radio" aria-checked="${onboardingData.goal === g.id}" tabindex="${onboardingData.goal === g.id ? '0' : '-1'}">
+              <div class="option-icon option-emoji" aria-hidden="true">${g.icon}</div>
+              <span class="option-label">${g.label}</span>
+              <span class="option-desc">${g.desc}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    case 2:
+      return `
         <h1 class="onboarding-title">Qual sua área de atuação?</h1>
         <p class="onboarding-subtitle">Escolha o contexto principal para personalizar seu aprendizado</p>
         <div class="options-grid" id="domains-grid" role="radiogroup" aria-label="Áreas de atuação">
@@ -119,7 +138,7 @@ function renderStep(step) {
           <input type="text" id="custom-domain" class="form-input" placeholder="Ex: Medicina, Direito, Marketing..." value="${onboardingData.customDomain}" aria-label="Área personalizada">
         </div>
       `;
-    case 2:
+    case 3:
       return `
         <h1 class="onboarding-title">Como prefere praticar?</h1>
         <p class="onboarding-subtitle">Escolha o tipo de interação prioritária para seu objetivo</p>
@@ -133,9 +152,16 @@ function renderStep(step) {
           `).join('')}
         </div>
       `;
-    case 3:
+    case 4:
       return `
         <h1 class="onboarding-title">Pronto para começar?</h1>
+        <p class="onboarding-subtitle">Quanto tempo por dia você quer estudar?</p>
+        <div class="daily-goal-grid" id="daily-goal-grid" role="radiogroup" aria-label="Meta diária">
+          ${DAILY_GOALS.map(d => `
+            <button class="daily-goal-chip ${onboardingData.dailyMinutes === d.minutes ? 'selected' : ''}" data-minutes="${d.minutes}" role="radio" aria-checked="${onboardingData.dailyMinutes === d.minutes}">
+              <strong>${d.label}</strong><span>${d.desc}</span>
+            </button>`).join('')}
+        </div>
         <p class="onboarding-subtitle">Escolha como quer iniciar sua jornada</p>
         <div class="onboarding-start-buttons">
           <button class="start-btn primary btn-block" data-start="zero" id="start-zero">
@@ -159,13 +185,13 @@ function renderActions(step) {
       <button class="btn btn-primary btn-block btn-lg" id="next-step" disabled>Próximo</button>
     `;
   }
-  if (step === 2) {
+  if (step === 2 || step === 3) {
     return `
       <button class="btn btn-ghost" id="prev-step">Voltar</button>
       <button class="btn btn-primary btn-block btn-lg" id="next-step" disabled>Próximo</button>
     `;
   }
-  if (step === 3) {
+  if (step === 4) {
     return `
       <button class="btn btn-ghost" id="prev-step">Voltar</button>
     `;
@@ -174,6 +200,35 @@ function renderActions(step) {
 }
 
 function attachEventListeners() {
+  // Goal selection: pre-selects area and skill
+  const goalsGrid = document.getElementById('goals-grid');
+  if (goalsGrid) {
+    goalsGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.option-card');
+      if (!card) return;
+      const goal = goalById(card.dataset.goal);
+      if (!goal) return;
+      onboardingData.goal = goal.id;
+      onboardingData.domain = goal.domain;
+      onboardingData.interactionMode = goal.mode;
+      onboardingData.customDomain = '';
+      updateSelection('goals-grid', goal.id);
+      updateNextButton();
+    });
+  }
+
+  // Daily goal
+  document.querySelectorAll('#daily-goal-grid [data-minutes]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      onboardingData.dailyMinutes = Number(btn.dataset.minutes) || 10;
+      document.querySelectorAll('#daily-goal-grid [data-minutes]').forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('selected', on);
+        b.setAttribute('aria-checked', String(on));
+      });
+    });
+  });
+
   // Domain selection
   const domainsGrid = document.getElementById('domains-grid');
   if (domainsGrid) {
@@ -256,7 +311,7 @@ function updateSelection(gridId, selectedId) {
   if (!grid) return;
 
   grid.querySelectorAll('.option-card').forEach(card => {
-    const isSelected = card.dataset.domain === selectedId || card.dataset.mode === selectedId;
+    const isSelected = card.dataset.domain === selectedId || card.dataset.mode === selectedId || card.dataset.goal === selectedId;
     card.classList.toggle('selected', isSelected);
     card.setAttribute('aria-checked', isSelected);
     card.setAttribute('tabindex', isSelected ? '0' : '-1');
@@ -269,8 +324,10 @@ function updateNextButton() {
 
   let canProceed = false;
   if (currentStep === 1) {
-    canProceed = !!onboardingData.domain && (onboardingData.domain !== 'custom' || onboardingData.customDomain.trim().length > 0);
+    canProceed = !!onboardingData.goal;
   } else if (currentStep === 2) {
+    canProceed = !!onboardingData.domain && (onboardingData.domain !== 'custom' || onboardingData.customDomain.trim().length > 0);
+  } else if (currentStep === 3) {
     canProceed = !!onboardingData.interactionMode;
   }
 
@@ -278,7 +335,7 @@ function updateNextButton() {
 }
 
 function goToStep(step) {
-  if (step < 1 || step > 3) return;
+  if (step < 1 || step > TOTAL_STEPS) return;
 
   currentStep = step;
   state.set('onboardingStep', currentStep);
@@ -328,10 +385,13 @@ async function completeOnboarding() {
   state.set('xp', 0);
   state.set('accuracy', 100);
   state.set('streak', 0);
-  state.set('lastSessionDate', new Date().toISOString().split('T')[0]);
+  state.set('lastSessionDate', null);
   state.set('history', []);
   state.set('errors', []);
   state.set('exerciseHistory', []);
+  state.set('profile', { goal: onboardingData.goal, dailyMinutes: onboardingData.dailyMinutes || 10 });
+  state.set('stats', defaultStats());
+  state.set('gamification', defaultGamification());
 
   await Storage.save(state.snapshot());
 
@@ -347,6 +407,8 @@ async function completeOnboarding() {
 
 export function resetOnboarding() {
   onboardingData = {
+    goal: null,
+    dailyMinutes: 10,
     domain: null,
     interactionMode: null,
     startMode: null,

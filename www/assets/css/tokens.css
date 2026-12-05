@@ -331,3 +331,54 @@
     --shadow-clay-inset: inset 0 0 0 2px var(--color-foreground);
   }
 }
+/* ===== ACESSIBILIDADE ESCOLHIDA NO PERFIL (core/a11y.js) ===== */
+html[data-font-size="large"] { font-size: 18px; }
+html[data-font-size="xlarge"] { font-size: 20px; }
+
+html[data-font="dyslexic"] {
+  --font-heading: 'OpenDyslexic', system-ui, sans-serif;
+  --font-body: 'OpenDyslexic', system-ui, sans-serif;
+  --line-height-normal: 1.7;
+  --line-height-relaxed: 1.85;
+}
+html[data-font="dyslexic"] body {
+  letter-spacing: 0.02em;
+  word-spacing: 0.1em;
+}
+
+html[data-contrast="high"][data-theme] {
+  --shadow-clay: 0 0 0 2px var(--color-foreground);
+  --shadow-clay-inset: inset 0 0 0 2px var(--color-foreground);
+}
+html[data-contrast="high"][data-theme="light"] {
+  --color-background: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-card: #FFFFFF;
+  --color-muted: #F1F1F1;
+  --color-foreground: #000000;
+  --color-card-foreground: #000000;
+  --color-muted-foreground: #1A1A1A;
+  --color-foreground-muted: #1A1A1A;
+  --color-border: #000000;
+  --color-border-strong: #000000;
+  --color-card-border: #000000;
+  --color-primary: #1E1B8F;
+  --color-on-primary: #FFFFFF;
+  --color-ring: #000000;
+}
+html[data-contrast="high"][data-theme="dark"] {
+  --color-background: #000000;
+  --color-surface: #000000;
+  --color-card: #000000;
+  --color-muted: #111111;
+  --color-foreground: #FFFFFF;
+  --color-card-foreground: #FFFFFF;
+  --color-muted-foreground: #F0F0F0;
+  --color-foreground-muted: #F0F0F0;
+  --color-border: #FFFFFF;
+  --color-border-strong: #FFFFFF;
+  --color-card-border: #FFFFFF;
+  --color-primary: #C7D2FE;
+  --color-on-primary: #000000;
+  --color-ring: #FFFFFF;
+}

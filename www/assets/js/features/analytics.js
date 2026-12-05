@@ -6,18 +6,19 @@
 import { state, computed } from '../core/state.js';
 import { Progression } from './progression.js';
 import { CATEGORIES, canonicalCategory, categoryLabel, categoryInfo } from './diagnostics.js';
+import { dashboardHTML, afterDashboard } from '../pages/dashboard.js';
 
 let chartInstances = {};
 
-export function renderAnalytics(container, params) {
+export async function renderAnalytics(container, params) {
   const telemetry = Progression.getTelemetry();
+  const dashboard = await dashboardHTML();
+  if (location.hash.split('?')[0] !== '#analytics') return; // left the tab while loading
 
   container.innerHTML = `
     <div class="analytics-page">
-      <header class="analytics-header">
-        <h1 class="analytics-title">Diagnóstico de Aprendizado</h1>
-        <p class="analytics-subtitle">Seus pontos fortes, gargalos e evolução ao longo do tempo</p>
-      </header>
+      ${dashboard}
+      <p class="analytics-subtitle">Seus pontos fortes, gargalos e evolução ao longo do tempo</p>
 
       <!-- Telemetry Panel -->
       <section class="telemetry-panel" aria-labelledby="telemetry-title">
@@ -129,7 +130,7 @@ export function renderAnalytics(container, params) {
   `;
 
   // Initialize charts after render
-  setTimeout(() => initCharts(telemetry), 100);
+  setTimeout(() => { initCharts(telemetry); afterDashboard(); }, 100);
 }
 
 function formatEngineStatus(status) {

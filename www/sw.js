@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexis-engine-v21';
+const CACHE_NAME = 'lexis-engine-v22';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,18 @@ const STATIC_ASSETS = [
   './assets/js/core/cloud-sync.js',
   './assets/js/core/router.js',
   './assets/js/core/theme.js',
+  './assets/js/core/a11y.js',
+  './assets/js/core/dates.js',
+  './assets/js/core/events.js',
+  './assets/js/core/migrations.js',
+  './assets/js/services/profile.js',
+  './assets/js/services/stats.js',
+  './assets/js/services/gamification.js',
+  './assets/js/services/achievements.js',
+  './assets/js/services/learning.js',
+  './assets/js/pages/dashboard.js',
+  './assets/js/pages/achievements.js',
+  './assets/js/components/achievement-card.js',
   './assets/js/features/account.js',
   './assets/js/features/analytics.js',
   './assets/js/features/config.js',
@@ -44,6 +56,8 @@ const STATIC_ASSETS = [
   './assets/fonts/comic-neue-latin-300-normal.woff2',
   './assets/fonts/comic-neue-latin-400-normal.woff2',
   './assets/fonts/comic-neue-latin-700-normal.woff2',
+  './assets/fonts/opendyslexic-latin-400-normal.woff2',
+  './assets/fonts/opendyslexic-latin-700-normal.woff2',
   './assets/vendor/chart.umd.min.js',
   './assets/vendor/firebase/firebase-app.js',
   './assets/vendor/firebase/firebase-auth.js',

@@ -6,6 +6,7 @@
  */
 
 import { state } from '../core/state.js';
+import { emitLearned } from '../core/events.js';
 import { router } from '../core/router.js';
 import { bankQuestions } from './question-bank.js';
 import { applyQuestionPrefs, renderQuestion, bindQuestion, isCorrect, isValidQuestion, questionTitle, escapeHtml } from './question-kit.js';
@@ -186,10 +187,12 @@ function finishPlacement() {
   state.set('xp', 0);
   state.set('accuracy', 100);
   state.set('streak', 0);
-  state.set('lastSessionDate', new Date().toISOString().split('T')[0]);
+  state.set('lastSessionDate', null);
   state.set('history', []);
   state.set('errors', []);
   state.set('exerciseHistory', placementHistory);
+
+  emitLearned({ type: 'placement', level: estimatedLevel });
 
   import('../core/storage.js').then(m => m.Storage.save(state.snapshot()));
 

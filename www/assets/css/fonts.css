@@ -48,3 +48,19 @@
   font-display: swap;
   src: url('../fonts/comic-neue-latin-700-normal.woff2') format('woff2');
 }
+
+/* OpenDyslexic (SIL OFL 1.1): opção "Fonte para dislexia" no Perfil */
+@font-face {
+  font-family: 'OpenDyslexic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/opendyslexic-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'OpenDyslexic';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/opendyslexic-latin-700-normal.woff2') format('woff2');
+}
