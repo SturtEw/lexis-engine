@@ -233,8 +233,9 @@ export class Progression {
   /**
    * Handle exam result
    */
-  static async handleExamResult(score, passed) {
-    const level = state.get('level');
+  static async handleExamResult(score, passed, examLevel = null) {
+    const currentLevel = state.get('level');
+    const level = examLevel || currentLevel;
     const history = state.get('history') || [];
 
     history.push({
@@ -248,7 +249,10 @@ export class Progression {
     state.set('history', history);
 
     if (passed) {
-      await this.advanceLevel();
+      // Only the exam of the level being studied moves the student up.
+      // The results screen stays open; its "Continuar" button goes to study.
+      if (level === currentLevel) await this.advanceLevel({ navigate: false });
+      else await Storage.save(state.snapshot());
       showToast(`🎉 Parabéns! Você passou no nível ${level} com ${score}%!`, 'success');
       return { action: 'advance', nextLevel: Curriculum.getNextLevel(level) };
     } else {
@@ -261,7 +265,7 @@ export class Progression {
   /**
    * Advance to next CEFR level
    */
-  static async advanceLevel() {
+  static async advanceLevel({ navigate = true } = {}) {
     const currentLevel = state.get('level');
     const nextLevel = Curriculum.getNextLevel(currentLevel);
 
@@ -279,7 +283,7 @@ export class Progression {
     this._notifyTelemetry();
 
     // Navigate to study with new level
-    router.navigate('study');
+    if (navigate) router.navigate('study');
   }
 
   /**

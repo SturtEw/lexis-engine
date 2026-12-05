@@ -1,78 +1,104 @@
 /**
  * Lexis Engine - Exam Engine
- * Renders and handles level certification exams (10 questions)
+ * Renders and handles level certification exams (up to 10 questions).
+ * All question types render through question-kit.js.
  */
 
-import { state } from '../core/state.js';
 import { Curriculum } from './curriculum.js';
 import { Progression } from './progression.js';
 import { router } from '../core/router.js';
-import { TTS } from './tts.js';
-import { showToast } from '../ui/components.js';
+import { bankQuestions } from './question-bank.js';
+import { renderQuestion, bindQuestion, isCorrect, isValidQuestion, questionTitle, formatExpected, formatGiven, escapeHtml } from './question-kit.js';
+
+const EXAM_SIZE = 10;
+const MAX_FROM_LESSONS = 6;
 
 let examData = null;
+let examContainer = null;
 let currentQuestionIndex = 0;
 let userAnswers = [];
 let examStartTime = 0;
+let timerInterval = null;
 
 export async function renderExam(container, params) {
   const { level } = params;
+  examContainer = container;
 
   await Curriculum.load();
-  examData = Curriculum.getExam(level);
-
-  if (!examData || !examData.questions || examData.questions.length === 0) {
-    // Generate default exam if not in curriculum
-    examData = generateDefaultExam(level);
-  }
+  examData = buildExam(level);
 
   currentQuestionIndex = 0;
   userAnswers = [];
   examStartTime = Date.now();
 
-  // Update state
-  state.set('level', level);
-
-  renderExamView(container, level);
+  renderExamView();
 }
 
-function generateDefaultExam(level) {
-  // Fallback exam with generic questions
-  const questions = [];
-  for (let i = 0; i < 10; i++) {
-    questions.push({
-      type: i < 6 ? 'mcq' : 'fill',
-      prompt: `Sample ${level} question ${i + 1}`,
-      options: i < 6 ? ['Option A', 'Option B', 'Option C', 'Option D'] : undefined,
-      answer: i < 6 ? 'Option A' : 'sample answer',
-      explanation: 'This is a sample explanation for the exam.',
-      category: i < 3 ? 'vocab' : i < 6 ? 'syntax' : i < 8 ? 'false-friend' : 'production'
-    });
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  return { level, questions };
+  return a;
 }
 
-function renderExamView(container, level) {
-  const question = examData.questions[currentQuestionIndex];
-  const progress = ((currentQuestionIndex + 1) / examData.questions.length) * 100;
+/**
+ * Exam = curriculum exam if the level has one; otherwise up to 6 exercises
+ * from this level's lessons plus questions from the level bank. Only
+ * questions that pass validateQuestion() get in, so every question has a
+ * renderer.
+ */
+function buildExam(level) {
+  const fromCurriculum = (Curriculum.getExam(level)?.questions || []).filter(isValidQuestion);
+  if (fromCurriculum.length >= 5) {
+    return { level, questions: fromCurriculum.map(q => ({ ...q })) };
+  }
 
-  container.innerHTML = `
-    <div class="exam-modal" role="dialog" aria-modal="true" aria-labelledby="exam-title">
+  const lessonQuestions = [];
+  Curriculum.getLevel(level)?.modules?.forEach(module => {
+    module.lessons?.forEach(lesson => {
+      lesson.exercises?.forEach(ex => {
+        if (isValidQuestion(ex)) lessonQuestions.push({ ...ex });
+      });
+    });
+  });
+
+  const fromLessons = shuffle(lessonQuestions);
+  const questions = [...fromCurriculum.map(q => ({ ...q })), ...fromLessons.splice(0, MAX_FROM_LESSONS)];
+  for (const q of shuffle(bankQuestions(level))) {
+    if (questions.length >= EXAM_SIZE) break;
+    if (isValidQuestion(q)) questions.push(q);
+  }
+  while (questions.length < EXAM_SIZE && fromLessons.length) questions.push(fromLessons.shift());
+
+  return { level, questions: shuffle(questions) };
+}
+
+function renderExamView() {
+  const total = examData.questions.length;
+  const question = examData.questions[currentQuestionIndex];
+  const isLast = currentQuestionIndex === total - 1;
+  const progress = ((currentQuestionIndex + 1) / total) * 100;
+
+  // Whole view is rebuilt for each question, so no listener is attached twice.
+  examContainer.innerHTML = `
+    <div class="exam-modal" role="dialog" aria-modal="true" aria-labelledby="question-prompt">
       <header class="exam-header">
         <div class="exam-progress">
-          <span class="exam-question-counter">Questão ${currentQuestionIndex + 1} de ${examData.questions.length}</span>
+          <span class="exam-question-counter">Prova ${escapeHtml(examData.level)} · Questão ${currentQuestionIndex + 1} de ${total}</span>
           <div class="exam-progress-bar">
             <div class="exam-progress-fill" style="width: ${progress}%"></div>
           </div>
         </div>
-        <div class="exam-timer" id="exam-timer">00:00</div>
+        <div class="exam-timer" id="exam-timer">${formatElapsed()}</div>
       </header>
 
       <div class="exam-body">
-        <article class="exam-question" aria-labelledby="question-prompt">
-          <h2 id="question-prompt" class="exam-question-prompt">${question.prompt}</h2>
-          <div class="exam-options" id="exam-options" role="radiogroup" aria-label="Opções de resposta">
-            ${renderQuestionInput(question)}
+        <article class="exam-question" data-question-type="${question.type}">
+          <h2 id="question-prompt" class="exam-question-prompt">${escapeHtml(questionTitle(question))}</h2>
+          <div class="qk-area" id="exam-options">
+            ${renderQuestion(question)}
           </div>
         </article>
       </div>
@@ -82,8 +108,8 @@ function renderExamView(container, level) {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
           Anterior
         </button>
-        <button class="btn btn-primary exam-nav-btn" id="next-question" aria-label="Próxima questão">
-          ${currentQuestionIndex === examData.questions.length - 1 ? 'Finalizar' : 'Próxima'}
+        <button class="btn btn-primary exam-nav-btn" id="next-question" aria-label="${isLast ? 'Finalizar prova' : 'Próxima questão'}">
+          ${isLast ? 'Finalizar' : 'Próxima'}
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </footer>
@@ -91,229 +117,62 @@ function renderExamView(container, level) {
   `;
 
   startTimer();
-  attachExamListeners();
-}
 
-function renderQuestionInput(question) {
-  switch (question.type) {
-    case 'mcq':
-      return question.options.map((opt, i) => `
-        <button class="exam-option" data-index="${i}" role="radio" aria-checked="false" tabindex="${i === 0 ? '0' : '-1'}">
-          <span class="exam-option-radio" aria-hidden="true"></span>
-          <span class="exam-option-text">${opt}</span>
-        </button>
-      `).join('');
-    case 'fill':
-      return `
-        <input type="text" class="exam-fill-input" id="exam-fill-input" placeholder="Digite sua resposta..." autocomplete="off" spellcheck="false" aria-label="Preencha a lacuna">
-      `;
-    case 'write':
-      return `
-        <textarea class="exam-write-textarea" id="exam-write-textarea" placeholder="Escreva sua resposta aqui..." aria-label="Resposta livre"></textarea>
-        <p class="exam-write-hint">Responda em inglês. Use frases completas.</p>
-      `;
-    case 'correct':
-      return `
-        <div class="exercise-correct-sentence" id="exam-correct-sentence" style="font-size: var(--text-lg); line-height: var(--line-height-relaxed); margin-bottom: var(--space-4);">
-          ${question.prompt.split(' ').map((word, i) => `<span class="correct-word" data-index="${i}">${word}</span>`).join(' ')}
-        </div>
-        <input type="text" class="exam-fill-input" id="exam-correct-input" placeholder="Digite a palavra correta..." style="display: none;" aria-label="Palavra corrigida">
-      `;
-    default:
-      return '<p>Tipo de questão não suportado</p>';
-  }
-}
+  bindQuestion(examContainer.querySelector('#exam-options'), question, (answer) => {
+    userAnswers[currentQuestionIndex] = answer;
+  }, userAnswers[currentQuestionIndex]);
 
-function attachExamListeners() {
-  const question = examData.questions[currentQuestionIndex];
-  const optionsContainer = document.getElementById('exam-options');
-
-  // MCQ options
-  optionsContainer.addEventListener('click', (e) => {
-    const option = e.target.closest('.exam-option');
-    if (!option) return;
-
-    optionsContainer.querySelectorAll('.exam-option').forEach(o => {
-      o.classList.remove('selected');
-      o.setAttribute('aria-checked', 'false');
-    });
-    option.classList.add('selected');
-    option.setAttribute('aria-checked', 'true');
-
-    userAnswers[currentQuestionIndex] = {
-      type: 'mcq',
-      answer: parseInt(option.dataset.index, 10),
-      text: option.querySelector('.exam-option-text').textContent
-    };
-  });
-
-  // Keyboard for MCQ
-  optionsContainer.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      const option = e.target.closest('.exam-option');
-      if (option) option.click();
-    }
-  });
-
-  // Fill input
-  const fillInput = document.getElementById('exam-fill-input');
-  if (fillInput) {
-    fillInput.addEventListener('input', () => {
-      userAnswers[currentQuestionIndex] = {
-        type: 'fill',
-        answer: fillInput.value.trim()
-      };
-    });
-    fillInput.focus();
-  }
-
-  // Write textarea
-  const writeTextarea = document.getElementById('exam-write-textarea');
-  if (writeTextarea) {
-    writeTextarea.addEventListener('input', () => {
-      userAnswers[currentQuestionIndex] = {
-        type: 'write',
-        answer: writeTextarea.value.trim()
-      };
-    });
-    writeTextarea.focus();
-  }
-
-  // Correct word selection
-  const correctWords = document.querySelectorAll('#exam-correct-sentence .correct-word');
-  const correctInput = document.getElementById('exam-correct-input');
-  let selectedCorrectIndex = -1;
-
-  correctWords.forEach((word, i) => {
-    word.style.cursor = 'pointer';
-    word.addEventListener('click', () => {
-      correctWords.forEach(w => w.classList.remove('selected'));
-      word.classList.add('selected');
-      selectedCorrectIndex = i;
-      correctInput.style.display = 'block';
-      correctInput.focus();
-    });
-  });
-
-  if (correctInput) {
-    correctInput.addEventListener('input', () => {
-      if (selectedCorrectIndex >= 0) {
-        userAnswers[currentQuestionIndex] = {
-          type: 'correct',
-          wordIndex: selectedCorrectIndex,
-          answer: correctInput.value.trim()
-        };
-      }
-    });
-  }
-
-  // Navigation
-  document.getElementById('prev-question').addEventListener('click', () => {
+  examContainer.querySelector('#prev-question').addEventListener('click', () => {
     if (currentQuestionIndex > 0) {
-      goToQuestion(currentQuestionIndex - 1);
+      currentQuestionIndex--;
+      renderExamView();
     }
   });
 
-  document.getElementById('next-question').addEventListener('click', () => {
-    if (currentQuestionIndex < examData.questions.length - 1) {
-      goToQuestion(currentQuestionIndex + 1);
+  examContainer.querySelector('#next-question').addEventListener('click', () => {
+    if (!isLast) {
+      currentQuestionIndex++;
+      renderExamView();
     } else {
       finishExam();
     }
   });
 }
 
-function goToQuestion(index) {
-  currentQuestionIndex = index;
-  const question = examData.questions[index];
-  const progress = ((index + 1) / examData.questions.length) * 100;
-
-  document.querySelector('.exam-question-counter').textContent = `Questão ${index + 1} de ${examData.questions.length}`;
-  document.querySelector('.exam-progress-fill').style.width = `${progress}%`;
-  document.getElementById('question-prompt').textContent = question.prompt;
-  document.getElementById('exam-options').innerHTML = renderQuestionInput(question);
-  document.getElementById('prev-question').disabled = index === 0;
-  document.getElementById('next-question').innerHTML = index === examData.questions.length - 1 ? 'Finalizar<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>' : 'Próxima<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>';
-
-  // Restore previous answer if exists
-  restoreAnswer(index);
-  attachExamListeners();
+function formatElapsed() {
+  const seconds = Math.floor((Date.now() - examStartTime) / 1000);
+  const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const secs = (seconds % 60).toString().padStart(2, '0');
+  return `${mins}:${secs}`;
 }
-
-function restoreAnswer(index) {
-  const answer = userAnswers[index];
-  if (!answer) return;
-
-  if (answer.type === 'mcq') {
-    const option = document.querySelector(`.exam-option[data-index="${answer.answer}"]`);
-    if (option) option.click();
-  } else if (answer.type === 'fill') {
-    const input = document.getElementById('exam-fill-input');
-    if (input) input.value = answer.answer;
-  } else if (answer.type === 'write') {
-    const textarea = document.getElementById('exam-write-textarea');
-    if (textarea) textarea.value = answer.answer;
-  } else if (answer.type === 'correct') {
-    const words = document.querySelectorAll('#exam-correct-sentence .correct-word');
-    if (words[answer.wordIndex]) {
-      words[answer.wordIndex].click();
-      const input = document.getElementById('exam-correct-input');
-      if (input) input.value = answer.answer;
-    }
-  }
-}
-
-let timerInterval = null;
 
 function startTimer() {
-  const timerEl = document.getElementById('exam-timer');
-  let seconds = 0;
-
+  clearInterval(timerInterval);
   timerInterval = setInterval(() => {
-    seconds++;
-    const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
-    const secs = (seconds % 60).toString().padStart(2, '0');
-    timerEl.textContent = `${mins}:${secs}`;
+    const timerEl = document.getElementById('exam-timer');
+    if (!timerEl) { clearInterval(timerInterval); return; }
+    timerEl.textContent = formatElapsed();
   }, 1000);
 }
 
 function finishExam() {
   clearInterval(timerInterval);
 
-  // Calculate score
-  let correct = 0;
-  const results = [];
-
-  examData.questions.forEach((q, i) => {
+  let correctCount = 0;
+  const results = examData.questions.map((q, i) => {
     const userAnswer = userAnswers[i];
-    let isCorrect = false;
-
-    if (userAnswer) {
-      if (q.type === 'mcq') {
-        isCorrect = userAnswer.answer === q.answer;
-      } else if (q.type === 'fill' || q.type === 'write') {
-        isCorrect = userAnswer.answer.toLowerCase().trim() === q.answer.toLowerCase().trim();
-      } else if (q.type === 'correct') {
-        isCorrect = userAnswer.answer.toLowerCase().trim() === q.answer.toLowerCase().trim();
-      }
-    }
-
-    if (isCorrect) correct++;
-
-    results.push({
-      question: q,
-      userAnswer,
-      correct: isCorrect
-    });
+    const isRight = isCorrect(q, userAnswer);
+    if (isRight) correctCount++;
+    return { question: q, userAnswer, correct: isRight };
   });
 
-  const score = Math.round((correct / examData.questions.length) * 100);
+  const score = Math.round((correctCount / examData.questions.length) * 100);
   const passed = score >= 75;
 
-  showExamResults(container, results, score, passed);
+  showExamResults(examContainer, results, score, passed, correctCount);
 }
 
-function showExamResults(container, results, score, passed) {
+function showExamResults(container, results, score, passed, correct) {
   container.innerHTML = `
     <div class="exam-modal" role="dialog" aria-modal="true" aria-labelledby="results-title">
       <header class="exam-header">
@@ -341,7 +200,7 @@ function showExamResults(container, results, score, passed) {
 
           <div class="exam-results-actions">
             ${passed ? `
-              <button class="btn btn-primary btn-lg" id="continue-btn">Continuar para ${Progression.getNextLevel ? Progression.getNextLevel(examData.level) : 'próximo nível'}</button>
+              <button class="btn btn-primary btn-lg" id="continue-btn">Continuar para ${Curriculum.getNextLevel(examData.level) || 'os estudos'}</button>
             ` : `
               <button class="btn btn-primary btn-lg" id="retry-btn">Tentar Novamente</button>
               <button class="btn btn-ghost btn-lg" id="review-btn">Revisar Erros</button>
@@ -360,7 +219,7 @@ function showExamResults(container, results, score, passed) {
   `;
 
   // Handle progression
-  Progression.handleExamResult(score, passed).then(result => {
+  Progression.handleExamResult(score, passed, examData.level).then(result => {
     if (result.action === 'advance') {
       // Navigation handled by Progression
     }
@@ -392,29 +251,20 @@ function showExamResults(container, results, score, passed) {
 
 function renderReviewItem(result, index) {
   const { question, userAnswer, correct } = result;
-  const isCorrect = correct;
+  const prompt = question.type === 'correct' ? `Corrija: ${question.prompt}` : question.prompt;
 
   return `
-    <article class="exam-review-item ${isCorrect ? 'correct' : 'incorrect'}">
-      <p class="exam-review-question">${index + 1}. ${question.prompt}</p>
+    <article class="exam-review-item ${correct ? 'correct' : 'incorrect'}">
+      <p class="exam-review-question">${index + 1}. ${escapeHtml(prompt)}</p>
       <div class="exam-review-answer">
-        <span class="exam-review-user ${isCorrect ? 'correct' : ''}">
-          Sua resposta: ${formatUserAnswer(userAnswer, question)}
+        <span class="exam-review-user ${correct ? 'correct' : ''}">
+          Sua resposta: ${userAnswer ? escapeHtml(formatGiven(question, userAnswer)) : '<em>Não respondida</em>'}
         </span>
-        ${!isCorrect ? `<span class="exam-review-correct">Correta: ${question.answer}</span>` : ''}
-        <span class="exam-review-explanation">${question.explanation}</span>
+        ${!correct ? `<span class="exam-review-correct">Correta: ${escapeHtml(formatExpected(question))}</span>` : ''}
+        ${question.explanation ? `<span class="exam-review-explanation">${escapeHtml(question.explanation)}</span>` : ''}
       </div>
     </article>
   `;
-}
-
-function formatUserAnswer(answer, question) {
-  if (!answer) return '<em>Não respondida</em>';
-
-  if (answer.type === 'mcq') {
-    return question.options?.[answer.answer] || answer.text || 'N/A';
-  }
-  return answer.answer || answer.text || 'N/A';
 }
 
 export default { renderExam };

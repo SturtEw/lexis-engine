@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexis-engine-v10';
+const CACHE_NAME = 'lexis-engine-v11';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,8 @@ const STATIC_ASSETS = [
   './assets/js/features/onboarding.js',
   './assets/js/features/placement.js',
   './assets/js/features/progression.js',
+  './assets/js/features/question-bank.js',
+  './assets/js/features/question-kit.js',
   './assets/js/features/study.js',
   './assets/js/features/tts.js',
   './assets/js/features/updater.js',

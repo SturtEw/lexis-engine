@@ -20,6 +20,9 @@ jobs:
         with:
           fetch-depth: 0  # histórico completo: o versionCode é o número de commits
 
+      - name: Checar questões (toda questão precisa renderizar)
+        run: node scripts/check-questions.mjs
+
       - name: Preparar chave de assinatura
         id: chave
         env:
