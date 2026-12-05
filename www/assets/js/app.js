@@ -18,6 +18,7 @@ import { renderPlacement } from './features/placement.js';
 import { initTabs } from './ui/tabs.js';
 import { showToast } from './ui/components.js';
 import { initAutoUpdateCheck } from './features/updater.js';
+import { CloudSync } from './core/cloud-sync.js';
 
 // Global error handler
 window.addEventListener('error', (e) => {
@@ -72,6 +73,9 @@ async function initApp() {
     renderRoute(route, params);
 
     console.log('Lexis Engine initialized');
+
+    // 6b. Progresso na nuvem (Firebase) quando o aluno está conectado
+    CloudSync.init();
 
     // 7. No APK Android: verifica se há versão nova publicada no GitHub
     initAutoUpdateCheck();

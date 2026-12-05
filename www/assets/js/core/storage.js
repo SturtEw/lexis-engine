@@ -61,6 +61,8 @@ export class Storage {
             _savedAt: Date.now()
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+          // cloud-sync.js listens and uploads to Firestore when signed in
+          window.dispatchEvent(new CustomEvent('lexis:saved'));
         } catch (e) {
           console.error('Storage save failed:', e);
         } finally {
@@ -125,6 +127,7 @@ export class Storage {
         _savedAt: Date.now()
       }));
 
+      window.dispatchEvent(new CustomEvent('lexis:saved'));
       return { success: true, data: merged };
     } catch (e) {
       console.error('Import failed:', e);
