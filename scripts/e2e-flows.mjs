@@ -233,12 +233,17 @@ async function onboarding(domainId, mode, start) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.waitForTimeout(300);
-  // Area and skill steps, in whatever order the onboarding shows them.
+  // Goal first (it pre-selects area and skill), then area and skill steps.
+  if (await page.$('#goals-grid')) {
+    await tap('#goals-grid [data-goal="work"]', 'onboarding objetivo');
+    await tap('#next-step', 'onboarding Próximo (objetivo)');
+  } else fail('onboarding sem a etapa de objetivo');
   for (let step = 0; step < 2 && !frozen; step++) {
     if (await page.$('#domains-grid')) await tap(`#domains-grid [data-domain="${domainId}"]`, 'onboarding área');
     else if (await page.$('#modes-grid')) await tap(`#modes-grid [data-mode="${mode}"]`, 'onboarding habilidade');
     await tap('#next-step', 'onboarding Próximo');
   }
+  if (await page.$('#daily-goal-grid [data-minutes="15"]')) await tap('#daily-goal-grid [data-minutes="15"]', 'onboarding meta diária');
   await tap(start === 'test' ? '#start-test' : '#start-zero', 'onboarding começar');
   // The profile is saved (300 ms debounce) before the app moves on.
   await page.waitForFunction(() => location.hash !== '#onboarding', null, { timeout: 2000 }).catch(() => {});
@@ -297,6 +302,18 @@ for (const t of trackRuns) {
   if (!(await tap('#continue-btn', `${name}: Continuar após prova`))) continue;
   const level = await page.evaluate(() => window.LexisEngine.state.get('level'));
   if (level !== 'A2') fail(`${name}: após passar na prova o nível é ${level}`);
+  {
+    // Learning journal: every finished lesson, the exam and the profile.
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('lexis:v1')));
+    const done = Object.keys(saved?.stats?.lessonsDone || {}).length;
+    if (done !== t.lessons.length) fail(`${name}: stats.lessonsDone = ${done} (esperado ${t.lessons.length})`);
+    if (saved?.stats?.levelCredit?.A1 !== 'exam') fail(`${name}: A1 não marcado como concluído pela prova`);
+    if (!(saved?.gamification?.xpEarned > 0)) fail(`${name}: XP ganho não registrado`);
+    if (!(saved?.stats?.studySeconds > 0)) fail(`${name}: tempo de estudo não registrado`);
+    if (saved?.profile?.goal !== 'work' || saved?.profile?.dailyMinutes !== 15) fail(`${name}: perfil do onboarding ${JSON.stringify(saved?.profile)}`);
+    if (!saved?.gamification?.achievements?.['first-lesson']) fail(`${name}: conquista "Primeiro passo" não desbloqueou`);
+    if (saved?._version !== 2) fail(`${name}: progresso salvo com _version ${saved?._version}`);
+  }
   if ((await hash()) !== '#study') fail(`${name}: Continuar após prova foi para ${await hash()}`);
   { const t2 = await mainText(); if (/em produção/i.test(t2) || !/Continuar/.test(t2)) fail(`${name}: Estudar após a prova não mostra a próxima lição`); }
 }
@@ -364,7 +381,27 @@ await goHash('#exam/C2', 'prova C2 bloqueada');
 if (await page.$('#exam-options')) fail('prova C2 abriu sem ter chegado ao C2');
 
 await goHash('#analytics', 'Progresso');
-if (shotsDir) await page.screenshot({ path: join(shotsDir, 'progresso.png') });
+await page.waitForSelector('#dash-title', { timeout: 3000 }).catch(() => fail('Progresso: Dashboard não apareceu'));
+{
+  const txt = await mainText();
+  for (const label of ['Palavras e expressões', 'Exercícios feitos', 'Tempo de estudo', 'Taxa de acerto', 'Streak atual', 'Melhor streak', 'Mapa CEFR', 'Recordes pessoais', 'Conquistas']) {
+    if (!txt.includes(label)) fail(`Dashboard sem "${label}"`);
+  }
+  if ((await page.$$('.cefr-row')).length !== 6) fail('Mapa CEFR não tem as 6 faixas');
+  // The exam answered above counts as exercises done.
+  const answers = await page.evaluate(() => JSON.parse(localStorage.getItem('lexis:v1'))?.stats?.answers || 0);
+  if (answers < 1) fail(`stats.answers não contou as respostas da prova (${answers})`);
+}
+await page.waitForTimeout(600);
+if (!(await page.$('#weekly-chart'))) fail('Dashboard sem gráfico semanal');
+if (shotsDir) await page.screenshot({ path: join(shotsDir, 'progresso.png'), fullPage: true });
+await tap('#see-achievements', 'Ver todas as conquistas');
+if ((await hash()) !== '#achievements') fail(`Ver todas foi para ${await hash()}`);
+if ((await page.$$('.ach-card')).length < 30) fail('catálogo de conquistas incompleto');
+await tap('[data-filter="habit"]', 'Conquistas: filtro Consistência');
+if (shotsDir) await page.screenshot({ path: join(shotsDir, 'conquistas.png'), fullPage: true });
+await tap('#ach-back', 'Conquistas: voltar');
+if ((await hash()) !== '#analytics') fail(`voltar das conquistas foi para ${await hash()}`);
 
 await goHash('#config', 'Perfil');
 for (const th of ['dark', 'light', 'system']) {
@@ -380,6 +417,30 @@ const persisted = await page.evaluate(() => document.documentElement.dataset.the
 if (persisted !== afterTheme) fail(`tema não ficou salvo após recarregar (${afterTheme} -> ${persisted})`);
 
 await goHash('#config', 'Perfil');
+// Objetivo, meta diária e acessibilidade de leitura
+await page.selectOption('#goal-select', 'travel');
+await page.selectOption('#daily-select', '20');
+await page.waitForTimeout(400);
+{
+  const prof = await page.evaluate(() => JSON.parse(localStorage.getItem('lexis:v1'))?.profile);
+  if (prof?.goal !== 'travel' || prof?.dailyMinutes !== 20) fail(`Perfil: objetivo/meta não salvos (${JSON.stringify(prof)})`);
+}
+await tap('#high-contrast', 'Alto contraste');
+await tap('.tab-trigger[data-font-size="large"]', 'Fonte grande');
+await tap('#dyslexia-font', 'Fonte para dislexia');
+{
+  const attrs = await page.evaluate(() => [document.documentElement.dataset.contrast, document.documentElement.dataset.fontSize, document.documentElement.dataset.font]);
+  if (attrs.join() !== 'high,large,dyslexic') fail(`acessibilidade não aplicada: ${attrs}`);
+  if (shotsDir) await page.screenshot({ path: join(shotsDir, 'perfil-acessibilidade.png') });
+  await page.waitForTimeout(400);
+  await page.reload(); await page.waitForTimeout(500);
+  const kept = await page.evaluate(() => [document.documentElement.dataset.contrast, document.documentElement.dataset.fontSize, document.documentElement.dataset.font]);
+  if (kept.join() !== 'high,large,dyslexic') fail(`acessibilidade não ficou salva: ${kept}`);
+  await goHash('#config', 'Perfil');
+  await tap('#high-contrast', 'Alto contraste (desligar)');
+  await tap('.tab-trigger[data-font-size="normal"]', 'Fonte normal');
+  await tap('#dyslexia-font', 'Fonte para dislexia (desligar)');
+}
 if (await page.$('#check-update-btn')) {
   await tap('#check-update-btn', 'Procurar atualizações (web)');
   await page.waitForTimeout(400);

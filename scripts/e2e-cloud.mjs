@@ -137,6 +137,9 @@ await B.page.waitForTimeout(1500);
 const restored = await B.page.evaluate(() => JSON.parse(localStorage.getItem('lexis:v1')));
 restored?.level === 'B1' && restored?.xp === 888 && restored?.onboardingComplete
   ? ok('progresso B1 / 888 XP recuperado') : fail(`recuperado: ${JSON.stringify({ level: restored?.level, xp: restored?.xp })}`);
+// v2 data (stats, XP level, profile) travels with the progress.
+restored?.stats && restored?.gamification && restored?.profile && restored?._version === 2
+  ? ok('estatísticas, conquistas e perfil (v2) recuperados') : fail(`v2 não veio da nuvem: ${JSON.stringify({ v: restored?._version, stats: !!restored?.stats })}`);
 const hash = await B.page.evaluate(() => location.hash);
 hash === '#study' ? ok('abriu na tela de estudo') : fail(`abriu em ${hash}`);
 await B.page.waitForTimeout(1500);

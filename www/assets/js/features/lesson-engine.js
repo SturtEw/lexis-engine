@@ -10,9 +10,13 @@ import { ExerciseEngine } from './exercise-engine.js';
 import { router } from '../core/router.js';
 import { TTS } from './tts.js';
 import { showToast } from '../ui/components.js';
+import { emitLearned } from '../core/events.js';
+import { levelInfo } from '../services/gamification.js';
 
 let currentLessonData = null;
 let currentExerciseIndex = 0;
+let lessonStartXp = 0;
+let lessonCompleted = false;
 
 export async function renderLesson(container, params) {
   const { level, module: moduleIdx, lesson: lessonIdx } = params;
@@ -40,6 +44,10 @@ export async function renderLesson(container, params) {
   state.set('level', level);
   state.set('module', moduleIdx);
   state.set('lesson', lessonIdx);
+
+  lessonStartXp = state.get('gamification')?.xpEarned || 0;
+  lessonCompleted = false;
+  emitLearned({ type: 'lesson-start', level, module: moduleIdx, lesson: lessonIdx });
 
   renderLessonView(container);
 }
@@ -243,13 +251,28 @@ function handleExerciseComplete(correct) {
 
 function showLessonComplete() {
   const container = document.getElementById('exercise-container');
-  const xpEarned = state.get('xp'); // This is total XP, we'd need to track session XP
+  if (!lessonCompleted) {
+    lessonCompleted = true;
+    emitLearned({
+      type: 'lesson-complete',
+      level: state.get('level'),
+      module: state.get('module'),
+      lesson: state.get('lesson'),
+      chunks: currentLessonData.chunks?.length || 0
+    });
+  }
+  const earned = Math.max(0, (state.get('gamification')?.xpEarned || 0) - lessonStartXp);
+  const xpNow = levelInfo(state.get('gamification')?.xpEarned || 0);
 
   container.innerHTML = `
-    <div class="lesson-complete" role="status" aria-live="polite">
+    <div class="lesson-complete celebrate" role="status" aria-live="polite">
       <svg class="lesson-complete-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
       <h2 class="lesson-complete-title">Lição Concluída!</h2>
-      <p class="lesson-complete-xp">XP Total: <span>${state.get('xp') || 0}</span></p>
+      <p class="lesson-complete-xp">+<span>${earned}</span> XP nesta lição</p>
+      <div class="xp-level-mini" aria-label="Nível ${xpNow.level} de XP, ${xpNow.pct}% para o próximo">
+        <span>Nível ${xpNow.level} · ${xpNow.title}</span>
+        <div class="progress"><div class="progress-bar" style="width: ${xpNow.pct}%"></div></div>
+      </div>
       <div class="lesson-complete-actions">
         <button class="btn btn-primary btn-lg" id="continue-btn">Continuar</button>
       </div>

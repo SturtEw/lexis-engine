@@ -9,6 +9,7 @@ import { Curriculum } from './curriculum.js';
 import { router } from '../core/router.js';
 import { Storage } from '../core/storage.js';
 import { showToast } from '../ui/components.js';
+import { localDay, addDays } from '../core/dates.js';
 
 const XP_VALUES = {
   FIRST_TRY: 100,
@@ -110,24 +111,18 @@ export class Progression {
    * Update daily streak
    */
   static updateStreak() {
-    const today = new Date().toISOString().split('T')[0];
-    const lastSession = state.get('lastSessionDate');
+    // Local calendar days: an evening session in Brazil is still "today".
+    const today = localDay();
+    let lastSession = state.get('lastSessionDate');
+    // Dates saved in UTC by older versions can be "tomorrow" in the evening.
+    if (lastSession && lastSession > today) lastSession = today;
     let streak = state.get('streak') || 0;
 
-    if (lastSession === today) {
-      // Already counted today
-      return streak;
-    }
+    if (lastSession === today && streak > 0) return streak; // already counted today
 
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
-
-    if (lastSession === yesterdayStr) {
+    if (lastSession === addDays(today, -1)) {
       streak += 1;
-    } else if (lastSession && lastSession !== today) {
-      streak = 1;
-    } else {
+    } else if (lastSession !== today || streak === 0) {
       streak = 1;
     }
 
@@ -144,7 +139,7 @@ export class Progression {
     const days = {};
 
     for (const entry of history) {
-      const date = new Date(entry.timestamp).toISOString().split('T')[0];
+      const date = localDay(new Date(entry.timestamp));
       days[date] = true;
     }
 
@@ -152,7 +147,7 @@ export class Progression {
     for (let i = 29; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
-      const dateStr = date.toISOString().split('T')[0];
+      const dateStr = localDay(date);
       heatmap.push({
         date: dateStr,
         active: !!days[dateStr],

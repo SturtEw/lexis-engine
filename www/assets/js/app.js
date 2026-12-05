@@ -19,6 +19,9 @@ import { initTabs } from './ui/tabs.js';
 import { showToast } from './ui/components.js';
 import { initAutoUpdateCheck } from './features/updater.js';
 import { CloudSync } from './core/cloud-sync.js';
+import { applyA11y } from './core/a11y.js';
+import { initLearning } from './services/learning.js';
+import { renderAchievements } from './pages/achievements.js';
 
 // Global error handler
 window.addEventListener('error', (e) => {
@@ -40,6 +43,10 @@ async function initApp() {
     // 2. Load persisted state
     const savedState = Storage.load();
     state.hydrate(savedState);
+    applyA11y(state.get('a11y'));
+
+    // 2b. Learning journal: stats, XP levels, streak and achievements
+    initLearning();
 
     // 3. Subscribe to state changes for auto-save
     state.subscribe(async (path, newValue) => {
@@ -135,6 +142,9 @@ function renderRoute(route, params) {
     case 'placement':
       renderPlacement(main, params);
       break;
+    case 'achievements':
+      renderAchievements(main, params);
+      break;
     default:
       // Redirect to onboarding if not complete, otherwise study
       if (state.get('onboardingComplete')) {
@@ -148,6 +158,7 @@ function renderRoute(route, params) {
 function updateActiveTab(route) {
   const tabItems = document.querySelectorAll('.tab-item');
   const tabMap = {
+    achievements: 'analytics',
     study: 'study',
     exams: 'exams',
     analytics: 'analytics',
