@@ -337,7 +337,7 @@ async function completeOnboarding() {
     router.navigate('study');
   }
 
-  showToast('Bem-vindo ao Lexis Engine! 🚀', 'success');
+  showToast('Bem-vindo ao CEW English! 🚀', 'success');
 }
 
 export function resetOnboarding() {

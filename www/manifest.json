@@ -1,6 +1,6 @@
 {
-  "name": "Lexis Engine",
-  "short_name": "Lexis",
+  "name": "CEW English",
+  "short_name": "CEW English",
   "description": "Aprendizado Adaptativo de Inglês do A1 ao C2",
   "start_url": "./",
   "display": "standalone",

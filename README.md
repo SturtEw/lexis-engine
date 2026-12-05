@@ -1,11 +1,11 @@
-# Lexis Engine
+# CEW English
 
 Curso adaptativo de inglês (A1 a C2), feito como PWA em JavaScript puro, sem etapa de build.
 
 ## Usar
 
 - **No navegador:** https://sturtew.github.io/lexis-engine/ (funciona offline depois da primeira visita e pode ser instalado pelo menu do navegador).
-- **No Android (APK):** baixe [lexis-engine.apk](https://github.com/SturtEw/lexis-engine/releases/latest/download/lexis-engine.apk) no celular e abra o arquivo. O Android pede para permitir "instalar apps desta fonte" na primeira vez.
+- **No Android (APK):** baixe [cew-english.apk](https://github.com/SturtEw/lexis-engine/releases/latest/download/cew-english.apk) no celular e abra o arquivo. O Android pede para permitir "instalar apps desta fonte" na primeira vez.
 
 O APK leva o app inteiro dentro dele, então funciona sem internet.
 

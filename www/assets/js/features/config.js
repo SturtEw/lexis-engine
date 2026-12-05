@@ -130,7 +130,7 @@ export function renderConfig(container, params) {
         <h2 id="info-title" class="config-section-title">Sobre</h2>
         <div class="card" style="padding: var(--space-4);">
           <div style="display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-muted-foreground);">
-            <div><strong>Lexis Engine</strong> v1.0.0</div>
+            <div><strong>CEW English</strong> v1.0.0</div>
             <div>Aprendizado Adaptativo de Inglês (A1–C2)</div>
             <div>CEFR Aligned • Spaced Repetition • Adaptive Difficulty</div>
             <div style="margin-top: var(--space-2);">
