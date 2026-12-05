@@ -511,7 +511,7 @@ export default {
           chunks: [
             ch('The partner we work with', 'O parceiro com quem trabalhamos', 'The partner we work with in Chile is reliable.', '/ðə ˈpɑrtnər wi wɜrk wɪð/'),
             ch('A client whose contract expires...', 'Um cliente cujo contrato vence...', 'A client whose contract expires in May.', '/ə ˈklaɪənt huz ˈkɑntrækt ɪkˈspaɪərz/'),
-            ch('..., who joined us in 2022,', '..., que entrou em 2022,', 'Paula, who joined us in 2022, leads sales.', '/hu dʒɔɪnd ʌs/'),
+            ch('..., who joined us in 2022,', '..., que entrou em 2022,', 'Paula, who joined us in 2022, leads sales.', '/hu dʒɔɪnd ʌs ɪn ˌtwɛnti ˌtwɛnti ˈtu/'),
             ch('The market we are looking at', 'O mercado que estamos avaliando', 'The market we are looking at is Mexico.', '/ðə ˈmɑrkɪt wi ɑr ˈlʊkɪŋ æt/'),
             ch('Deliverable', 'Entregável', 'The deliverable we agreed on is late.', '/dɪˈlɪvərəbəl/')
           ],
@@ -545,7 +545,7 @@ export default {
           chunks: [
             ch('A framework which explains...', 'Um modelo teórico que explica...', 'A framework which explains motivation.', '/ə ˈfreɪmˌwɜrk wɪtʃ ɪkˈspleɪnz/'),
             ch('Studies whose samples were small', 'Estudos cujas amostras eram pequenas', 'Studies whose samples were small were excluded.', '/ˈstʌdiz huz ˈsæmpəlz wɜr smɔl/'),
-            ch('The theory on which this study is based', 'A teoria na qual este estudo se baseia', 'The theory on which this study is based is old.', '/ðə ˈθɪri ɑn wɪtʃ/'),
+            ch('The theory on which this study is based', 'A teoria na qual este estudo se baseia', 'The theory on which this study is based is old.', '/ðə ˈθɪri ɑn wɪtʃ ðɪs ˈstʌdi ɪz beɪst/'),
             ch('Participants who completed...', 'Participantes que concluíram...', 'Only participants who completed both tests were included.', '/pɑrˈtɪsəpənts hu kəmˈplitɪd/'),
             ch('..., which suggests that...', '..., o que sugere que...', 'Scores rose, which suggests that it worked.', '/wɪtʃ səɡˈdʒɛsts ðæt/')
           ],

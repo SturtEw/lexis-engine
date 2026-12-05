@@ -29,7 +29,7 @@ export default [
     contrast: '<strong>Nota cultural:</strong> em países frios, a rotina muda com as estações. Canadenses falam muito do tempo para puxar assunto: <em>"Cold today, huh?"</em>. Uma resposta simples mantém a conversa: <em>"Yes! In Brazil it\'s hot now."</em>',
     chunks: [
       ch('He gets up at...', 'Ele se levanta às...', 'He gets up at 4 p.m.', '/hi ɡɛts ʌp æt/'),
-      ch('He doesn\'t sleep at night.', 'Ele não dorme à noite.', 'Paulo doesn\'t sleep at night.', '/ˈdʌzənt slip/'),
+      ch('He doesn\'t sleep at night.', 'Ele não dorme à noite.', 'Paulo doesn\'t sleep at night.', '/hi ˈdʌzənt slip æt naɪt/'),
       ch('On Sundays', 'Aos domingos', 'On Sundays I don\'t work.', '/ɑn ˈsʌndeɪz/'),
       ch('call my family', 'ligar para minha família', 'I call my family every week.', '/kɔl maɪ ˈfæməli/')
     ],
@@ -64,8 +64,8 @@ export default [
     context: '<strong>Leia o texto:</strong><br><em>Lucas is a designer from Porto Alegre. Now he lives in Tokyo. His apartment is very small: there is one room, there is a mini kitchen and there is a tiny bathroom. There isn\'t a sofa, but there are two big windows. "There are many good restaurants near my building," he says, "so I don\'t cook much."</em>',
     contrast: '<strong>Nota cultural:</strong> brasileiros costumam dizer <em>"Tem um restaurante aqui perto"</em> e traduzem como <em>"Have a restaurant near here"</em>. Em inglês, existência é <strong>there is / there are</strong>: <em>"There is a restaurant near here."</em>',
     chunks: [
-      ch('There is one room.', 'Tem (existe) um cômodo.', 'There is one room in my apartment.', '/ðɛr ɪz/'),
-      ch('There isn\'t a sofa.', 'Não tem sofá.', 'There isn\'t a sofa, but there is a bed.', '/ðɛr ˈɪzənt/'),
+      ch('There is one room.', 'Tem (existe) um cômodo.', 'There is one room in my apartment.', '/ðɛr ɪz wʌn rum/'),
+      ch('There isn\'t a sofa.', 'Não tem sofá.', 'There isn\'t a sofa, but there is a bed.', '/ðɛr ˈɪzənt ə ˈsoʊfə/'),
       ch('There are many...', 'Tem muitos...', 'There are many restaurants near here.', '/ðɛr ɑr ˈmɛni/'),
       ch('near my building', 'perto do meu prédio', 'There is a park near my building.', '/nɪr maɪ ˈbɪldɪŋ/')
     ],

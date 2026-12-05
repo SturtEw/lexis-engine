@@ -40,7 +40,7 @@ export default {
             ch('Non-compliant', 'Fora de conformidade', 'Two services are non-compliant with the policy.', '/ˌnɑnkəmˈplaɪənt/'),
             ch('Robust vs. resilient', 'Robusto vs. resiliente', 'The system is robust, but not yet resilient.', '/roʊˈbʌst/ /rɪˈzɪljənt/'),
             ch('Deprecated', 'Obsoleto (descontinuado)', 'This endpoint is deprecated.', '/ˈdɛprəˌkeɪtɪd/'),
-            ch('Mitigate vs. eliminate', 'Mitigar vs. eliminar', 'We mitigated the risk; we did not eliminate it.', '/ˈmɪtəˌɡeɪt/'),
+            ch('Mitigate vs. eliminate', 'Mitigar vs. eliminar', 'We mitigated the risk; we did not eliminate it.', '/ˈmɪtəˌɡeɪt/ /ɪˈlɪməˌneɪt/'),
             ch('Complacency', 'Acomodação', 'Complacency is the biggest risk.', '/kəmˈpleɪsənsi/')
           ],
           exercises: [
@@ -56,7 +56,7 @@ export default {
           chunks: [
             ch('Binding', 'Vinculante', 'This clause is legally binding.', '/ˈbaɪndɪŋ/'),
             ch('Contingent on', 'Condicionado a', 'Payment is contingent on delivery.', '/kənˈtɪndʒənt ɑn/'),
-            ch('Discreet vs. discrete', 'Discreto vs. distinto/separado', 'Be discreet; these are discrete phases.', '/dɪˈskrit/'),
+            ch('Discreet vs. discrete', 'Discreto vs. distinto/separado', 'Be discreet; these are discrete phases.', '/dɪˈskrit/ /dɪˈskrit/'),
             ch('Eventually', 'Por fim (não "eventualmente")', 'Eventually, they signed.', '/ɪˈvɛntʃuəli/'),
             ch('Stakeholder', 'Parte interessada', 'Every stakeholder must approve.', '/ˈsteɪkˌhoʊldər/')
           ],
@@ -73,7 +73,7 @@ export default {
           chunks: [
             ch('Quaint', 'Pitoresco (charmoso, antigo)', 'A quaint fishing village.', '/kweɪnt/'),
             ch('Touristy', 'Turístico demais (pejorativo)', 'The old town is a bit touristy.', '/ˈtʊrɪsti/'),
-            ch('Secluded vs. isolated', 'Reservado (positivo) vs. isolado (neutro/negativo)', 'A secluded beach, not an isolated one.', '/sɪˈkludɪd/'),
+            ch('Secluded vs. isolated', 'Reservado (positivo) vs. isolado (neutro/negativo)', 'A secluded beach, not an isolated one.', '/sɪˈkludɪd/ /ˈaɪsəˌleɪtɪd/'),
             ch('Historic quarter', 'Bairro histórico', 'Stay in the historic quarter.', '/hɪˈstɔrɪk ˈkwɔrtər/'),
             ch('Off the beaten path', 'Fora do roteiro comum', 'An inn off the beaten path.', '/ɔf ðə ˈbitən pæθ/')
           ],
