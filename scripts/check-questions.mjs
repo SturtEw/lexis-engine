@@ -101,6 +101,20 @@ for (const domainId of Object.keys(DOMAINS)) {
   }
 }
 
+// Every area needs its own practice lesson in each module (not a copy of another area's).
+for (const level of LEVELS) {
+  for (let mi = 0; mi < 5; mi++) {
+    const seen = new Map();
+    for (const domainId of Object.keys(DOMAINS)) {
+      const practice = curriculum.domains?.[domainId]?.core?.[level]?.modules?.[mi]?.lessons?.[1];
+      if (!practice) continue;
+      const key = practice.title + '|' + JSON.stringify(practice.exercises?.map(e => e.prompt));
+      if (seen.has(key)) problems.push(`${level} módulo ${mi + 1}: a prática de ${domainId} é igual à de ${seen.get(key)}`);
+      seen.set(key, domainId);
+    }
+  }
+}
+
 // Bank: every level needs enough questions for the placement test and exams.
 for (const level of LEVELS) {
   const list = QUESTION_BANK[level] || [];
