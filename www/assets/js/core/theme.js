@@ -31,8 +31,9 @@ export class Theme {
       }
     }
 
-    this._applyTheme();
+    // Media query must exist before applying, or 'system' resolves to light
     this._setupMediaQuery();
+    this._applyTheme();
     this._initialized = true;
   }
 
