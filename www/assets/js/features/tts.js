@@ -52,12 +52,19 @@ export class TTS {
       en[0] || null;
   }
 
-  /** Texto falável: tira reticências e troca "/" por uma pausa. */
+  /**
+   * Texto falável: tira reticências, notas como "(= tiny)" ou "(sarcastic)",
+   * e troca "/" por uma pausa. "(that)" vira "that".
+   */
   static speakable(text) {
     return String(text || '')
+      .replace(/\(\s*=[^)]*\)/g, ' ')
+      .replace(/\((sarcastic|ironic|informal|formal|slang)\)/gi, ' ')
+      .replace(/[()]/g, '')
       .replace(/\.{2,}|…/g, ' ')
       .replace(/\s*\/\s*/g, ', ')
       .replace(/\s+/g, ' ')
+      .replace(/^[\s,;]+|[\s,;]+$/g, '')
       .trim();
   }
 
