@@ -1898,3 +1898,40 @@
   color: var(--color-muted-foreground);
   font-style: italic;
 }
+
+/* ===== ACCOUNT / CLOUD SYNC ===== */
+.account-card { padding: var(--space-4); }
+.account-form { display: flex; flex-direction: column; gap: var(--space-3); }
+.account-actions { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+.account-intro,
+.account-who { margin: 0 0 var(--space-3); color: var(--color-foreground); font-size: var(--text-sm); line-height: var(--line-height-relaxed); }
+.account-who strong { word-break: break-all; }
+.account-status { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--color-muted-foreground); }
+.account-status:empty { display: none; }
+.account-status-saved { color: var(--color-success); }
+.account-status-error { color: var(--color-error); }
+.account-error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  font-size: var(--text-sm);
+}
+.onboarding-login {
+  text-align: center;
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+.btn-link {
+  background: none;
+  border: none;
+  padding: var(--space-2) var(--space-1);
+  min-height: var(--touch-target-min);
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}

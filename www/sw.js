@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexis-engine-v12';
+const CACHE_NAME = 'lexis-engine-v14';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -10,8 +10,10 @@ const STATIC_ASSETS = [
   './assets/js/app.js',
   './assets/js/core/state.js',
   './assets/js/core/storage.js',
+  './assets/js/core/cloud-sync.js',
   './assets/js/core/router.js',
   './assets/js/core/theme.js',
+  './assets/js/features/account.js',
   './assets/js/features/analytics.js',
   './assets/js/features/config.js',
   './assets/js/features/curriculum.js',
@@ -41,6 +43,9 @@ const STATIC_ASSETS = [
   './assets/fonts/comic-neue-latin-400-normal.woff2',
   './assets/fonts/comic-neue-latin-700-normal.woff2',
   './assets/vendor/chart.umd.min.js',
+  './assets/vendor/firebase/firebase-app.js',
+  './assets/vendor/firebase/firebase-auth.js',
+  './assets/vendor/firebase/firebase-firestore-lite.js',
   './assets/icons/icon-72.png',
   './assets/icons/icon-96.png',
   './assets/icons/icon-128.png',
@@ -93,7 +98,8 @@ async function fetchHandler(event) {
     return;
   }
 
-  event.respondWith(networkFirstStrategy(request));
+  // Outros domínios (Firebase, API do GitHub) vão direto para a rede, sem cache:
+  // respostas de login e do progresso na nuvem nunca podem vir velhas.
 }
 
 async function staleWhileRevalidate(request) {

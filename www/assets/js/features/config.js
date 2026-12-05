@@ -4,6 +4,7 @@
  */
 
 import { checkForUpdate } from './updater.js';
+import { renderAccountSection } from './account.js';
 import { state } from '../core/state.js';
 import { Storage } from '../core/storage.js';
 import { router } from '../core/router.js';
@@ -38,6 +39,12 @@ export function renderConfig(container, params) {
         <h1 class="config-title">Perfil & Configurações</h1>
         <p class="config-subtitle">Personalize sua experiência de aprendizado</p>
       </header>
+
+      <!-- Account / cloud -->
+      <section class="config-section" aria-labelledby="account-title">
+        <h2 id="account-title" class="config-section-title">Conta e nuvem</h2>
+        <div class="card account-card" id="account-section"></div>
+      </section>
 
       <!-- Profile Section -->
       <section class="config-section" aria-labelledby="profile-title">
@@ -190,6 +197,7 @@ async function onCheckUpdateClick() {
 
 function attachConfigListeners() {
   showAppVersion();
+  renderAccountSection(document.getElementById('account-section'));
   const updateBtn = document.getElementById('check-update-btn');
   if (updateBtn) updateBtn.addEventListener('click', onCheckUpdateClick);
   // Domain select

@@ -88,10 +88,15 @@ export function renderOnboarding(container, params) {
       <div class="onboarding-actions" id="onboarding-actions">
         ${renderActions(currentStep)}
       </div>
+
+      <p class="onboarding-login">Já tem conta? <button type="button" class="btn-link" id="onboarding-login">Entrar e recuperar meu progresso</button></p>
     </div>
   `;
 
   attachEventListeners();
+  container.querySelector('#onboarding-login')?.addEventListener('click', () => {
+    import('./account.js').then(m => m.openLoginModal());
+  });
 }
 
 function renderStep(step) {
