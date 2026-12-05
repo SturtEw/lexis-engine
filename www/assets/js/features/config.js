@@ -130,7 +130,7 @@ export function renderConfig(container, params) {
         <h2 id="info-title" class="config-section-title">Sobre</h2>
         <div class="card" style="padding: var(--space-4);">
           <div style="display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-muted-foreground);">
-            <div><strong>CEW English</strong> v1.0.0</div>
+            <div><strong>CEW English</strong> <span id="app-version"></span></div>
             <div>Aprendizado Adaptativo de Inglês (A1–C2)</div>
             <div>CEFR Aligned • Spaced Repetition • Adaptive Difficulty</div>
             <div style="margin-top: var(--space-2);">
@@ -147,7 +147,22 @@ export function renderConfig(container, params) {
   attachConfigListeners();
 }
 
+// Versão real: no APK o build grava version.json junto dos arquivos web.
+async function showAppVersion() {
+  const el = document.getElementById('app-version');
+  if (!el) return;
+  try {
+    const res = await fetch('./version.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error(String(res.status));
+    const { versionName } = await res.json();
+    if (versionName) el.textContent = 'v' + versionName;
+  } catch {
+    el.textContent = '(versão web)';
+  }
+}
+
 function attachConfigListeners() {
+  showAppVersion();
   // Domain select
   const domainSelect = document.getElementById('domain-select');
   if (domainSelect) {

@@ -72,6 +72,21 @@ android {
     }
 }
 
+// Grava public/version.json junto dos arquivos web do APK (pasta copiada pelo "cap sync"),
+// para a tela "Sobre" mostrar a versão real.
+def writeVersionJson = tasks.register("writeVersionJson") {
+    def name = "1.0." + commitCount()
+    def code = commitCount()
+    def out = file("src/main/assets/public/version.json")
+    inputs.property("versionName", name)
+    outputs.file(out)
+    doLast {
+        out.parentFile.mkdirs()
+        out.text = """{"versionName":"${name}","versionCode":${code}}\n"""
+    }
+}
+tasks.named("preBuild") { dependsOn(writeVersionJson) }
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
