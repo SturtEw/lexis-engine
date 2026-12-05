@@ -269,8 +269,8 @@ export function bindQuestion(root, q, onChange, saved = null) {
             const { TTS } = await import('./tts.js');
             await TTS.speak(q.audioText || q.answer);
           } catch (e) {
-            const { showToast } = await import('../ui/components.js');
-            showToast('Áudio indisponível neste aparelho', 'warning');
+            const { TTS } = await import('./tts.js');
+            await TTS.reportFailure(e);
           }
           play.disabled = false;
           play.querySelector('span').textContent = 'Ouvir novamente';
