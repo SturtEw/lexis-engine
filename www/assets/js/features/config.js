@@ -3,6 +3,7 @@
  * Manage domain, interaction mode, theme, backup, reset
  */
 
+import { checkForUpdate } from './updater.js';
 import { state } from '../core/state.js';
 import { Storage } from '../core/storage.js';
 import { router } from '../core/router.js';
@@ -133,6 +134,10 @@ export function renderConfig(container, params) {
             <div><strong>CEW English</strong> <span id="app-version"></span></div>
             <div>Aprendizado Adaptativo de Inglês (A1–C2)</div>
             <div>CEFR Aligned • Spaced Repetition • Adaptive Difficulty</div>
+            <div style="margin-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2);">
+              <button type="button" class="btn btn-secondary btn-block" id="check-update-btn">Procurar atualizações</button>
+              <div id="check-update-result" role="status" aria-live="polite"></div>
+            </div>
             <div style="margin-top: var(--space-2);">
               <a href="#" class="config-link">Política de Privacidade</a> •
               <a href="#" class="config-link">Termos de Uso</a> •
@@ -161,8 +166,32 @@ async function showAppVersion() {
   }
 }
 
+// Procurar atualizações manualmente (APK Android)
+async function onCheckUpdateClick() {
+  const btn = document.getElementById('check-update-btn');
+  const out = document.getElementById('check-update-result');
+  if (!btn || !out) return;
+  btn.disabled = true;
+  const label = btn.textContent;
+  btn.textContent = 'Procurando...';
+  out.textContent = '';
+  const r = await checkForUpdate({ manual: true });
+  btn.disabled = false;
+  btn.textContent = label;
+  const msg = {
+    latest: 'Você já está na versão mais recente.',
+    update: r.latest ? `Versão ${r.latest.versionName} disponível.` : 'Versão nova disponível.',
+    offline: 'Sem internet. Conecte-se e tente de novo.',
+    error: 'Não foi possível verificar agora. Tente de novo mais tarde.',
+    web: 'Na versão web o app se atualiza sozinho.'
+  };
+  out.textContent = msg[r.status] || '';
+}
+
 function attachConfigListeners() {
   showAppVersion();
+  const updateBtn = document.getElementById('check-update-btn');
+  if (updateBtn) updateBtn.addEventListener('click', onCheckUpdateClick);
   // Domain select
   const domainSelect = document.getElementById('domain-select');
   if (domainSelect) {
