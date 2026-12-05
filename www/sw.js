@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexis-engine-v16';
+const CACHE_NAME = 'lexis-engine-v17';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -65,7 +65,9 @@ const STATIC_ASSETS = [
 
 async function installServiceWorker() {
   const cache = await caches.open(CACHE_NAME);
-  await cache.addAll(STATIC_ASSETS);
+  // cache: 'reload' ignora o cache HTTP: os arquivos do APK têm sempre a mesma
+  // data (1981), então sem isso a versão nova podia guardar arquivos velhos.
+  await cache.addAll(STATIC_ASSETS.map(url => new Request(url, { cache: 'reload' })));
 
 
   return self.skipWaiting();
@@ -108,7 +110,7 @@ async function staleWhileRevalidate(request) {
   const cache = await caches.open(CACHE_NAME);
   const cachedResponse = await cache.match(request);
 
-  const fetchPromise = fetch(request).then(networkResponse => {
+  const fetchPromise = fetch(request, { cache: 'no-cache' }).then(networkResponse => {
     if (networkResponse.ok) {
       cache.put(request, networkResponse.clone());
     }
@@ -121,7 +123,7 @@ async function staleWhileRevalidate(request) {
 async function networkFirstStrategy(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const networkResponse = await fetch(request);
+    const networkResponse = await fetch(request, { cache: 'no-cache' });
     if (networkResponse.ok) {
       cache.put(request, networkResponse.clone());
     }

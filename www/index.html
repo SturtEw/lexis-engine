@@ -62,7 +62,32 @@
   <script type="module" src="assets/js/app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
+      window.addEventListener('load', async () => {
+        const native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+        if (native) {
+          // No APK os arquivos já vêm dentro do app: o service worker só servia
+          // cópias velhas (lições antigas) na primeira abertura após atualizar.
+          const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+          const hadWorker = regs.length > 0 || !!navigator.serviceWorker.controller;
+          await Promise.all(regs.map(r => r.unregister().catch(() => {})));
+          if (window.caches) {
+            const names = await caches.keys().catch(() => []);
+            await Promise.all(names.filter(n => n.startsWith('lexis-engine-')).map(n => caches.delete(n)));
+          }
+          if (hadWorker && !sessionStorage.getItem('lexis:sw-cleared')) {
+            sessionStorage.setItem('lexis:sw-cleared', '1');
+            location.reload();
+          }
+          return;
+        }
+        // Site: quando uma versão nova assume, recarrega uma vez para não ficar com arquivos velhos.
+        const hadController = !!navigator.serviceWorker.controller;
+        let reloaded = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || reloaded) return;
+          reloaded = true;
+          location.reload();
+        });
         navigator.serviceWorker.register('sw.js').catch(() => {});
       });
     }

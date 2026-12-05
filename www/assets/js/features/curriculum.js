@@ -8,6 +8,27 @@ import { state } from '../core/state.js';
 let curriculumCache = null;
 let curriculumPromise = null;
 
+/**
+ * Guard: a curriculum without the "core" track is an old copy (service worker
+ * or WebView cache). Drop the caches and reload once. Returns true if reloading.
+ */
+async function clearStaleCopies() {
+  try {
+    if (sessionStorage.getItem('lexis:stale-curriculum')) return false;
+    sessionStorage.setItem('lexis:stale-curriculum', '1');
+    const regs = await navigator.serviceWorker?.getRegistrations?.() || [];
+    await Promise.all(regs.map(r => r.unregister()));
+    if (window.caches) {
+      const names = await caches.keys();
+      await Promise.all(names.filter(n => n.startsWith('lexis-engine-')).map(n => caches.delete(n)));
+    }
+    location.reload();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export class Curriculum {
   static async load() {
     if (curriculumCache) return curriculumCache;
@@ -15,9 +36,11 @@ export class Curriculum {
 
     curriculumPromise = (async () => {
       try {
-        const response = await fetch('./assets/data/curriculum.json');
+        const response = await fetch('./assets/data/curriculum.json', { cache: 'no-cache' });
         if (!response.ok) throw new Error('Failed to load curriculum');
-        curriculumCache = await response.json();
+        const data = await response.json();
+        if (!data?.domains?.tech?.core && await clearStaleCopies()) return new Promise(() => {});
+        curriculumCache = data;
         return curriculumCache;
       } catch (e) {
         console.error('Curriculum load failed:', e);
