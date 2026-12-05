@@ -132,7 +132,7 @@ export default {
           ch("I'll take care of it.", 'Eu cuido disso.', "Don't worry, I'll take care of it.", '/aɪl teɪk kɛr əv ɪt/'),
           ch("We're going to implement...", 'Nós vamos implementar...', "We're going to implement the new plan in May.", '/wɪr ˈɡoʊɪŋ tu ˈɪmpləˌmɛnt/'),
           ch("I'll get back to you soon.", 'Retorno para você em breve.', "Let me check and I'll get back to you soon.", '/aɪl ɡɛt bæk tu ju sun/'),
-          ch('Next quarter / In the near future', 'No próximo trimestre / Em breve', 'We will grow next quarter.', '/nɛkst ˈkwɔrtər/'),
+          ch('Next quarter / In the near future', 'No próximo trimestre / Em breve', 'We will grow next quarter.', '/nɛkst ˈkwɔrtər/ /ɪn ðə nɪr ˈfjutʃər/'),
           ch("It won't take long.", 'Não vai demorar.', "Wait a minute, it won't take long.", '/ɪt woʊnt teɪk lɔŋ/'),
           ch("I'm going to...", 'Vou (plano)...', "I'm going to visit my parents next week.", '/aɪm ˈɡoʊɪŋ tu/')
         ],
@@ -471,12 +471,12 @@ export default {
         context: 'Você marca reuniões, prazos, endereços e encontros em plataformas digitais.',
         contrast: 'Em português, "em" serve para tudo. Em inglês, pense numa <strong>pirâmide invertida</strong>: <strong>IN</strong> = amplo/dentro de limites (meses, anos, séculos, países, cidades: <em>in 2026, in July, in Brazil</em>). <strong>ON</strong> = específico, dias e superfícies/telas (<em>on Monday, on May 10th, on Zoom, on the website</em>). <strong>AT</strong> = pontual/exato (<em>at 3:30 PM, at the office, at the airport</em>). Traduzir "em" ao pé da letra (<em>in Monday</em>) é interferência do português.',
         chunks: [
-          ch('In July / in 2026', 'Em julho / em 2026', 'The course starts in July.', '/ɪn dʒʊˈlaɪ/'),
-          ch('On Monday / on May 10th', 'Na segunda / em 10 de maio', 'See you on Monday.', '/ɑn ˈmʌnˌdeɪ/'),
-          ch('At 3:30 PM / at noon', 'Às 15h30 / ao meio-dia', "Let's meet at noon.", '/æt nun/'),
-          ch('On Zoom / on the website', 'No Zoom / no site', 'The link is on the website.', '/ɑn zum/'),
-          ch('At the office / at the airport', 'No escritório / no aeroporto', "I'm at the airport now.", '/æt ði ˈɔfɪs/'),
-          ch('In São Paulo / in Brazil', 'Em São Paulo / no Brasil', 'Our office is in São Paulo.', '/ɪn saʊ ˈpaʊloʊ/')
+          ch('In July / in 2026', 'Em julho / em 2026', 'The course starts in July.', '/ɪn dʒʊˈlaɪ/ /ɪn ˌtwɛnti ˌtwɛnti ˈsɪks/'),
+          ch('On Monday / on May 10th', 'Na segunda / em 10 de maio', 'See you on Monday.', '/ɑn ˈmʌnˌdeɪ/ /ɑn meɪ tɛnθ/'),
+          ch('At 3:30 PM / at noon', 'Às 15h30 / ao meio-dia', "Let's meet at noon.", '/æt θri ˈθɜrti ˌpiˈɛm/ /æt nun/'),
+          ch('On Zoom / on the website', 'No Zoom / no site', 'The link is on the website.', '/ɑn zum/ /ɑn ðə ˈwɛbˌsaɪt/'),
+          ch('At the office / at the airport', 'No escritório / no aeroporto', "I'm at the airport now.", '/æt ði ˈɔfɪs/ /æt ði ˈɛrˌpɔrt/'),
+          ch('In São Paulo / in Brazil', 'Em São Paulo / no Brasil', 'Our office is in São Paulo.', '/ɪn ˌsaʊ ˈpaʊloʊ/ /ɪn brəˈzɪl/')
         ],
         exercises: [
           fill('Complete: "The workshop starts ___ Monday."', 'on', 'PT', 'Dias da semana: on.'),

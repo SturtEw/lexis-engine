@@ -129,7 +129,7 @@ export default {
         contrast: 'O português usa o imperfeito (<em>"estávamos testando"</em>) e o perfeito (<em>"caiu"</em>). Em inglês: ação longa de fundo = <strong>Past Continuous</strong> (<em>was/were + -ing</em>); ação pontual que interrompe = <strong>Simple Past</strong>. <em>We were testing the payment gateway when the API crashed.</em> Use <strong>while</strong> com a ação longa e <strong>when</strong> com a pontual. Stative verbs continuam sem -ing (<em>I knew</em>, não "I was knowing").',
         chunks: [
           ch('While we were discussing...', 'Enquanto discutíamos...', 'While we were discussing the budget, the CEO came in.', '/waɪl wi wɜr dɪˈskʌsɪŋ/'),
-          ch('All of a sudden / Suddenly', 'De repente', 'All of a sudden, the lights went out.', '/ɔl əv ə ˈsʌdən/'),
+          ch('All of a sudden / Suddenly', 'De repente', 'All of a sudden, the lights went out.', '/ɔl əv ə ˈsʌdən/ /ˈsʌdənli/'),
           ch('As soon as', 'Assim que', 'As soon as I saw the email, I called you.', '/æz sun æz/'),
           ch('By the time', 'Quando / no momento em que', 'By the time we arrived, the show was over.', '/baɪ ðə taɪm/'),
           ch('I was in the middle of...', 'Eu estava no meio de...', 'I was in the middle of a call when it happened.', '/aɪ wʌz ɪn ðə ˈmɪdəl əv/'),
@@ -246,7 +246,7 @@ export default {
           ch('Unless we address this now...', 'A menos que resolvamos isso agora...', 'Unless we address this now, it will get worse.', '/ənˈlɛs wi əˈdrɛs ðɪs naʊ/'),
           ch('Provided that / As long as', 'Contanto que / Desde que', 'You can use it, as long as you credit us.', '/prəˈvaɪdɪd ðæt/ /æz lɔŋ æz/'),
           ch('What would happen if...?', 'O que aconteceria se...?', 'What would happen if we doubled the price?', '/wʌt wʊd ˈhæpən ɪf/'),
-          ch("If so, ... / If not, ...", 'Se sim, ... / Se não, ...', "Is it ready? If so, let's ship it.", '/ɪf soʊ/'),
+          ch("If so, ... / If not, ...", 'Se sim, ... / Se não, ...', "Is it ready? If so, let's ship it.", '/ɪf soʊ/ /ɪf nɑt/'),
           ch("I'd rather...", 'Eu preferiria...', "I'd rather wait until Monday.", '/aɪd ˈræðər/')
         ],
         exercises: [
@@ -316,7 +316,7 @@ export default {
           chunks: [
             ch('If the hypothesis is correct...', 'Se a hipótese estiver correta...', 'If the hypothesis is correct, scores will rise.', '/ɪf ðə haɪˈpɑθəsɪs ɪz kəˈrɛkt/'),
             ch('If we had a larger sample...', 'Se tivéssemos uma amostra maior...', 'If we had a larger sample, the results would be stronger.', '/ɪf wi hæd ə ˈlɑrdʒər ˈsæmpəl/'),
-            ch('Provided that the data are reliable', 'Desde que os dados sejam confiáveis', 'Provided that the data are reliable, we can publish.', '/prəˈvaɪdɪd ðæt/'),
+            ch('Provided that the data are reliable', 'Desde que os dados sejam confiáveis', 'Provided that the data are reliable, we can publish.', '/prəˈvaɪdɪd ðæt ðə ˈdeɪtə ɑr rɪˈlaɪəbəl/'),
             ch('Bias', 'Viés', 'If the sample is small, there will be bias.', '/ˈbaɪəs/'),
             ch('Otherwise', 'Caso contrário', 'Check the data; otherwise, the model fails.', '/ˈʌðərˌwaɪz/')
           ],
@@ -433,7 +433,7 @@ export default {
             ch('Point out', 'Apontar / observar', 'The reviewer pointed out a flaw.', '/pɔɪnt aʊt/'),
             ch('Come up with', 'Criar / ter (uma ideia)', 'We came up with a new model.', '/kʌm ʌp wɪð/'),
             ch('Rule out', 'Descartar', 'We cannot rule out other causes.', '/rul aʊt/'),
-            ch('Back up (a claim)', 'Sustentar (uma afirmação)', 'The data back up this claim.', '/bæk ʌp/')
+            ch('Back up (a claim)', 'Sustentar (uma afirmação)', 'The data back up this claim.', '/bæk ʌp ə kleɪm/')
           ],
           exercises: [
             mcq('"Não podemos descartar outras causas" =', ['We cannot rule out other causes.', 'We cannot carry out other causes.', 'We cannot point out other causes.'], 0, 'CO', 'Rule out = descartar.'),

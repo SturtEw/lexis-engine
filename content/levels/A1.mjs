@@ -15,7 +15,7 @@ export default {
         contrast: 'Em português temos <strong>ser</strong> e <strong>estar</strong> e podemos omitir o sujeito (<em>"Sou brasileiro"</em>). Em inglês o sujeito <strong>nunca</strong> é omitido (<em>I am Brazilian</em>; "Am Brazilian" é erro grave) e um só verbo, <strong>to be</strong>, cobre estado permanente e temporário. Profissão no singular exige artigo: <em>I am <strong>a</strong> developer</em>, <em>She is <strong>an</strong> architect</em>. Idade também usa <strong>be</strong>, não <em>have</em>: <em>I am 28 years old</em>.',
         chunks: [
           ch("I'm based in...", 'Estou baseado em / Moro em...', "I'm based in São Paulo.", '/aɪm beɪst ɪn/'),
-          ch('I work as a/an...', 'Eu trabalho como...', 'I work as an engineer.', '/aɪ wɜrk æz ə/'),
+          ch('I work as a/an...', 'Eu trabalho como...', 'I work as an engineer.', '/aɪ wɜrk æz ə/ /ən/'),
           ch('Nice to meet you.', 'Prazer em conhecer você.', "Nice to meet you, I'm Ana.", '/naɪs tə mit ju/'),
           ch('Where are you from?', 'De onde você é?', "Where are you from? I'm from Brazil.", '/wɛr ɑr ju frʌm/'),
           ch("I'm responsible for...", 'Sou responsável por...', "I'm responsible for the reports.", '/aɪm rɪˈspɑnsəbəl fɔr/'),

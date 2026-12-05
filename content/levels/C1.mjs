@@ -17,7 +17,7 @@ export default {
         contrast: 'Portuguese adds emphasis with word order or intonation ("<em>Nunca vimos algo assim</em>"). English uses two tools. <strong>Negative inversion</strong>: when a negative or restrictive adverbial opens the sentence (<em>Rarely, Seldom, Never, Not only, Under no circumstances, Only after, By no means, Little</em>), the auxiliary comes <strong>before</strong> the subject, as in a question: <em>Rarely <strong>have we</strong> seen...</em>; <em>Not only <strong>did</strong> it cut costs, but it also...</em>. If there is no auxiliary, add <strong>do/does/did</strong>. <strong>Cleft sentences</strong> split the sentence to spotlight one part: <em><strong>What</strong> we need <strong>is</strong> time</em>; <em><strong>It was</strong> only after the audit <strong>that</strong> we noticed</em>. (PT: "O que precisamos é...", "Foi só depois... que...")',
         chunks: [
           ch('Seldom does an opportunity like this arise.', 'Raramente surge uma oportunidade assim.', 'Seldom does an opportunity like this arise.', '/ˈsɛldəm dʌz ən ˌɑpərˈtunəti laɪk ðɪs əˈraɪz/'),
-          ch('Not only did it cut costs, but it also...', 'Não só reduziu custos, como também...', 'Not only did it cut costs, but it also boosted efficiency.', '/nɑt ˈoʊnli dɪd ɪt kʌt kɔsts/'),
+          ch('Not only did it cut costs, but it also...', 'Não só reduziu custos, como também...', 'Not only did it cut costs, but it also boosted efficiency.', '/nɑt ˈoʊnli dɪd ɪt kʌt kɔsts bʌt ɪt ˈɔlsoʊ/'),
           ch('What strikes me most is...', 'O que mais me chama a atenção é...', 'What strikes me most is the speed.', '/wʌt straɪks mi moʊst ɪz/'),
           ch('By no means is this a trivial task.', 'De modo algum esta é uma tarefa trivial.', 'By no means is this a trivial task.', '/baɪ noʊ minz ɪz ðɪs ə ˈtrɪviəl tæsk/'),
           ch('It was only after... that...', 'Foi só depois de... que...', 'It was only after the audit that we noticed.', '/ɪt wʌz ˈoʊnli ˈæftər ... ðæt/'),
@@ -54,8 +54,8 @@ export default {
           title: 'Boardroom persuasion',
           context: 'You argue for an acquisition in a board meeting.',
           chunks: [
-            ch('Rarely do we see margins like these.', 'Raramente vemos margens assim.', 'Rarely do we see margins like these.', '/ˈrɛrli du wi si ˈmɑrdʒənz/'),
-            ch('Not only would it expand our reach...', 'Não só ampliaria nosso alcance...', 'Not only would it expand our reach, it would cut costs.', '/nɑt ˈoʊnli wʊd ɪt ɪkˈspænd/'),
+            ch('Rarely do we see margins like these.', 'Raramente vemos margens assim.', 'Rarely do we see margins like these.', '/ˈrɛrli du wi si ˈmɑrdʒənz laɪk ðiz/'),
+            ch('Not only would it expand our reach...', 'Não só ampliaria nosso alcance...', 'Not only would it expand our reach, it would cut costs.', '/nɑt ˈoʊnli wʊd ɪt ɪkˈspænd ˈaʊər ritʃ/'),
             ch('What this deal offers is leverage.', 'O que este negócio oferece é poder de barganha.', 'What this deal offers is leverage.', '/wʌt ðɪs dil ˈɔfərz ɪz ˈlɛvərɪdʒ/'),
             ch('It is timing that matters most.', 'É o momento que mais importa.', 'It is timing that matters most here.', '/ɪt ɪz ˈtaɪmɪŋ ðæt ˈmætərz moʊst/'),
             ch('Bottom line', 'Resultado final', 'It will improve the bottom line.', '/ˈbɑtəm laɪn/')
@@ -151,7 +151,7 @@ export default {
           title: 'Tech debt retrospective',
           context: 'You explain to leadership how past shortcuts affect the product today.',
           chunks: [
-            ch('If we had written tests, we would not be...', 'Se tivéssemos escrito testes, não estaríamos...', "If we had written tests, we wouldn't be firefighting now.", '/ɪf wi hæd ˈrɪtən tɛsts/'),
+            ch('If we had written tests, we would not be...', 'Se tivéssemos escrito testes, não estaríamos...', "If we had written tests, we wouldn't be firefighting now.", '/ɪf wi hæd ˈrɪtən tɛsts wi wʊd nɑt bi/'),
             ch('Firefighting', 'Apagar incêndio', 'We spend half our time firefighting.', '/ˈfaɪərˌfaɪtɪŋ/'),
             ch('Had we chosen Postgres...', 'Se tivéssemos escolhido Postgres...', 'Had we chosen Postgres, migration would be easy now.', '/hæd wi ˈtʃoʊzən ˈpoʊstɡrɛs/'),
             ch('Technical debt', 'Dívida técnica', 'Technical debt slows every release.', '/ˈtɛknɪkəl dɛt/'),
@@ -168,9 +168,9 @@ export default {
           title: 'Strategic review',
           context: 'The executive team reviews how past bets shaped the company\'s current position.',
           chunks: [
-            ch('If we had entered Mexico in 2020...', 'Se tivéssemos entrado no México em 2020...', 'If we had entered Mexico in 2020, we would be market leaders.', '/ɪf wi hæd ˈɛntərd ˈmɛksɪˌkoʊ/'),
+            ch('If we had entered Mexico in 2020...', 'Se tivéssemos entrado no México em 2020...', 'If we had entered Mexico in 2020, we would be market leaders.', '/ɪf wi hæd ˈɛntərd ˈmɛksɪˌkoʊ ɪn ˌtwɛnti ˈtwɛnti/'),
             ch('We would be in a stronger position.', 'Estaríamos numa posição mais forte.', 'We would be in a stronger position today.', '/wi wʊd bi ɪn ə ˈstrɔŋɡər pəˈzɪʃən/'),
-            ch('If our margins were higher, we would have...', 'Se nossas margens fossem maiores, teríamos...', 'If our margins were higher, we would have expanded.', '/ɪf ˈaʊər ˈmɑrdʒənz wɜr ˈhaɪər/'),
+            ch('If our margins were higher, we would have...', 'Se nossas margens fossem maiores, teríamos...', 'If our margins were higher, we would have expanded.', '/ɪf ˈaʊər ˈmɑrdʒənz wɜr ˈhaɪər wi wʊdəv/'),
             ch('Missed opportunity', 'Oportunidade perdida', 'It was a missed opportunity.', '/mɪst ˌɑpərˈtunəti/'),
             ch('ROI', 'Retorno sobre investimento', 'The ROI would be much higher now.', '/ˌɑrˌoʊˈaɪ/')
           ],
@@ -185,8 +185,8 @@ export default {
           title: 'Travel regrets',
           context: 'You reflect with friends on travel decisions and their current consequences.',
           chunks: [
-            ch('If I had booked earlier, I would be...', 'Se eu tivesse reservado antes, estaria...', 'If I had booked earlier, I would be in Bali now.', '/ɪf aɪ hæd bʊkt ˈɜrliər/'),
-            ch('If I spoke Italian, I would have...', 'Se eu falasse italiano, teria...', 'If I spoke Italian, I would have understood the guide.', '/ɪf aɪ spoʊk ɪˈtæljən/'),
+            ch('If I had booked earlier, I would be...', 'Se eu tivesse reservado antes, estaria...', 'If I had booked earlier, I would be in Bali now.', '/ɪf aɪ hæd bʊkt ˈɜrliər aɪ wʊd bi/'),
+            ch('If I spoke Italian, I would have...', 'Se eu falasse italiano, teria...', 'If I spoke Italian, I would have understood the guide.', '/ɪf aɪ spoʊk ɪˈtæljən aɪ wʊdəv/'),
             ch("We wouldn't be stuck here if...", 'Não estaríamos presos aqui se...', "We wouldn't be stuck here if we had checked the strike.", '/wi ˈwʊdənt bi stʌk hɪr ɪf/'),
             ch('Layover', 'Escala', 'If we had avoided the layover, we would be home.', '/ˈleɪˌoʊvər/'),
             ch('Travel insurance', 'Seguro-viagem', 'Had I bought travel insurance, I would be calm now.', '/ˈtrævəl ɪnˈʃʊrəns/')
@@ -221,7 +221,7 @@ export default {
           chunks: [
             ch('If they had kept the original cast...', 'Se tivessem mantido o elenco original...', 'If they had kept the original cast, the show would still be on.', '/ɪf ðeɪ hæd kɛpt ði əˈrɪdʒənəl kæst/'),
             ch('It would still be on air.', 'Ainda estaria no ar.', 'It would still be on air today.', '/ɪt wʊd stɪl bi ɑn ɛr/'),
-            ch('If I were the director, I would have...', 'Se eu fosse o diretor, teria...', 'If I were the director, I would have cut that scene.', '/ɪf aɪ wɜr ðə dəˈrɛktər/'),
+            ch('If I were the director, I would have...', 'Se eu fosse o diretor, teria...', 'If I were the director, I would have cut that scene.', '/ɪf aɪ wɜr ðə dəˈrɛktər aɪ wʊdəv/'),
             ch('Fan theory', 'Teoria de fã', 'There is a fan theory about it.', '/fæn ˈθɪri/'),
             ch('Fair enough', 'Justo / faz sentido', 'Fair enough, that makes sense.', '/fɛr ɪˈnʌf/')
           ],
@@ -246,7 +246,7 @@ export default {
         chunks: [
           ch("I see where you're coming from, though...", 'Entendo seu ponto, embora...', "I see where you're coming from, though I wonder if we might consider other options.", '/aɪ si wɛr jʊr ˈkʌmɪŋ frʌm ðoʊ/'),
           ch('There appears to be a slight discrepancy in...', 'Parece haver uma pequena discrepância em...', 'There appears to be a slight discrepancy in these figures.', '/ðɛr əˈpɪrz tu bi ə slaɪt dɪˈskrɛpənsi ɪn/'),
-          ch("To play devil's advocate for a moment...", 'Fazendo o advogado do diabo por um instante...', "To play devil's advocate for a moment, what if prices drop?", '/tu pleɪ ˈdɛvəlz ˈædvəkət/'),
+          ch("To play devil's advocate for a moment...", 'Fazendo o advogado do diabo por um instante...', "To play devil's advocate for a moment, what if prices drop?", '/tu pleɪ ˈdɛvəlz ˈædvəkət fɔr ə ˈmoʊmənt/'),
           ch('I wonder if we might...', 'Será que poderíamos...', 'I wonder if we might revisit the timeline.', '/aɪ ˈwʌndər ɪf wi maɪt/'),
           ch("I'm not entirely convinced that...", 'Não estou totalmente convencido de que...', "I'm not entirely convinced that this is the best path.", '/aɪm nɑt ɪnˈtaɪərli kənˈvɪnst ðæt/'),
           ch('Would it be possible to...?', 'Seria possível...?', 'Would it be possible to extend the deadline?', '/wʊd ɪt bi ˈpɑsəbəl tu/')
@@ -379,7 +379,7 @@ export default {
           title: 'Executive summary of an incident',
           context: 'You condense a long technical incident report into a two-line executive summary.',
           chunks: [
-            ch('Misconfiguration of the load balancer', 'Configuração incorreta do balanceador', 'Misconfiguration of the load balancer caused the outage.', '/ˌmɪskənˌfɪɡjəˈreɪʃən/'),
+            ch('Misconfiguration of the load balancer', 'Configuração incorreta do balanceador', 'Misconfiguration of the load balancer caused the outage.', '/ˌmɪskənˌfɪɡjəˈreɪʃən əv ðə loʊd ˈbælənsər/'),
             ch('Degradation of service', 'Degradação do serviço', 'Users experienced a degradation of service.', '/ˌdɛɡrəˈdeɪʃən əv ˈsɜrvɪs/'),
             ch('The adoption of...', 'A adoção de...', 'The adoption of Kubernetes reduced costs.', '/ði əˈdɑpʃən əv/'),
             ch('Scalability', 'Escalabilidade', 'Scalability remains our main concern.', '/ˌskeɪləˈbɪləti/'),
@@ -431,7 +431,7 @@ export default {
           context: 'You compress a 400-word summary into a 150-word abstract.',
           chunks: [
             ch('An analysis of...', 'Uma análise de...', 'This paper presents an analysis of 200 essays.', '/ən əˈnæləsɪs əv/'),
-            ch('The findings indicate...', 'Os resultados indicam...', 'The findings indicate a strong correlation.', '/ðə ˈfaɪndɪŋz ˈɪndɪˌkeɪts/'),
+            ch('The findings indicate...', 'Os resultados indicam...', 'The findings indicate a strong correlation.', '/ðə ˈfaɪndɪŋz ˈɪndɪˌkeɪt/'),
             ch('A comparison between...', 'Uma comparação entre...', 'A comparison between groups revealed differences.', '/ə kəmˈpærəsən bɪˈtwin/'),
             ch('The implications for...', 'As implicações para...', 'We discuss the implications for teaching.', '/ði ˌɪmpləˈkeɪʃənz fɔr/'),
             ch('Abstract', 'Resumo (de artigo)', 'The abstract must not exceed 200 words.', '/ˈæbˌstrækt/')

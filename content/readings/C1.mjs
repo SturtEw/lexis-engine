@@ -7,10 +7,10 @@ export default [
     context: '<strong>Read the column:</strong><br><em>Rarely has a small club achieved so much in so little time. Three years ago, the team was about to close. Not only did it survive, but it also won the regional cup last Sunday. What changed everything was a decision to invest in local kids instead of expensive signings. It was the coach, a former PE teacher from Belém, who insisted on the idea. Never before had the stadium been so full.</em>',
     contrast: '<strong>Cultural note:</strong> sports writing in English loves <strong>inversion</strong> (<em>Rarely has..., Not only did..., Never before had...</em>) and <strong>cleft sentences</strong> (<em>What changed everything was..., It was the coach who...</em>) to build drama. In Portuguese we rely on intonation; in English, structure does the work.',
     chunks: [
-      ch('Rarely has... achieved...', 'Raramente... conseguiu...', 'Rarely has a club achieved so much.', '/ˈrɛrli hæz/'),
-      ch('Not only did it..., but it also...', 'Não só..., como também...', 'Not only did it survive, but it also won.', '/nɑt ˈoʊnli dɪd/'),
-      ch('What changed everything was...', 'O que mudou tudo foi...', 'What changed everything was the coach.', '/wʌt ʧeɪnʤd ˈɛvriθɪŋ wəz/'),
-      ch('It was... who insisted on...', 'Foi... quem insistiu em...', 'It was the coach who insisted on the idea.', '/ɪt wəz... hu/')
+      ch('Rarely has... achieved...', 'Raramente... conseguiu...', 'Rarely has a club achieved so much.', '/ˈrɛrli hæz ... əˈtʃivd/'),
+      ch('Not only did it..., but it also...', 'Não só..., como também...', 'Not only did it survive, but it also won.', '/nɑt ˈoʊnli dɪd ɪt ... bʌt ɪt ˈɔlsoʊ/'),
+      ch('What changed everything was...', 'O que mudou tudo foi...', 'What changed everything was the coach.', '/wʌt tʃeɪndʒd ˈɛvriˌθɪŋ wəz/'),
+      ch('It was... who insisted on...', 'Foi... quem insistiu em...', 'It was the coach who insisted on the idea.', '/ɪt wʌz ... hu ɪnˈsɪstɪd ɑn/')
     ],
     exercises: [
       mcq('What made the difference for the club?', ['Expensive signings', 'Investing in local kids', 'A new stadium', 'A rich owner'], 1, 'SO', '"What changed everything was a decision to invest in local kids."'),
@@ -26,9 +26,9 @@ export default [
     contrast: '<strong>Cultural note:</strong> <strong>mixed conditionals</strong> connect a past choice to a present result (<em>If I had stayed, I would be...</em>) or a present trait to a past result (<em>If I weren\'t so stubborn, I wouldn\'t have taken...</em>). They are typical of interviews and life stories. Keep the "if" clause free of <em>would</em>.',
     chunks: [
       ch('If I had stayed, I would be...', 'Se eu tivesse ficado, eu estaria...', 'If I had stayed, I would be running a pharmacy.', '/ɪf aɪ hæd steɪd aɪ wʊd bi/'),
-      ch('If I weren\'t so..., I wouldn\'t have...', 'Se eu não fosse tão..., eu não teria...', 'If I weren\'t so stubborn, I wouldn\'t have left.', '/ɪf aɪ wɜrnt/'),
-      ch('wonder about the other path', 'pensar no outro caminho', 'Do you ever wonder about the other path?', '/ˈwʌndər əˈbaʊt/'),
-      ch('I don\'t regret it.', 'Não me arrependo.', 'It was hard, but I don\'t regret it.', '/rɪˈɡrɛt/')
+      ch('If I weren\'t so..., I wouldn\'t have...', 'Se eu não fosse tão..., eu não teria...', 'If I weren\'t so stubborn, I wouldn\'t have left.', '/ɪf aɪ wɜrnt soʊ ... aɪ ˈwʊdənt hæv/'),
+      ch('wonder about the other path', 'pensar no outro caminho', 'Do you ever wonder about the other path?', '/ˈwʌndər əˈbaʊt ði ˈʌðər pæθ/'),
+      ch('I don\'t regret it.', 'Não me arrependo.', 'It was hard, but I don\'t regret it.', '/aɪ doʊnt rɪˈɡrɛt ɪt/')
     ],
     exercises: [
       mcq('What would Fernanda probably be doing if she had stayed?', ['Studying in Canada', 'Running her father\'s pharmacy', 'Selling boots', 'Working as a journalist'], 1, 'TA', 'Past condition, present result: "I would probably be running my father\'s pharmacy now."'),
@@ -43,9 +43,9 @@ export default [
     context: '<strong>Read the advice column:</strong><br><em>Dear Rafa, my manager keeps adding projects to my list. How do I say no? — Overloaded<br>Dear Overloaded, rather than saying "no", try framing it as a question of priorities: "I\'d be happy to help, but I\'m afraid that might affect the deadline for Project A. Would it be possible to move one of them?" You might also suggest an alternative: "Perhaps someone from the other team could take the first part?" It tends to work better than a flat refusal.</em>',
     contrast: '<strong>Cultural note:</strong> in British and American workplaces, a direct "no" can sound aggressive. <strong>Hedging</strong> (<em>I\'m afraid, might, perhaps, would it be possible, it tends to</em>) lets you refuse while protecting the relationship. Brazilians are often warm in person but too literal in English emails: hedging is the bridge.',
     chunks: [
-      ch('I\'m afraid that might...', 'Receio que isso possa...', 'I\'m afraid that might affect the deadline.', '/aɪm əˈfreɪd/'),
-      ch('Would it be possible to...?', 'Seria possível...?', 'Would it be possible to move the meeting?', '/wʊd ɪt bi ˈpɑsəbəl/'),
-      ch('I\'d be happy to..., but...', 'Eu ficaria feliz em..., mas...', 'I\'d be happy to help, but I\'m fully booked.', '/aɪd bi ˈhæpi tu/'),
+      ch('I\'m afraid that might...', 'Receio que isso possa...', 'I\'m afraid that might affect the deadline.', '/aɪm əˈfreɪd ðæt maɪt/'),
+      ch('Would it be possible to...?', 'Seria possível...?', 'Would it be possible to move the meeting?', '/wʊd ɪt bi ˈpɑsəbəl tu/'),
+      ch('I\'d be happy to..., but...', 'Eu ficaria feliz em..., mas...', 'I\'d be happy to help, but I\'m fully booked.', '/aɪd bi ˈhæpi tu ... bʌt/'),
       ch('It tends to...', 'Costuma...', 'It tends to work better.', '/ɪt tɛndz tu/')
     ],
     exercises: [
@@ -64,7 +64,7 @@ export default [
       ch('Testing revealed...', 'Os testes revelaram...', 'Testing revealed slow performance.', '/ˈtɛstɪŋ rɪˈvild/'),
       ch('caused by', 'causado por', 'Delays caused by bad weather.', '/kɔzd baɪ/'),
       ch('Following...', 'Após...', 'Following compression, load time improved.', '/ˈfɑloʊɪŋ/'),
-      ch('improved by 40%', 'melhorou 40%', 'Sales improved by 40%.', '/ɪmˈpruvd baɪ/')
+      ch('improved by 40%', 'melhorou 40%', 'Sales improved by 40%.', '/ɪmˈpruvd baɪ ˈfɔrti pərˈsɛnt/')
     ],
     exercises: [
       mcq('Why was Version 2 more effective?', ['It was longer.', 'It was concise and objective.', 'It used more verbs.', 'It had more emotion.'], 1, 'CO', 'Nominalization made it short and clear.'),

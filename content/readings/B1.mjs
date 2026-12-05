@@ -8,7 +8,7 @@ export default [
     contrast: '<strong>Nota cultural:</strong> o Present Perfect é o tempo das <strong>experiências de vida</strong> sem data: <em>"She has visited 40 countries."</em> Se você disser quando, mude para o passado: <em>"She went to Chile in 2019."</em> Brasileiros erram ao dizer <em>"I have visited Chile in 2019"</em>.',
     chunks: [
       ch('She has visited...', 'Ela já visitou...', 'She has visited 40 countries.', '/ʃi hæz ˈvɪzɪtɪd/'),
-      ch('I have never felt...', 'Eu nunca me senti...', 'I have never felt so free.', '/aɪv ˈnɛvər fɛlt/'),
+      ch('I have never felt...', 'Eu nunca me senti...', 'I have never felt so free.', '/aɪ hæv ˈnɛvər fɛlt/'),
       ch('Have you ever...?', 'Você já...?', 'Have you ever been afraid?', '/hæv ju ˈɛvər/'),
       ch('on the way', 'pelo caminho', 'I met kind people on the way.', '/ɑn ðə weɪ/')
     ],
@@ -25,7 +25,7 @@ export default [
     context: '<strong>Leia o relato:</strong><br><em>It was a normal Tuesday. I was working on a report and my roommate was cooking pasta. Outside, it was raining hard. Suddenly, all the lights went out. We were standing in the dark when we heard music from the building next door: our neighbours were playing guitar and singing. So we took the pasta and some candles and joined the party. It was the best blackout ever.</em>',
     contrast: '<strong>Nota cultural:</strong> nativos contam histórias com o "cenário" no <strong>Past Continuous</strong> (<em>I was working, it was raining</em>) e a "ação que interrompe" no <strong>Simple Past</strong> (<em>the lights went out</em>). Em português usamos "estava trabalhando" do mesmo jeito: aproveite a semelhança.',
     chunks: [
-      ch('I was working on...', 'Eu estava trabalhando em...', 'I was working on a report.', '/aɪ wəz ˈwɜrkɪŋ/'),
+      ch('I was working on...', 'Eu estava trabalhando em...', 'I was working on a report.', '/aɪ wəz ˈwɜrkɪŋ ɑn/'),
       ch('It was raining hard.', 'Estava chovendo forte.', 'It was raining hard outside.', '/ɪt wəz ˈreɪnɪŋ hɑrd/'),
       ch('Suddenly...', 'De repente...', 'Suddenly, all the lights went out.', '/ˈsʌdənli/'),
       ch('go out (lights)', 'apagar (luz)', 'The lights went out at 9 p.m.', '/ɡoʊ aʊt/')
@@ -63,7 +63,7 @@ export default [
     chunks: [
       ch('give up', 'desistir de, largar', 'I gave up my phone for a week.', '/ɡɪv ʌp/'),
       ch('find out', 'descobrir', 'I found out that my neighbour plays the violin.', '/faɪnd aʊt/'),
-      ch('catch up with', 'colocar o papo em dia com', 'I caught up with old friends.', '/kæʧ ʌp wɪð/'),
+      ch('catch up with', 'colocar o papo em dia com', 'I caught up with old friends.', '/kætʃ ʌp wɪð/'),
       ch('turn on / turn off', 'ligar / desligar', 'Turn off your phone for an hour.', '/tɜrn ɑn/ /tɜrn ɔf/')
     ],
     exercises: [
@@ -79,8 +79,8 @@ export default [
     context: '<strong>Leia o artigo:</strong><br><em>Many companies now let employees work from home. On the one hand, workers save time and money because they don\'t commute. In addition, many say they focus better at home. On the other hand, some people feel lonely. Moreover, managers worry about team spirit. Therefore, a lot of companies are choosing a hybrid model: two or three days in the office, the rest at home. However, nobody knows if this will last.</em>',
     contrast: '<strong>Nota cultural:</strong> textos de opinião em inglês são organizados por <strong>conectivos</strong>: <em>on the one hand / on the other hand, in addition, moreover, therefore, however</em>. Brasileiros abusam de <em>"and"</em> e <em>"but"</em>; trocar por conectivos deixa seu texto com cara de nativo.',
     chunks: [
-      ch('On the one hand... on the other hand...', 'Por um lado... por outro lado...', 'On the one hand it is cheap; on the other hand it is slow.', '/ɑn ðə wʌn hænd/'),
-      ch('In addition / Moreover', 'Além disso', 'Moreover, managers worry about team spirit.', '/mɔrˈoʊvər/'),
+      ch('On the one hand... on the other hand...', 'Por um lado... por outro lado...', 'On the one hand it is cheap; on the other hand it is slow.', '/ɑn ðə wʌn hænd/ /ɑn ði ˈʌðər hænd/'),
+      ch('In addition / Moreover', 'Além disso', 'Moreover, managers worry about team spirit.', '/ɪn əˈdɪʃən/ /mɔrˈoʊvər/'),
       ch('Therefore', 'Portanto', 'Therefore, many companies choose a hybrid model.', '/ˈðɛrfɔr/'),
       ch('However', 'No entanto', 'However, nobody knows if this will last.', '/haʊˈɛvər/')
     ],

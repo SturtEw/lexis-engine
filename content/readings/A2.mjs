@@ -8,7 +8,7 @@ export default [
     contrast: '<strong>Nota cultural:</strong> ao reclamar de bagagem, nativos usam o passado simples e frases curtas: <em>"My bag didn\'t arrive."</em> Evite <em>"My bag didn\'t arrived"</em>: depois de <strong>didn\'t</strong>, o verbo volta para a forma base.',
     chunks: [
       ch('last month', 'no mês passado', 'I travelled to Chicago last month.', '/læst mʌnθ/'),
-      ch('She lost her suitcase.', 'Ela perdeu a mala.', 'She lost her suitcase on a flight.', '/lɔst/'),
+      ch('She lost her suitcase.', 'Ela perdeu a mala.', 'She lost her suitcase on a flight.', '/ʃi lɔst hər ˈsutˌkeɪs/'),
       ch('Nothing happened.', 'Nada aconteceu.', 'I waited, but nothing happened.', '/ˈnʌθɪŋ ˈhæpənd/'),
       ch('I didn\'t believe it.', 'Eu não acreditei.', 'I didn\'t believe it when I saw it.', '/aɪ ˈdɪdənt bɪˈliv ɪt/')
     ],
@@ -26,9 +26,9 @@ export default [
     contrast: '<strong>Nota cultural:</strong> em notícias, <strong>going to</strong> aparece para planos oficiais já decididos, e <strong>will</strong> para opiniões e previsões das pessoas (<em>"I think we will lose customers"</em>). "I think + will" é uma combinação muito natural.',
     chunks: [
       ch('next year', 'no ano que vem', 'The plan starts next year.', '/nɛkst jɪr/'),
-      ch('We\'re going to open...', 'Nós vamos abrir...', 'We\'re going to open the streets to bikes.', '/wɪr ˈɡoʊɪŋ tu/'),
+      ch('We\'re going to open...', 'Nós vamos abrir...', 'We\'re going to open the streets to bikes.', '/wɪr ˈɡoʊɪŋ tu ˈoʊpən/'),
       ch('I think we will...', 'Acho que vamos...', 'I think we will lose customers.', '/aɪ θɪŋk wi wɪl/'),
-      ch('be worried', 'estar preocupado', 'Some shop owners are worried.', '/ˈwɜrid/')
+      ch('be worried', 'estar preocupado', 'Some shop owners are worried.', '/bi ˈwɜrid/')
     ],
     exercises: [
       mcq('What is the city going to do?', ['Close downtown to cars on Sundays', 'Build a new road', 'Open a new airport', 'Ban bikes'], 0, 'TA', 'Plano decidido: "is going to close its downtown to cars every Sunday".'),
@@ -61,10 +61,10 @@ export default [
     context: '<strong>Leia o aviso:</strong><br><em>Welcome to Harbour Hostel! Please read our house rules. You must check out before 11 a.m. You have to show your passport at check-in. You can use the kitchen from 7 a.m. to 10 p.m. You can\'t smoke in the rooms. You should lock your bag in the locker: we can\'t be responsible for lost items. If you need help, you could ask any staff member in a green T-shirt.</em>',
     contrast: '<strong>Nota cultural:</strong> em países de língua inglesa, regras são escritas com modais diretos (<em>must, have to</em>), mas pedidos entre pessoas são suavizados: <em>"Could you help me?"</em> soa muito mais educado do que <em>"You must help me."</em>',
     chunks: [
-      ch('You must check out before...', 'Você deve fazer o check-out antes de...', 'You must check out before 11 a.m.', '/ju mʌst ʧɛk aʊt/'),
-      ch('You have to show...', 'Você tem que mostrar...', 'You have to show your passport.', '/hæf tu/'),
-      ch('You can\'t smoke.', 'Você não pode fumar.', 'You can\'t smoke in the rooms.', '/kænt/'),
-      ch('You should lock...', 'Você deveria trancar...', 'You should lock your bag.', '/ʃʊd lɑk/')
+      ch('You must check out before...', 'Você deve fazer o check-out antes de...', 'You must check out before 11 a.m.', '/ju mʌst tʃɛk aʊt bɪˈfɔr/'),
+      ch('You have to show...', 'Você tem que mostrar...', 'You have to show your passport.', '/ju ˈhæf tu ʃoʊ/'),
+      ch('You can\'t smoke.', 'Você não pode fumar.', 'You can\'t smoke in the rooms.', '/ju kænt smoʊk/'),
+      ch('You should lock...', 'Você deveria trancar...', 'You should lock your bag.', '/ju ʃʊd lɑk/')
     ],
     exercises: [
       mcq('When must guests check out?', ['Before 7 a.m.', 'Before 10 p.m.', 'Before 11 a.m.', 'At any time'], 2, 'CO', '"You must check out before 11 a.m."'),
