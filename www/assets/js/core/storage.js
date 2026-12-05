@@ -26,6 +26,7 @@ const DEFAULT_STATE = {
 
 let saveTimeout = null;
 let isSaving = false;
+let pendingResolves = [];
 
 export class Storage {
   static load() {
@@ -47,7 +48,11 @@ export class Storage {
 
     clearTimeout(saveTimeout);
     return new Promise((resolve) => {
+      // A newer save replaces the timer: resolve every waiting caller when the
+      // write happens, or an earlier `await Storage.save()` would hang forever.
+      pendingResolves.push(resolve);
       saveTimeout = setTimeout(async () => {
+        const waiting = pendingResolves.splice(0);
         isSaving = true;
         try {
           const toSave = {
@@ -62,7 +67,7 @@ export class Storage {
           console.error('Storage save failed:', e);
         } finally {
           isSaving = false;
-          resolve();
+          waiting.forEach(r => r());
         }
       }, SAVE_DEBOUNCE_MS);
     });

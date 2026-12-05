@@ -58,7 +58,8 @@ export function renderExams(container, params) {
     router.navigate('placement');
   });
 
-  document.querySelectorAll('.exam-card:not(.locked) .exam-action').forEach(btn => {
+  // The button carries data-level (the .exam-action div around it does not).
+  document.querySelectorAll('.exam-card:not(.locked) .exam-action button[data-level]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const level = e.currentTarget.dataset.level;
       router.navigate(router.constructor.getExamRoute(level));

@@ -1,0 +1,424 @@
+#!/usr/bin/env node
+/**
+ * End-to-end check of the main flows in headless Chromium (Playwright),
+ * at a phone viewport, tapping the real buttons (no hash shortcuts):
+ *  - onboarding for every track (area x skill with lessons), "Começar do Zero"
+ *  - Estudar > "Continuar" > every lesson start to finish > "Continuar" to the
+ *    next lesson (also across modules) > level exam > results > next level
+ *  - onboarding with "Teste de Nivelamento", and Provas > placement test
+ *  - Progresso (analytics), Perfil (config), theme buttons, header toggle
+ *  - "Procurar atualizações" on the web and inside a fake APK
+ *  - back button out of a lesson, reload on a lesson link, reset progress
+ * Every tap is followed by a liveness probe: if the page stops answering for
+ * 4 s, that is reported as a freeze. Page errors and console errors fail too.
+ *
+ * Usage: node scripts/e2e-flows.mjs [--shots <dir>]
+ */
+import { spawn } from 'node:child_process';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'www');
+const shotsIdx = process.argv.indexOf('--shots');
+const shotsDir = shotsIdx > 0 ? process.argv[shotsIdx + 1] : null;
+if (shotsDir) mkdirSync(shotsDir, { recursive: true });
+
+const { QUESTION_BANK } = await import(pathToFileURL(join(root, 'assets/js/features/question-bank.js')));
+const curriculum = JSON.parse(readFileSync(join(root, 'assets/data/curriculum.json'), 'utf8'));
+
+const known = [];
+Object.values(QUESTION_BANK).forEach(list => known.push(...list));
+const tracks = [];
+for (const [domainId, domain] of Object.entries(curriculum.domains)) {
+  for (const [mode, levels] of Object.entries(domain)) {
+    if (typeof levels !== 'object' || !levels) continue;
+    for (const [level, data] of Object.entries(levels)) {
+      const lessons = [];
+      data?.modules?.forEach((m, mi) => m.lessons?.forEach((l, li) => {
+        lessons.push({ mi, li, title: l.title, count: l.exercises?.length || 0 });
+        known.push(...(l.exercises || []));
+      }));
+      if (lessons.length) tracks.push({ domainId, mode, level, lessons });
+    }
+  }
+}
+
+const PORT = 8000 + Math.floor(Math.random() * 900);
+const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: root, stdio: 'ignore' });
+await new Promise(r => setTimeout(r, 800));
+const BASE = `http://127.0.0.1:${PORT}/`;
+
+const failures = [];
+const fail = (msg) => { failures.push(msg); console.error('  FALHA:', msg); };
+
+const browser = await chromium.launch();
+let context, page, frozen = false;
+
+async function newPage({ native = false } = {}) {
+  if (context) await context.close().catch(() => {});
+  context = await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: shotsDir ? 2 : 1, serviceWorkers: 'block', acceptDownloads: true });
+  await context.addInitScript((native) => {
+    window.__spoken = [];
+    const synth = {
+      speak(u) { window.__spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 10); },
+      cancel() {}, getVoices() { return []; }, onvoiceschanged: null
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+    window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+    if (native) window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android' };
+  }, native);
+  if (native) {
+    await context.route('**/version.json', r => r.fulfill({ contentType: 'application/json', body: '{"versionCode":10,"versionName":"1.0.10"}' }));
+    await context.route('https://api.github.com/**', r => r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ tag_name: 'v1.0.12', assets: [{ name: 'cew-english.apk', browser_download_url: 'https://example.invalid/cew-english.apk' }] })
+    }));
+  }
+  page = await context.newPage();
+  frozen = false;
+  page.on('pageerror', e => fail(`erro na página: ${e.message}`));
+  page.on('console', m => {
+    if (m.type() !== 'error') return;
+    const t = m.text();
+    if (/Failed to load resource|net::ERR/.test(t)) return; // offline / blocked network in tests
+    fail(`console.error: ${t}`);
+  });
+}
+
+/** Fails and returns false if the page stopped answering (infinite loop). */
+async function alive(where) {
+  const ok = await Promise.race([
+    page.evaluate(() => true).catch(() => false),
+    new Promise(r => setTimeout(() => r(false), 4000))
+  ]);
+  if (!ok) { fail(`${where}: a tela TRAVOU (página não responde)`); frozen = true; }
+  return ok;
+}
+
+async function tap(sel, where) {
+  if (frozen) return false;
+  try {
+    await page.click(sel, { timeout: 4000, noWaitAfter: true });
+  } catch (e) {
+    fail(`${where}: não consegui tocar em ${sel} (${e.message.split('\n')[0]})`);
+    await alive(where);
+    return false;
+  }
+  await page.waitForTimeout(150);
+  return alive(where);
+}
+
+async function hash() { return page.evaluate(() => location.hash); }
+
+async function goHash(h, where) {
+  if (frozen) return false;
+  await page.evaluate((h) => { location.hash = h; }, h).catch(() => {});
+  await page.waitForTimeout(300);
+  return alive(where);
+}
+
+async function seed(s) {
+  await page.goto(BASE + 'index.html');
+  await page.evaluate((s) => {
+    localStorage.clear();
+    localStorage.setItem('lexis:v1', JSON.stringify({
+      _version: 1, onboardingComplete: true, theme: 'light',
+      user: { name: 'Teste', domain: 'tech', domainId: 'tech', interactionMode: 'speaking' },
+      level: 'A1', module: 0, lesson: 0, ...s
+    }));
+  }, s);
+  await page.reload();
+  await page.waitForTimeout(300);
+}
+
+/** Answers the question on screen (right or wrong). Same as e2e-questions.mjs. */
+async function answer(scopeSel, wantRight) {
+  if (await page.$(`${scopeSel} .qk-play`)) {
+    await page.click(`${scopeSel} .qk-play`);
+    await page.waitForTimeout(60);
+  }
+  return page.evaluate(({ scopeSel, wantRight, known }) => {
+    const scope = document.querySelector(scopeSel);
+    const holder = scope.closest('[data-question-type],[data-exercise-type]') || document.querySelector('[data-question-type],[data-exercise-type]');
+    const type = holder.dataset.questionType || holder.dataset.exerciseType;
+    const title = (document.querySelector('#placement-question, #question-prompt, .exercise-prompt')?.textContent || '').trim();
+    const setText = (v) => { const i = scope.querySelector('.qk-text'); i.hidden = false; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+    let q;
+    if (type === 'correct') {
+      const sentence = [...scope.querySelectorAll('.qk-word')].map(w => w.textContent).join(' ');
+      q = known.find(k => k.type === 'correct' && k.prompt.split(' ').filter(Boolean).join(' ') === sentence);
+    } else if (type === 'listen') {
+      const said = window.__spoken[window.__spoken.length - 1];
+      q = known.find(k => k.type === 'listen' && (k.audioText || k.answer) === said);
+    } else {
+      q = known.find(k => k.type === type && k.prompt === title);
+    }
+    if (!q) return { type, error: `questão não encontrada nos dados: ${type} "${title}"` };
+    if (type === 'mcq') {
+      const idx = wantRight ? q.answer : (q.answer + 1) % q.options.length;
+      scope.querySelector(`.exam-option[data-index="${idx}"]`).click();
+    } else if (type === 'fill') {
+      setText(wantRight ? q.answer : 'xyz');
+    } else if (type === 'listen') {
+      setText(wantRight ? (q.audioText || q.answer) : 'xyz');
+    } else if (type === 'order') {
+      const words = wantRight ? q.answer : [...q.answer].reverse();
+      const used = new Set();
+      for (const w of words) {
+        const chip = [...scope.querySelectorAll('.qk-order-bank .qk-chip')].find(c => c.textContent === w && !used.has(c));
+        chip.click();
+      }
+    } else if (type === 'correct') {
+      const words = [...scope.querySelectorAll('.qk-word')];
+      words[q.errorIndex ?? 0].click();
+      setText(wantRight ? q.answer : 'xyz');
+    }
+    return { type };
+  }, { scopeSel, wantRight, known });
+}
+
+async function doLessonExercises(name, count, wantRight = () => true) {
+  for (let i = 0; i < count && !frozen; i++) {
+    await page.waitForSelector('#exercise-content', { timeout: 3000 }).catch(() => {});
+    const r = await answer('#exercise-content', wantRight(i));
+    if (r.error) { fail(`${name} ex${i + 1}: ${r.error}`); return false; }
+    if (await page.$('#submit-exercise')) {
+      if (!(await tap('#submit-exercise', `${name} ex${i + 1} Verificar`))) return false;
+    }
+    if (!(await tap('#next-exercise', `${name} ex${i + 1} Próximo`))) return false;
+  }
+  return page.waitForSelector('.lesson-complete', { timeout: 3000 }).then(() => true)
+    .catch(() => { fail(`${name}: não chegou em "Lição Concluída"`); return false; });
+}
+
+async function doExam(name, wantRight = () => true) {
+  const ok = await page.waitForSelector('#exam-options', { timeout: 4000 }).then(() => true).catch(() => false);
+  if (!ok) { fail(`${name}: prova não abriu`); return null; }
+  const total = parseInt((await page.textContent('.exam-question-counter')).match(/de (\d+)/)[1], 10);
+  for (let i = 0; i < total && !frozen; i++) {
+    const r = await answer('#exam-options', wantRight(i));
+    if (r.error) { fail(`${name} q${i + 1}: ${r.error}`); return null; }
+    if (!(await tap('#next-question', `${name} q${i + 1}`))) return null;
+  }
+  await page.waitForSelector('.exam-results-score', { timeout: 3000 }).catch(() => fail(`${name}: sem tela de resultado`));
+  return (await page.textContent('.exam-results-score').catch(() => '?')).trim();
+}
+
+async function doPlacement(name, wantRight) {
+  for (let i = 0; i < 10 && !frozen; i++) {
+    const ok = await page.waitForSelector('#placement-options', { timeout: 3000 }).then(() => true).catch(() => false);
+    if (!ok) { fail(`${name}: questão ${i + 1} não apareceu`); return null; }
+    const r = await answer('#placement-options', wantRight(i));
+    if (r.error) { fail(`${name} q${i + 1}: ${r.error}`); return null; }
+    if (!(await tap('#placement-next', `${name} q${i + 1}`))) return null;
+  }
+  await page.waitForSelector('#start-learning', { timeout: 3000 }).catch(() => fail(`${name}: sem resultado`));
+  return (await page.textContent('.placement-page h2').catch(() => '?')).trim();
+}
+
+async function onboarding(domainId, mode, start) {
+  await page.goto(BASE + 'index.html');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(300);
+  // Area and skill steps, in whatever order the onboarding shows them.
+  for (let step = 0; step < 2 && !frozen; step++) {
+    if (await page.$('#domains-grid')) await tap(`#domains-grid [data-domain="${domainId}"]`, 'onboarding área');
+    else if (await page.$('#modes-grid')) await tap(`#modes-grid [data-mode="${mode}"]`, 'onboarding habilidade');
+    await tap('#next-step', 'onboarding Próximo');
+  }
+  await tap(start === 'test' ? '#start-test' : '#start-zero', 'onboarding começar');
+  // The profile is saved (300 ms debounce) before the app moves on.
+  await page.waitForFunction(() => location.hash !== '#onboarding', null, { timeout: 2000 }).catch(() => {});
+  await page.waitForTimeout(200);
+}
+
+const mainText = () => page.textContent('#main-content').catch(() => '');
+
+// ---------- 1. Every track: onboarding > Continuar > all lessons > exam > next level ----------
+const trackRuns = tracks.map(t => ({ ...t, chosen: t.mode }));
+// Also choose "Formação Completa" on each area (it falls back to Conversação).
+for (const t of tracks.filter(t => t.mode === 'speaking')) trackRuns.push({ ...t, chosen: 'full' });
+
+for (const t of trackRuns) {
+  const name = `${t.domainId}/${t.chosen}`;
+  console.log(`Trilha ${name} (${t.lessons.length} lições)`);
+  await newPage();
+  await onboarding(t.domainId, t.chosen, 'zero');
+  if (frozen) continue;
+  if ((await hash()) !== '#study') fail(`${name}: após onboarding a rota é ${await hash()}`);
+  const txt = await mainText();
+  if (/Modo Aceleração/.test(txt)) fail(`${name}: "Modo Aceleração" aparece antes de qualquer exercício`);
+  if (/lições de Completa/.test(txt)) fail(`${name}: aviso "lições de Completa"`);
+  const domName = curriculum.domains[t.domainId].name;
+  if (!txt.includes(domName)) fail(`${name}: "Seu Foco Atual" não mostra "${domName}"`);
+  if (shotsDir && t.domainId === 'travel' && t.chosen === 'full') await page.screenshot({ path: join(shotsDir, 'estudar-travel-completa.png') });
+
+  for (const [n, l] of t.lessons.entries()) {
+    if (frozen) break;
+    const lname = `${name} lição ${l.mi + 1}.${l.li + 1} "${l.title}"`;
+    if (n === 0 && !(await tap('#continue-lesson', `${lname}: Continuar (Estudar)`))) break;
+    const h = await hash();
+    if (h !== `#lesson/${t.level}/${l.mi}/${l.li}`) { fail(`${lname}: rota ${h}`); break; }
+    const title = (await page.textContent('#lesson-title').catch(() => '')).trim();
+    if (title !== l.title) { fail(`${lname}: abriu "${title}"`); break; }
+    if (n === 0 && shotsDir && t.domainId === 'travel' && t.chosen === 'full') await page.screenshot({ path: join(shotsDir, 'licao-aberta.png') });
+    // Some lessons with wrong answers too.
+    if (!(await doLessonExercises(lname, l.count, (i) => n % 2 === 0 || i % 3 !== 0))) break;
+    if (!(await tap('.lesson-complete #continue-btn', `${lname}: Continuar (Lição Concluída)`))) break;
+    if (n === 1 && t.lessons[n + 1]) {
+      // Leave mid-track, come back through Estudar: it must show the next lesson.
+      if (!(await goHash('#study', `${lname}: ir para Estudar`))) break;
+      const next = t.lessons[n + 1];
+      const card = await page.textContent('#current-lesson-card').catch(() => '');
+      if (!card.includes(next.title)) fail(`${lname}: Estudar não mostra a próxima lição "${next.title}"`);
+      if (!(await tap('#continue-lesson', `${lname}: Continuar de novo`))) break;
+    }
+  }
+  if (frozen) continue;
+  const h = await hash();
+  if (h !== `#exam/${t.level}`) { fail(`${name}: ao fim das lições a rota é ${h} (esperado prova)`); continue; }
+  const score = await doExam(`${name} prova`, () => true);
+  console.log(`  prova: ${score}`);
+  if (score !== '100%') fail(`${name}: prova tudo certo deu ${score}`);
+  if (!(await tap('#continue-btn', `${name}: Continuar após prova`))) continue;
+  const level = await page.evaluate(() => window.LexisEngine.state.get('level'));
+  if (level !== 'A2') fail(`${name}: após passar na prova o nível é ${level}`);
+  if ((await hash()) !== '#study') fail(`${name}: Continuar após prova foi para ${await hash()}`);
+  if (!/Conteúdo em produção|Continuar/.test(await mainText())) fail(`${name}: Estudar após a prova não mostra nada útil`);
+}
+
+// ---------- 2. Onboarding with placement test ----------
+console.log('Onboarding com nivelamento');
+await newPage();
+await onboarding('tech', 'speaking', 'test');
+if ((await hash()) !== '#placement') fail(`onboarding teste: rota ${await hash()}`);
+else {
+  const lvl = await doPlacement('nivelamento (onboarding)', (i) => i % 2 === 0);
+  console.log(`  resultado: ${lvl}`);
+  await tap('#start-learning', 'nivelamento: Começar a Estudar');
+  if ((await hash()) !== '#study') fail(`nivelamento: Começar a Estudar foi para ${await hash()}`);
+  const stLevel = await page.evaluate(() => window.LexisEngine.state.get('level'));
+  if (stLevel !== lvl) fail(`nivelamento: resultado ${lvl} mas nível salvo ${stLevel}`);
+  if (!/Conteúdo em produção|Continuar/.test(await mainText())) fail('nivelamento: Estudar vazio após o teste');
+  if (await page.$('.track-option')) {
+    await tap('.track-option', 'Conteúdo em produção: escolher trilha');
+  }
+}
+
+// ---------- 3. Tabs, Provas, Progresso, Perfil ----------
+console.log('Abas, provas, tema, backup, reset');
+await newPage();
+await seed({});
+for (const tab of ['exams', 'analytics', 'config', 'study']) {
+  await tap(`[data-tab="${tab}"]`, `aba ${tab}`);
+  if ((await hash()) !== `#${tab}`) fail(`aba ${tab}: rota ${await hash()}`);
+  if (!(await mainText()).trim()) fail(`aba ${tab}: tela vazia`);
+}
+await tap('[data-tab="exams"]', 'Provas');
+await tap('#start-placement', 'Provas: Iniciar nivelamento');
+const lvl2 = await doPlacement('nivelamento (Provas, tudo errado)', () => false);
+if (lvl2 !== 'A1') fail(`nivelamento tudo errado deu ${lvl2}`);
+await tap('#retake-test', 'nivelamento: Refazer');
+await page.waitForSelector('#placement-options', { timeout: 3000 }).catch(() => fail('Refazer teste não reabriu o nivelamento'));
+await goHash('#exams', 'voltar para Provas');
+if (await page.$('.exam-card:not(.locked) .exam-action button')) {
+  await tap('.exam-card:not(.locked) .exam-action button', 'Provas: prova A1');
+  const sc = await doExam('prova A1 (tudo errado)', () => false);
+  console.log(`  prova errada: ${sc}`);
+  if (await page.$('#review-btn')) await tap('#review-btn', 'Revisar Erros');
+  await goHash('#exams', 'voltar para Provas');
+} else fail('Provas: nenhuma prova liberada no A1');
+// Locked exam must not open.
+await goHash('#exam/C2', 'prova C2 bloqueada');
+if (await page.$('#exam-options')) fail('prova C2 abriu sem ter chegado ao C2');
+
+await goHash('#analytics', 'Progresso');
+if (shotsDir) await page.screenshot({ path: join(shotsDir, 'progresso.png') });
+
+await goHash('#config', 'Perfil');
+for (const th of ['dark', 'light', 'system']) {
+  if (await page.$(`.tab-trigger[data-theme="${th}"]`)) await tap(`.tab-trigger[data-theme="${th}"]`, `tema ${th}`);
+}
+await tap('.tab-trigger[data-theme="light"]', 'tema claro');
+const before = await page.evaluate(() => document.documentElement.dataset.theme);
+await tap('#theme-toggle', 'botão de tema do topo');
+const afterTheme = await page.evaluate(() => document.documentElement.dataset.theme);
+if (before === afterTheme) fail(`botão de tema do topo não mudou o tema (${before})`);
+await page.reload(); await page.waitForTimeout(400);
+const persisted = await page.evaluate(() => document.documentElement.dataset.theme);
+if (persisted !== afterTheme) fail(`tema não ficou salvo após recarregar (${afterTheme} -> ${persisted})`);
+
+await goHash('#config', 'Perfil');
+if (await page.$('#check-update-btn')) {
+  await tap('#check-update-btn', 'Procurar atualizações (web)');
+  await page.waitForTimeout(400);
+}
+const dl = page.waitForEvent('download', { timeout: 3000 }).catch(() => null);
+await tap('#export-backup', 'Exportar backup');
+if (!(await dl)) fail('Exportar backup não baixou arquivo');
+
+// Change area in Perfil (with confirmation) -> study shows the new area.
+if (await page.$('#domain-select')) {
+  await page.selectOption('#domain-select', 'business');
+  await tap('#profile-form [type="submit"]', 'Perfil: salvar área');
+  if (await page.$('#confirm-btn')) await tap('#confirm-btn', 'Perfil: confirmar troca');
+  await page.waitForTimeout(300);
+  if (!(await mainText()).includes(curriculum.domains.business.name)) fail('trocar área no Perfil: Estudar não mostra a nova área');
+  await goHash('#config', 'Perfil');
+}
+
+await tap('#reset-progress', 'Resetar');
+await tap('#confirm-btn', 'Resetar: confirmar 1');
+await page.waitForTimeout(300);
+await tap('#confirm-btn', 'Resetar: confirmar 2');
+await page.waitForTimeout(300);
+if ((await hash()) !== '#onboarding') fail(`após reset a rota é ${await hash()}`);
+if (await page.$('.option-card.selected')) fail('após reset o onboarding já vem com opção marcada (dados antigos)');
+
+// ---------- 4. Lesson links and back button ----------
+console.log('Links e voltar');
+await newPage();
+await seed({});
+await page.goto(BASE + 'index.html#lesson/A1/0/0'); await page.waitForTimeout(500);
+await alive('abrir link de lição');
+await goHash('#lesson?level=A1&module=0&lesson=0', 'link antigo #lesson?level=...');
+if (!frozen && !(await page.$('#lesson-title'))) fail('link antigo de lição não abriu a lição');
+await goHash('#study', 'Estudar');
+await tap('#continue-lesson', 'Continuar');
+await page.goBack(); await page.waitForTimeout(300);
+if (await alive('voltar da lição') && (await hash()) !== '#study') fail(`voltar da lição foi para ${await hash()}`);
+// A lesson far ahead is redirected to the current one, without freezing.
+await goHash('#lesson/A1/0/2', 'lição bloqueada');
+if (!frozen && (await hash()) !== '#lesson/A1/0/0') fail(`lição bloqueada foi para ${await hash()}`);
+
+// ---------- 5. Update check inside a (fake) APK ----------
+console.log('Atualização dentro do APK (simulado)');
+await newPage({ native: true });
+await seed({});
+await page.waitForTimeout(3800); // the app checks 3 s after opening
+await alive('APK abrindo');
+if (!(await page.$('#confirm-btn'))) fail('APK: aviso de versão nova não apareceu ao abrir');
+else {
+  if (shotsDir) await page.screenshot({ path: join(shotsDir, 'aviso-atualizacao.png') });
+  await tap('#cancel-btn', 'APK: Agora não');
+}
+await goHash('#config', 'APK Perfil');
+await tap('#check-update-btn', 'APK: Procurar atualizações');
+await page.waitForTimeout(500);
+if (!(await page.$('#confirm-btn'))) fail('APK: botão manual não ofereceu a versão nova');
+else await tap('#cancel-btn', 'APK: Agora não (manual)');
+
+await browser.close();
+server.kill();
+
+if (failures.length) {
+  console.error(`\n${failures.length} falha(s).`);
+  process.exit(1);
+}
+console.log('OK: fluxos principais sem travar e sem erros.');

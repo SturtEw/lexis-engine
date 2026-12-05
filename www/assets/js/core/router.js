@@ -73,6 +73,15 @@ export class Router {
     if (typeof to === 'string') return `#${to}`;
 
     const { route, params } = to;
+    // Lesson and exam use path hashes (#lesson/A1/0/1, #exam/A1): _parseHash
+    // reads them that way. A query hash here made the lesson guard see string
+    // params and redirect to the same lesson forever (frozen "Continuar").
+    if (route === ROUTES.LESSON && params) {
+      return `#lesson/${encodeURIComponent(params.level)}/${Number(params.module) || 0}/${Number(params.lesson) || 0}`;
+    }
+    if (route === ROUTES.EXAM && params) {
+      return `#exam/${encodeURIComponent(params.level)}`;
+    }
     let hash = `#${route}`;
     if (params) {
       const paramStr = Object.entries(params)
@@ -106,9 +115,20 @@ export class Router {
       return {
         route: ROUTES.LESSON,
         params: {
-          level: parts[1],
+          level: decodeURIComponent(parts[1] || ''),
           module: parseInt(parts[2], 10) || 0,
           lesson: parseInt(parts[3], 10) || 0
+        }
+      };
+    }
+    // Old query form (#lesson?level=A1&module=0&lesson=0): numbers, not strings.
+    if (routePart === ROUTES.LESSON) {
+      return {
+        route: ROUTES.LESSON,
+        params: {
+          level: params.level,
+          module: parseInt(params.module, 10) || 0,
+          lesson: parseInt(params.lesson, 10) || 0
         }
       };
     }
@@ -117,7 +137,7 @@ export class Router {
       const parts = routePart.split('/');
       return {
         route: ROUTES.EXAM,
-        params: { level: parts[1] }
+        params: { level: decodeURIComponent(parts[1] || '') }
       };
     }
 
@@ -131,7 +151,7 @@ export class Router {
   /**
    * Handle hash change
    */
-  async _handleHashChange() {
+  async _handleHashChange(redirects = 0) {
     const { route, params } = this._parseHash();
     const from = this._currentRoute ? { route: this._currentRoute, params: this._params } : null;
 
@@ -140,8 +160,17 @@ export class Router {
       const result = await guard({ route, params }, from);
       if (result === false) return;
       if (result && typeof result === 'object' && result.redirect) {
-        this.navigate(result.redirect, true);
-        return;
+        const target = this._buildHash(result.redirect);
+        // Never redirect in circles: a guard sending to the same place, or
+        // a chain of redirects, would freeze the app. Fall back to study.
+        if (target === window.location.hash || redirects >= 3) {
+          console.error('Router: redirect loop blocked', window.location.hash, '->', target);
+          if (window.location.hash === '#' + ROUTES.STUDY) return;
+          history.replaceState(null, '', '#' + ROUTES.STUDY);
+          return this._handleHashChange(redirects + 1);
+        }
+        history.replaceState(null, '', target);
+        return this._handleHashChange(redirects + 1);
       }
     }
 
@@ -218,6 +247,7 @@ export function createDefaultGuards() {
         if (level !== currentLevel) return true; // Level exams handle this
         if (module < currentModule) return true; // Can review previous modules
         if (module === currentModule && lesson <= currentLesson + 1) return true;
+        if (module === currentModule + 1 && lesson === 0) return true; // next module
 
         // Redirect to current lesson
         return {
@@ -238,7 +268,7 @@ export function createDefaultGuards() {
         const currentIdx = levelOrder.indexOf(currentLevel);
         const targetIdx = levelOrder.indexOf(level);
 
-        if (targetIdx > currentIdx) {
+        if (targetIdx < 0 || targetIdx > currentIdx) {
           // Not unlocked yet - redirect to study
           return { redirect: ROUTES.STUDY };
         }
