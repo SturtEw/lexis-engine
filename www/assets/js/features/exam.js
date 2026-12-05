@@ -76,6 +76,17 @@ function buildExam(level) {
 }
 
 function renderExamView() {
+  if (!examData.questions.length) {
+    examContainer.innerHTML = `
+      <div class="empty-state">
+        <h2 class="empty-state-title">Prova indisponível</h2>
+        <p class="empty-state-message">Não há questões para esta prova ainda.</p>
+        <button class="btn btn-primary btn-block" id="exam-empty-back">Voltar ao Estudo</button>
+      </div>
+    `;
+    document.getElementById('exam-empty-back').addEventListener('click', () => router.navigate('study'));
+    return;
+  }
   const total = examData.questions.length;
   const question = examData.questions[currentQuestionIndex];
   const isLast = currentQuestionIndex === total - 1;

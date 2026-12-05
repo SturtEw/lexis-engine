@@ -71,7 +71,10 @@ export async function renderStudy(container, params) {
       ${track && !track.exact ? `
         <div class="card" style="margin-bottom: var(--space-4);">
           <div class="card-body" style="font-size: var(--text-sm); color: var(--color-muted-foreground);">
-            Ainda não temos lições de ${formatMode(user?.interactionMode)} nesta área. Enquanto isso, você está estudando ${formatMode(track.mode)}.
+            ${user?.interactionMode === 'full'
+              ? 'A Formação Completa desta área ainda está em produção.'
+              : `Ainda não temos lições de ${formatMode(user?.interactionMode)} nesta área.`}
+            Enquanto isso, você está estudando ${formatMode(track.mode)}.
           </div>
         </div>
       ` : ''}
@@ -131,7 +134,7 @@ export async function renderStudy(container, params) {
         <div class="card-body">
           <h3 style="font-family: var(--font-heading); font-size: var(--text-base); font-weight: var(--font-weight-bold); color: var(--color-foreground); margin: 0 0 var(--space-3);">Seu Foco Atual</h3>
           <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
-            <span class="chip chip-primary">${user?.domain || 'Tecnologia'}</span>
+            <span class="chip chip-primary">${domainLabel(user)}</span>
             <span class="chip chip-accent">${formatMode(user?.interactionMode)}</span>
             <span class="chip">${computed.engineStatus === 'upscale' ? '🚀 Aceleração' : computed.engineStatus === 'downscale' ? '🛠️ Reforço' : 'Normal'}</span>
           </div>
@@ -155,10 +158,21 @@ export async function renderStudy(container, params) {
     });
   }
 
-  // Listen for telemetry updates
-  window.addEventListener('telemetry:update', () => {
-    updateEngineStatus();
-  });
+  // Listen for telemetry updates (once: renderStudy runs on every visit)
+  if (!telemetryListening) {
+    telemetryListening = true;
+    window.addEventListener('telemetry:update', () => updateEngineStatus());
+  }
+}
+
+let telemetryListening = false;
+
+/** Area name for display: curriculum name for known areas, typed text for "custom". */
+function domainLabel(user) {
+  if (!user) return 'Tecnologia';
+  const fromCurriculum = Curriculum.getCurriculum()?.domains?.[user.domainId]?.name;
+  if (user.domainId !== 'custom' && fromCurriculum) return fromCurriculum;
+  return user.domain || fromCurriculum || 'Tecnologia';
 }
 
 function renderEngineStatus() {
@@ -199,7 +213,7 @@ function renderNoContent(container, level, user) {
     <div class="empty-state">
       <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       <h2 class="empty-state-title">Conteúdo em produção</h2>
-      <p class="empty-state-message">Ainda não temos lições de ${user?.domain || 'sua área'} no nível ${level}.${tracks.length ? ' Você pode começar por uma destas trilhas:' : ''}</p>
+      <p class="empty-state-message">Ainda não temos lições de ${user ? domainLabel(user) : 'sua área'} no nível ${level}.${tracks.length ? ' Você pode começar por uma destas trilhas:' : ''}</p>
       ${tracks.map(t => `
         <button class="btn btn-secondary btn-block track-option" data-domain="${t.domainId}" data-mode="${t.mode}" style="margin-top: var(--space-2);">
           ${t.domainName} • ${formatMode(t.mode)}
@@ -224,7 +238,7 @@ function formatMode(mode) {
     reading: 'Leitura',
     writing: 'Escrita',
     listening: 'Listening',
-    full: 'Completa'
+    full: 'Formação Completa'
   };
   return modes[mode] || mode;
 }

@@ -189,15 +189,13 @@ export class Progression {
       }
     }
 
-    // Check module completion (5 lessons per module)
-    if (lesson >= 4) { // 0-indexed, so 4 = 5th lesson
-      return { action: 'exam', nextRoute: router.constructor.getExamRoute(level) };
-    }
+    // Next lesson or level exam is decided by Curriculum.getNextLesson
+    // (modules have different lesson counts, so no fixed "5th lesson" here).
 
     return { action: 'continue' };
   }
 
-  _calculateWindowAccuracy(window) {
+  static _calculateWindowAccuracy(window) {
     if (window.length === 0) return 100;
     const correct = window.filter(r => r.correct).length;
     return Math.round((correct / window.length) * 100);
@@ -333,7 +331,7 @@ export class Progression {
       .slice(0, 3);
   }
 
-  _notifyTelemetry() {
+  static _notifyTelemetry() {
     // Emit custom event for telemetry panel
     window.dispatchEvent(new CustomEvent('telemetry:update', {
       detail: {

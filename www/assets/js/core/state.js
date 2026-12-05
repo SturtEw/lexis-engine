@@ -174,6 +174,9 @@ export const computed = {
   },
 
   get engineStatus() {
+    // Needs real answers first: a new student starts at 100% and must not
+    // see "Modo Aceleração" before doing any exercise.
+    if ((state.get('exerciseHistory') || []).length < 10) return 'normal';
     const acc = computed.accuracy;
     if (acc >= 90) return 'upscale';
     if (acc < 65) return 'downscale';
