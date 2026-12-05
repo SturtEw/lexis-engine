@@ -6,7 +6,7 @@
 
 import { state } from '../core/state.js';
 import { Progression } from './progression.js';
-import { renderQuestion, bindQuestion, isCorrect, isValidQuestion, validateQuestion, questionTitle, formatExpected, escapeHtml } from './question-kit.js';
+import { applyQuestionPrefs, renderQuestion, bindQuestion, isCorrect, isValidQuestion, validateQuestion, questionTitle, formatExpected, escapeHtml } from './question-kit.js';
 
 let currentExercise = null;
 let exerciseStartTime = 0;
@@ -18,7 +18,7 @@ export class ExerciseEngine {
     exerciseStartTime = Date.now();
     isFirstTry = true;
 
-    const q = currentExercise;
+    const q = applyQuestionPrefs(currentExercise);
     const valid = isValidQuestion(q);
     const autoCheck = q.type === 'mcq';
 
@@ -60,7 +60,8 @@ export class ExerciseEngine {
       answered = true;
       const correct = isCorrect(q, answer);
       content.classList.add('qk-locked');
-      content.querySelectorAll('button, input').forEach(el => { if (!el.classList.contains('qk-play')) el.disabled = true; });
+      content.querySelectorAll('button, input').forEach(el => { if (!el.matches('.qk-play, .qk-play-slow')) el.disabled = true; });
+      content.querySelector('.qk-skip-listen')?.remove();
       const chosen = content.querySelector('.exam-option.selected, .qk-word.selected');
       if (chosen) chosen.classList.add(correct ? 'correct' : 'incorrect');
       content.querySelectorAll('.qk-text').forEach(el => el.classList.add(correct ? 'correct' : 'incorrect'));

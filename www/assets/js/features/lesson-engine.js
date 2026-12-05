@@ -178,29 +178,39 @@ function renderChunkCard(chunk, index) {
       </div>
       <div class="chunk-footer">
         <span class="chunk-phonetic">${chunk.phonetic || TTS.fallbackPhonetic(chunk.phrase)}</span>
-        <button class="icon-btn speaker-btn" data-chunk="${chunk.phrase}" data-phonetic="${chunk.phonetic || TTS.fallbackPhonetic(chunk.phrase)}" aria-label="Ouvir pronúncia: ${chunk.phrase}">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        </button>
+        <div class="chunk-audio">
+          <button class="icon-btn speaker-btn" data-chunk="${chunk.phrase}" data-phonetic="${chunk.phonetic || TTS.fallbackPhonetic(chunk.phrase)}" aria-label="Ouvir pronúncia: ${chunk.phrase}">
+            ${SPEAKER_ICON}
+          </button>
+          <button class="icon-btn speaker-btn speaker-slow" data-slow="1" data-chunk="${chunk.phrase}" data-phonetic="${chunk.phonetic || TTS.fallbackPhonetic(chunk.phrase)}" aria-label="Ouvir devagar: ${chunk.phrase}" title="Ouvir devagar">
+            ${TURTLE_ICON}
+          </button>
+        </div>
       </div>
     </article>
   `;
 }
 
+const SPEAKER_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+// Tartaruga = ouvir devagar
+const TURTLE_ICON = '<span class="turtle-icon" aria-hidden="true">🐢</span>';
+
 function initChunkButtons() {
   document.querySelectorAll('.speaker-btn[data-chunk]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const text = btn.dataset.chunk;
+      const icon = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner spinner-sm"></span>';
 
       try {
-        await TTS.speak(text);
+        await TTS.speak(text, { slow: btn.dataset.slow === '1' });
       } catch (e) {
         await TTS.reportFailure(e, btn.dataset.phonetic);
       }
 
       btn.disabled = false;
-      btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+      btn.innerHTML = icon;
     });
   });
 }

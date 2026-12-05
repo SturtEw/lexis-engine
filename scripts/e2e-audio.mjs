@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * Áudio das lições em Chromium headless (Playwright), em 4 cenários:
+ * Áudio das lições em Chromium headless (Playwright):
  *  1. App Android: plugin nativo TextToSpeech recebe a frase limpa, em en-US.
  *  2. App Android sem voz em inglês: aparece a oferta de instalar a voz.
  *  3. Navegador com Web Speech: usa speechSynthesis.
  *  4. Sem nenhum motor de voz: o aviso mostra a fonética IPA do cartão,
  *     nunca o texto em inglês entre barras.
+ *  5. Botão 🐢 fala devagar; velocidade do Perfil vale para o botão normal.
+ *  6. Escuta: "Devagar" e "Não consigo ouvir" (vira questão escrita e é corrigida).
  * Também confere que todo cartão de bloco tem fonética IPA (não o texto).
  *
  * Uso: node scripts/e2e-audio.mjs [--shots <dir>]
@@ -133,7 +135,53 @@ await scenario('4 sem motor de voz', `
   if (msg.toLowerCase().includes('/' + phrase.toLowerCase())) fail(`aviso mostra o texto como fonética: "${msg}"`);
 });
 
+await scenario('5 botao devagar e velocidade do Perfil', nativeMock(false), async (page) => {
+  await page.click('.speaker-btn.speaker-slow');
+  await page.waitForTimeout(200);
+  let spoken = await page.evaluate(() => window.__spoken);
+  if (spoken.at(-1)?.rate !== 0.45) fail(`botão 🐢 não falou devagar: rate ${spoken.at(-1)?.rate}`);
+  // Perfil: "Lenta" vale para o botão normal
+  await page.evaluate(async () => { const { state } = await import('./assets/js/core/state.js'); state.set('audioRate', 'slow'); });
+  await page.click('.speaker-btn:not(.speaker-slow)');
+  await page.waitForTimeout(200);
+  spoken = await page.evaluate(() => window.__spoken);
+  console.log('  rates:', spoken.map(s => s.rate).join(', '));
+  if (spoken.at(-1)?.rate !== 0.65) fail(`velocidade "Lenta" do Perfil não usada: rate ${spoken.at(-1)?.rate}`);
+});
+
+await scenario('6 escuta: devagar e nao consigo ouvir', nativeMock(false), async (page) => {
+  const result = await page.evaluate(async () => {
+    const { ExerciseEngine } = await import('./assets/js/features/exercise-engine.js');
+    const box = document.createElement('div');
+    box.id = 'test-ex';
+    document.body.prepend(box);
+    let done = null;
+    ExerciseEngine.renderExercise({ type: 'listen', prompt: 'Digite o que você ouviu', answer: 'We are here on vacation', category: 'CAT_PT_INTERFERENCE' }, box, (ok) => { done = ok; });
+    box.querySelector('.qk-play-slow').click();
+    await new Promise(r => setTimeout(r, 200));
+    const slowRate = window.__spoken.at(-1)?.rate;
+    box.querySelector('.qk-skip-listen').click();
+    await new Promise(r => setTimeout(r, 200));
+    const type = box.querySelector('[data-exercise-type]').dataset.exerciseType;
+    const title = box.querySelector('.exercise-prompt').textContent + ' | ' + (box.querySelector('.qk-from-listen')?.textContent || '');
+    const verifyDisabled = box.querySelector('#submit-exercise').disabled;
+    for (const w of ['We', 'are', 'here', 'on', 'vacation']) {
+      [...box.querySelectorAll('.qk-order-bank .qk-chip')].find(c => c.textContent === w).click();
+    }
+    box.querySelector('#submit-exercise').click();
+    await new Promise(r => setTimeout(r, 200));
+    const success = !!box.querySelector('.exercise-feedback.success');
+    return { slowRate, type, title, verifyDisabled, success };
+  });
+  console.log('  ', JSON.stringify(result));
+  if (result.slowRate !== 0.45) fail('"Devagar" na escuta não falou devagar');
+  if (result.type !== 'order') fail(`não trocou por questão escrita: ${result.type}`);
+  if (!/escrita/.test(result.title)) fail(`título não mudou: ${result.title}`);
+  if (!result.verifyDisabled) fail('"Verificar" ficou ligado logo após trocar a questão');
+  if (!result.success) fail('frase certa na questão escrita não foi aceita');
+});
+
 await browser.close();
 server.kill();
 if (failures.length) { console.error(`\n${failures.length} falha(s).`); process.exit(1); }
-console.log('\nOK: áudio e fonética funcionam nos 4 cenários.');
+console.log('\nOK: áudio, fala lenta e troca da escuta funcionam em todos os cenários.');

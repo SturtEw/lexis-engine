@@ -1935,3 +1935,56 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Áudio dos blocos: normal + devagar (tartaruga) */
+.chunk-audio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+.turtle-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* Escuta: ouvir devagar e "não consigo ouvir" */
+.qk-listen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.qk-skip-listen {
+  display: block;
+  margin: var(--space-2) auto 0;
+  font-size: var(--text-sm);
+}
+.qk-from-listen {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  text-align: center;
+  margin-bottom: var(--space-2);
+}
+
+.config-option-hint {
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+  line-height: var(--line-height-relaxed);
+}
+.config-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  cursor: pointer;
+  min-height: 44px;
+}
+.config-toggle input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-primary);
+}
