@@ -87,7 +87,7 @@ for (const domainId of Object.keys(DOMAINS)) {
     if (!data?.modules?.length) { problems.push(`${domainId}/${level}: sem módulos ("Conteúdo em produção")`); continue; }
     if (data.modules.length < 5) problems.push(`${domainId}/${level}: só ${data.modules.length} módulos (mínimo 5)`);
     data.modules.forEach((m, mi) => {
-      if ((m.lessons || []).length < 2) problems.push(`${domainId}/${level} módulo ${mi + 1}: menos de 2 lições`);
+      if ((m.lessons || []).length < 3) problems.push(`${domainId}/${level} módulo ${mi + 1}: menos de 3 lições (núcleo, prática da área, leitura)`);
       m.lessons?.forEach((l, li) => {
         if (!l.title || !l.context || !l.contrast) problems.push(`${domainId}/${level} módulo ${mi + 1} lição ${li + 1}: falta título, contexto ou contraste`);
         if ((l.chunks || []).length < 4) problems.push(`${domainId}/${level} módulo ${mi + 1} lição ${li + 1}: menos de 4 blocos`);

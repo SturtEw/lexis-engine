@@ -1,0 +1,98 @@
+// A1: "Leitura & Conversa" (one per module, shared by all areas).
+// Original texts in the style of short daily news lessons: read, learn the
+// words, listen, answer and discuss. The cultural note shows a Brazilian
+// using English in a real situation.
+import { mcq, fill, ord, lis, wr, ch } from '../lib.mjs';
+
+export default [
+  {
+    title: 'Leitura: a new face at the café',
+    context: '<strong>Leia o texto:</strong><br><em>Marina is 24. She is from Recife, in Brazil. She is a student in Dublin, and she is a barista at a small café. "I am not very confident in English," she says, "but my customers are friendly." Her favourite customer is Tom. He is a bus driver, and his order is always the same: a black coffee and a smile.</em>',
+    contrast: '<strong>Nota cultural:</strong> muitos brasileiros trabalham em cafés na Irlanda enquanto estudam inglês. No primeiro dia, a pergunta mais comum é <em>"Where are you from?"</em>. Responda com frase completa e um detalhe: <em>"I\'m from Recife, in the northeast of Brazil."</em> Isso abre a conversa em vez de encerrá-la.',
+    chunks: [
+      ch('I\'m from...', 'Eu sou de...', 'I\'m from Recife, in Brazil.', '/aɪm frʌm/'),
+      ch('She is a student.', 'Ela é estudante.', 'Marina is a student in Dublin.', '/ʃi ɪz ə ˈstudənt/'),
+      ch('friendly', 'simpático, amigável', 'My customers are friendly.', '/ˈfrɛndli/'),
+      ch('the same', 'o mesmo', 'His order is always the same.', '/ðə seɪm/')
+    ],
+    exercises: [
+      mcq('Where is Marina from?', ['Dublin', 'Recife', 'London', 'São Paulo'], 1, 'PT', 'O texto diz: "She is from Recife, in Brazil."'),
+      mcq('What is Tom\'s job?', ['He is a barista.', 'He is a student.', 'He is a bus driver.', 'He is a teacher.'], 2, 'PT', '"He is a bus driver." Profissão em inglês leva "a": a bus driver.'),
+      fill('Complete: "My customers ___ friendly."', 'are', 'PT', 'Customers = plural, então are.'),
+      lis('She is a student in Dublin.', 'PT', 'Ouça o "is" fraco: /ʃiz/.'),
+      wr('Discussão: apresente-se em 2 frases (nome, cidade e trabalho ou estudo).', [['i\'m', 'i am', 'my name'], ['from'], ['student', 'work', 'job', '-er', '-or', '-ist']], 8, 'I\'m Carlos. I\'m from Curitiba and I am a developer.', 'PT', 'Use I\'m + from + profissão com "a/an".')
+    ]
+  },
+  {
+    title: 'Leitura: a day in the life of a night nurse',
+    context: '<strong>Leia o texto:</strong><br><em>Paulo works at a hospital in Toronto. He works at night, so his routine is different. He gets up at 4 p.m. and has breakfast at 5. He starts work at 7 p.m. He doesn\'t sleep at night, but he sleeps very well in the morning. "On Sundays I don\'t work," he says. "I watch football and call my family in Brazil."</em>',
+    contrast: '<strong>Nota cultural:</strong> em países frios, a rotina muda com as estações. Canadenses falam muito do tempo para puxar assunto: <em>"Cold today, huh?"</em>. Uma resposta simples mantém a conversa: <em>"Yes! In Brazil it\'s hot now."</em>',
+    chunks: [
+      ch('He gets up at...', 'Ele se levanta às...', 'He gets up at 4 p.m.', '/hi ɡɛts ʌp æt/'),
+      ch('He doesn\'t sleep at night.', 'Ele não dorme à noite.', 'Paulo doesn\'t sleep at night.', '/ˈdʌzənt slip/'),
+      ch('On Sundays', 'Aos domingos', 'On Sundays I don\'t work.', '/ɑn ˈsʌndeɪz/'),
+      ch('call my family', 'ligar para minha família', 'I call my family every week.', '/kɔl maɪ ˈfæməli/')
+    ],
+    exercises: [
+      mcq('When does Paulo start work?', ['At 4 p.m.', 'At 5 p.m.', 'At 7 p.m.', 'In the morning'], 2, 'TA', '"He starts work at 7 p.m."'),
+      mcq('What does Paulo do on Sundays?', ['He works at the hospital.', 'He watches football.', 'He sleeps all day.', 'He goes to Brazil.'], 1, 'TA', '"I watch football and call my family."'),
+      fill('Complete: "He ___ sleep at night." (negativa)', 'doesn\'t', 'TA', 'He/She/It no negativo: doesn\'t + verbo base.', ['does not']),
+      ord('Ele se levanta às 4 da tarde.', 'He gets up at 4 p.m.', 'SO', 'Sujeito + verbo com -s + complemento.'),
+      wr('Discussão: descreva sua rotina em 2 frases com horários.', [['i'], ['at'], ['get up', 'work', 'start', 'have', 'go', 'wake up', 'study']], 8, 'I get up at 6 a.m. I start work at 8 and I have lunch at noon.', 'TA', 'Present Simple + at + horário.')
+    ]
+  },
+  {
+    title: 'Leitura: questions at the airport',
+    context: '<strong>Leia o diálogo:</strong><br><em>Officer: Good morning. Where are you from?<br>Ana: I\'m from Belo Horizonte, Brazil.<br>Officer: Why are you here?<br>Ana: For a conference. I\'m a software engineer.<br>Officer: How long do you plan to stay?<br>Ana: Five days.<br>Officer: Where are you staying?<br>Ana: At the Park Hotel, downtown.<br>Officer: Enjoy your stay.</em>',
+    contrast: '<strong>Nota cultural:</strong> na imigração, respostas curtas e diretas são as melhores. Não traduza "vim a trabalho" como <em>"I came to work"</em> (soa como se fosse trabalhar ilegalmente). Diga <em>"I\'m here for a conference"</em> ou <em>"for a business meeting"</em>.',
+    chunks: [
+      ch('Why are you here?', 'Por que você está aqui?', 'Why are you here? For a conference.', '/waɪ ɑr ju hɪr/'),
+      ch('How long...?', 'Quanto tempo...?', 'How long do you plan to stay?', '/haʊ lɔŋ/'),
+      ch('for a conference', 'para uma conferência', 'I\'m here for a conference.', '/fɔr ə ˈkɑnfərəns/'),
+      ch('Enjoy your stay.', 'Aproveite sua estadia.', 'Thank you. Enjoy your stay!', '/ɛnˈdʒɔɪ jʊr steɪ/')
+    ],
+    exercises: [
+      mcq('Why is Ana in the country?', ['For a holiday', 'For a conference', 'To study', 'To visit family'], 1, 'SO', '"For a conference."'),
+      mcq('Qual pergunta pede o tempo de permanência?', ['Where are you from?', 'Why are you here?', 'How long do you plan to stay?', 'Where are you staying?'], 2, 'SO', 'How long = quanto tempo.'),
+      ord('Por que você está aqui?', 'Why are you here?', 'SO', 'Wh- + verbo to be + sujeito.'),
+      lis('How long do you plan to stay?', 'SO', 'Note o auxiliar "do" na pergunta.'),
+      wr('Discussão: responda ao oficial em 2 frases: por que você está aqui e quanto tempo vai ficar.', [['here', 'for'], ['days', 'week', 'weeks', 'month', 'months']], 8, 'I\'m here for a business meeting. I plan to stay for one week.', 'PT', 'Use "for" para motivo e duração.')
+    ]
+  },
+  {
+    title: 'Leitura: a tiny apartment in Tokyo',
+    context: '<strong>Leia o texto:</strong><br><em>Lucas is a designer from Porto Alegre. Now he lives in Tokyo. His apartment is very small: there is one room, there is a mini kitchen and there is a tiny bathroom. There isn\'t a sofa, but there are two big windows. "There are many good restaurants near my building," he says, "so I don\'t cook much."</em>',
+    contrast: '<strong>Nota cultural:</strong> brasileiros costumam dizer <em>"Tem um restaurante aqui perto"</em> e traduzem como <em>"Have a restaurant near here"</em>. Em inglês, existência é <strong>there is / there are</strong>: <em>"There is a restaurant near here."</em>',
+    chunks: [
+      ch('There is one room.', 'Tem (existe) um cômodo.', 'There is one room in my apartment.', '/ðɛr ɪz/'),
+      ch('There isn\'t a sofa.', 'Não tem sofá.', 'There isn\'t a sofa, but there is a bed.', '/ðɛr ˈɪzənt/'),
+      ch('There are many...', 'Tem muitos...', 'There are many restaurants near here.', '/ðɛr ɑr ˈmɛni/'),
+      ch('near my building', 'perto do meu prédio', 'There is a park near my building.', '/nɪr maɪ ˈbɪldɪŋ/')
+    ],
+    exercises: [
+      mcq('What is NOT in Lucas\'s apartment?', ['a mini kitchen', 'a sofa', 'two windows', 'a bathroom'], 1, 'PT', '"There isn\'t a sofa."'),
+      mcq('Why doesn\'t Lucas cook much?', ['He doesn\'t have a kitchen.', 'There are many good restaurants near his building.', 'He works at night.', 'He doesn\'t like Japanese food.'], 1, 'PT', 'Ele explica com "There are many good restaurants near my building".'),
+      fill('Complete: "There ___ two big windows."', 'are', 'PT', 'Plural (two windows) = there are.'),
+      lis('There are many good restaurants near my building.', 'PT', 'Ouça "there are" ligado: /ðɛrɑr/.'),
+      wr('Discussão: descreva sua casa ou seu bairro em 2 frases com there is / there are.', [['there is', 'there\'s', 'there are', 'there isn\'t', 'there aren\'t']], 8, 'There is a small park near my house. There are two supermarkets on my street.', 'PT', 'Existência = there is / there are, nunca "have".')
+    ]
+  },
+  {
+    title: 'Leitura: live from the street festival',
+    context: '<strong>Leia a mensagem:</strong><br><em>Hi Mom! I\'m at the street festival in Lisbon right now. It\'s amazing! People are dancing in the street and a band is playing Brazilian music. I\'m eating a sardine sandwich (yes, really!). My friends are taking photos. We\'re going to a concert at 10 p.m. Talk later! Kisses, Bia</em>',
+    contrast: '<strong>Nota cultural:</strong> em mensagens rápidas, nativos usam o Present Continuous para "ao vivo": <em>"I\'m eating"</em>, <em>"we\'re walking"</em>. Em português dizemos "tô comendo"; em inglês nunca omita o verbo to be: <em>"I eating"</em> está errado.',
+    chunks: [
+      ch('right now', 'agora mesmo', 'I\'m at the festival right now.', '/raɪt naʊ/'),
+      ch('People are dancing.', 'As pessoas estão dançando.', 'People are dancing in the street.', '/ˈpipəl ɑr ˈdænsɪŋ/'),
+      ch('take photos', 'tirar fotos', 'My friends are taking photos.', '/teɪk ˈfoʊtoʊz/'),
+      ch('Talk later!', 'Falamos depois!', 'I\'m busy now. Talk later!', '/tɔk ˈleɪtər/')
+    ],
+    exercises: [
+      mcq('What is the band doing?', ['Dancing', 'Playing Brazilian music', 'Taking photos', 'Eating sandwiches'], 1, 'TA', '"A band is playing Brazilian music."'),
+      mcq('Where are they going at 10 p.m.?', ['To a restaurant', 'To the hotel', 'To a concert', 'To the airport'], 2, 'TA', '"We\'re going to a concert at 10 p.m." Present Continuous também indica plano próximo.'),
+      fill('Complete: "My friends ___ taking photos."', 'are', 'TA', 'Friends = plural: are + -ing.'),
+      ord('Eu estou comendo um sanduíche.', 'I am eating a sandwich', 'TA', 'Sujeito + am/is/are + verbo-ing.'),
+      wr('Discussão: escreva uma mensagem curta contando o que está acontecendo agora ao seu redor (2 frases).', [['i\'m', 'i am', 'is', 'are'], ['-ing']], 8, 'I\'m sitting in a café. People are working on their laptops.', 'TA', 'Present Continuous: am/is/are + -ing.')
+    ]
+  }
+];

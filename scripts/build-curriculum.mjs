@@ -5,7 +5,10 @@
  * Every level has 5 modules. Each module becomes two lessons per area:
  *   1. the core lesson (rule, PT-BR contrast, chunks, exercises; shared by all areas,
  *      with the area's own context when the module gives one), and
- *   2. a practice lesson with the area's scenario, vocabulary and exercises.
+ *   2. a practice lesson with the area's scenario, vocabulary and exercises, and
+ *   3. "Leitura & Conversa" from content/readings/<level>.mjs when present: a short
+ *      original text, words, listening, comprehension, a discussion question and
+ *      a cultural note (shared by all areas).
  * All study modes (speaking, reading, writing, listening, full) use the same
  * track ("core"); custom areas use "business" (see curriculum.js).
  *
@@ -35,6 +38,9 @@ export async function buildCurriculum() {
     if (!existsSync(file)) { console.warn(`aviso: ${level}.mjs não existe`); continue; }
     const src = (await import(pathToFileURL(file))).default;
     if (src.level !== level) throw new Error(`${level}.mjs: level = ${src.level}`);
+    const readingFile = join(root, 'content/readings', `${level}.mjs`);
+    const readings = existsSync(readingFile) ? (await import(pathToFileURL(readingFile))).default : [];
+    if (readings.length && readings.length !== src.modules.length) throw new Error(`readings/${level}.mjs: ${readings.length} leituras para ${src.modules.length} módulos`);
     for (const id of Object.keys(DOMAINS)) {
       const modules = src.modules.map((m, mi) => {
         const p = m.practice?.[id];
@@ -61,7 +67,15 @@ export async function buildCurriculum() {
               contrast: p.contrast || m.recap,
               chunks: p.chunks,
               exercises: p.exercises
-            }
+            },
+            ...(readings[mi] ? [{
+              id: 2,
+              title: readings[mi].title,
+              context: readings[mi].context,
+              contrast: readings[mi].contrast,
+              chunks: readings[mi].chunks,
+              exercises: readings[mi].exercises
+            }] : [])
           ]
         };
       });
