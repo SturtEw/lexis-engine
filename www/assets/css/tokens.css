@@ -334,16 +334,14 @@
 /* ===== ACESSIBILIDADE ESCOLHIDA NO PERFIL (core/a11y.js) ===== */
 html[data-font-size="large"] { font-size: 18px; }
 html[data-font-size="xlarge"] { font-size: 20px; }
+/* Bigger text must not push segmented buttons off the screen. */
+html[data-font-size] .tab-list, html[data-font="dyslexic"] .tab-list { flex-wrap: wrap; height: auto; }
 
 html[data-font="dyslexic"] {
   --font-heading: 'OpenDyslexic', system-ui, sans-serif;
   --font-body: 'OpenDyslexic', system-ui, sans-serif;
   --line-height-normal: 1.7;
   --line-height-relaxed: 1.85;
-}
-html[data-font="dyslexic"] body {
-  letter-spacing: 0.02em;
-  word-spacing: 0.1em;
 }
 
 html[data-contrast="high"][data-theme] {
