@@ -8,17 +8,22 @@
  *   mcq     options: string[], answer: index into options
  *   fill    answer: string, accept?: string[] (other accepted answers)
  *   order   options: string[] (words), answer: string[] (same words, right order)
- *   correct prompt: sentence with one wrong word, answer: the right word,
- *           errorIndex?: position of the wrong word in prompt.split(' ')
+ *   correct prompt: sentence with a mistake, answer: the fix (one or more words),
+ *           errorIndex?: position of the wrong word in prompt.split(' '),
+ *           span?: how many words from errorIndex the fix replaces (default 1),
+ *           accept?: string[] (other accepted fixes)
  *   listen  answer (or audioText): sentence the app speaks and the user types
+ *   write   short production checked by keywords. keywords: string[][] (groups;
+ *           each group needs one of its alternatives in the text), minWords?,
+ *           answer: a model answer (shown after grading)
  *
  * This module must stay importable from Node (no DOM access at import time).
  */
 
-export const SUPPORTED_TYPES = ['mcq', 'fill', 'order', 'correct', 'listen'];
+export const SUPPORTED_TYPES = ['mcq', 'fill', 'order', 'correct', 'listen', 'write'];
 
 const TYPE_TITLES = {
-  correct: 'Toque na palavra errada e digite a correção:',
+  correct: 'Toque na parte errada e digite a correção:',
   listen: 'Ouça e digite o que você ouviu'
 };
 
@@ -45,6 +50,21 @@ export function normalize(text) {
 
 function normalizeSentence(text) {
   return normalize(text).replace(/[.,!?;:"]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+const CONTRACTIONS = [
+  [/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'],
+  [/\bshan't\b/g, 'shall not'], [/n't\b/g, ' not'], [/\bi'm\b/g, 'i am'], [/'re\b/g, ' are'],
+  [/'ll\b/g, ' will'], [/'ve\b/g, ' have'], [/'d\b/g, ' would'],
+  [/\b(it|that|what|there|he|she|who|where|here|how|this)'s\b/g, '$1 is'],
+  [/\blet's\b/g, 'let us'], [/\bgonna\b/g, 'going to'], [/\bwanna\b/g, 'want to']
+];
+
+/** For comparing typed answers: no case, no punctuation, contractions expanded. */
+function canon(text) {
+  let t = normalizeSentence(text);
+  for (const [re, to] of CONTRACTIONS) t = t.replace(re, to);
+  return t.replace(/\s+/g, ' ').trim();
 }
 
 /** Words of a "correct" sentence, as the renderers split them. */
@@ -83,15 +103,20 @@ export function validateQuestion(q) {
       break;
     }
     case 'correct': {
-      if (typeof q.answer !== 'string' || !q.answer.trim()) { problems.push('correct: answer deve ser a palavra certa'); break; }
-      if (/\s/.test(q.answer.trim())) problems.push('correct: answer deve ser UMA palavra');
+      if (typeof q.answer !== 'string' || !q.answer.trim()) { problems.push('correct: answer deve ser a correção'); break; }
+      if (q.answer.trim().split(/\s+/).length > 6) problems.push('correct: answer longo demais (máx. 6 palavras)');
+      if (q.accept !== undefined && !Array.isArray(q.accept)) problems.push('correct: accept deve ser lista');
       const words = sentenceWords(q.prompt);
+      const span = q.span ?? 1;
+      if (!Number.isInteger(span) || span < 1) problems.push('correct: span deve ser inteiro >= 1');
       if (q.errorIndex !== undefined) {
-        if (!Number.isInteger(q.errorIndex) || q.errorIndex < 0 || q.errorIndex >= words.length) {
-          problems.push(`correct: errorIndex ${q.errorIndex} fora da frase (${words.length} palavras)`);
-        } else if (normalize(words[q.errorIndex]) === normalize(q.answer)) {
-          problems.push('correct: a palavra em errorIndex já é a resposta');
+        if (!Number.isInteger(q.errorIndex) || q.errorIndex < 0 || q.errorIndex + span > words.length) {
+          problems.push(`correct: errorIndex ${q.errorIndex} (span ${span}) fora da frase (${words.length} palavras)`);
+        } else if (normalize(words.slice(q.errorIndex, q.errorIndex + span).join(' ')) === normalize(q.answer)) {
+          problems.push('correct: o trecho em errorIndex já é a resposta');
         }
+      } else if (q.span !== undefined) {
+        problems.push('correct: span precisa de errorIndex');
       }
       break;
     }
@@ -99,6 +124,14 @@ export function validateQuestion(q) {
       if (typeof (q.audioText || q.answer) !== 'string' || !(q.audioText || q.answer).trim()) {
         problems.push('listen: precisa de answer ou audioText');
       }
+      break;
+    case 'write':
+      if (typeof q.answer !== 'string' || !q.answer.trim()) problems.push('write: answer (resposta modelo) deve ser texto');
+      if (!Array.isArray(q.keywords) || !q.keywords.length ||
+          !q.keywords.every(g => Array.isArray(g) && g.length && g.every(k => typeof k === 'string' && k.trim()))) {
+        problems.push('write: keywords deve ser lista de grupos (listas de palavras)');
+      }
+      if (q.minWords !== undefined && (!Number.isInteger(q.minWords) || q.minWords < 1)) problems.push('write: minWords deve ser inteiro >= 1');
       break;
   }
   return problems;
@@ -113,6 +146,29 @@ export function questionTitle(q) {
   if (q.type === 'correct') return TYPE_TITLES.correct;
   if (q.type === 'listen' && (!q.prompt || /digite o que/i.test(q.prompt))) return TYPE_TITLES.listen;
   return q.prompt;
+}
+
+/** Words of a text, lowercase, for the write checker. */
+function textWords(text) {
+  return normalize(text).replace(/[^a-z0-9'\s-]/g, ' ').split(/\s+/).filter(Boolean);
+}
+
+/**
+ * Write grading: every keyword group needs one alternative in the text and the
+ * text needs minWords words. An alternative matches as whole words; one that
+ * starts with "-" matches a word ending (e.g. "-ing").
+ */
+export function writeReport(q, text) {
+  const words = textWords(text);
+  const joined = ` ${words.join(' ')} `;
+  const has = (alt) => {
+    const a = normalize(alt);
+    if (a.startsWith('-')) return words.some(w => w.length > a.length && w.endsWith(a.slice(1)));
+    return joined.includes(` ${textWords(a).join(' ')} `);
+  };
+  const missing = (q.keywords || []).filter(group => !group.some(has));
+  const minWords = q.minWords || 1;
+  return { ok: missing.length === 0 && words.length >= minWords, missing, words: words.length, minWords };
 }
 
 function shuffledIndices(n) {
@@ -155,7 +211,7 @@ export function renderQuestion(q) {
         <div class="qk-sentence" role="group" aria-label="Frase com um erro">${sentenceWords(q.prompt).map((w, i) =>
           `<button type="button" class="qk-word" data-index="${i}" aria-pressed="false">${escapeHtml(w)}</button>`).join(' ')}
         </div>
-        <input type="text" class="exam-fill-input qk-text" placeholder="Digite a palavra correta..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Palavra corrigida" hidden>`;
+        <input type="text" class="exam-fill-input qk-text" placeholder="Digite a correção..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Correção" hidden>`;
     case 'listen':
       return `
         <div class="qk-listen">
@@ -165,6 +221,10 @@ export function renderQuestion(q) {
           </button>
         </div>
         <input type="text" class="exam-fill-input qk-text" placeholder="Sua transcrição..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Transcrição do áudio">`;
+    case 'write':
+      return `
+        <p class="qk-hint">Escreva em inglês${q.minWords ? ` (mínimo de ${q.minWords} palavras)` : ''}.</p>
+        <textarea class="exam-fill-input qk-text qk-write" rows="4" placeholder="Sua resposta..." autocomplete="off" autocapitalize="sentences" spellcheck="true" aria-label="Sua resposta escrita"></textarea>`;
     default:
       return '';
   }
@@ -194,7 +254,8 @@ export function bindQuestion(root, q, onChange, saved = null) {
       break;
     }
     case 'fill':
-    case 'listen': {
+    case 'listen':
+    case 'write': {
       const input = root.querySelector('.qk-text');
       if (saved?.text) input.value = saved.text;
       const emit = () => onChange(input.value.trim() ? { text: input.value } : null);
@@ -273,18 +334,23 @@ export function isCorrect(q, ans) {
     case 'mcq':
       return ans.index === q.answer;
     case 'fill': {
-      const accepted = [q.answer, ...(q.accept || [])].map(normalize);
-      return accepted.includes(normalize(ans.text));
+      const accepted = [q.answer, ...(q.accept || [])].map(canon);
+      return accepted.includes(canon(ans.text));
     }
     case 'order':
       return Array.isArray(ans.words) && ans.words.map(normalize).join(' ') === q.answer.map(normalize).join(' ');
     case 'correct': {
-      const wordOk = normalize(ans.text) === normalize(q.answer);
-      const placeOk = q.errorIndex === undefined || ans.wordIndex === q.errorIndex;
+      const accepted = [q.answer, ...(q.accept || [])].map(canon);
+      const wordOk = accepted.includes(canon(ans.text));
+      const span = q.span ?? 1;
+      const placeOk = q.errorIndex === undefined ||
+        (Number.isInteger(ans.wordIndex) && ans.wordIndex >= q.errorIndex && ans.wordIndex < q.errorIndex + span);
       return wordOk && placeOk;
     }
     case 'listen':
-      return normalizeSentence(ans.text) === normalizeSentence(q.audioText || q.answer);
+      return canon(ans.text) === canon(q.audioText || q.answer);
+    case 'write':
+      return writeReport(q, ans.text).ok;
     default:
       return false;
   }
@@ -297,9 +363,10 @@ export function formatExpected(q) {
     case 'order': return (q.answer || []).join(' ');
     case 'correct': {
       const words = sentenceWords(q.prompt);
-      return q.errorIndex !== undefined ? `${words[q.errorIndex]} → ${q.answer}` : q.answer;
+      return q.errorIndex !== undefined ? `${words.slice(q.errorIndex, q.errorIndex + (q.span ?? 1)).join(' ')} → ${q.answer}` : q.answer;
     }
     case 'listen': return q.audioText || q.answer;
+    case 'write': return `Exemplo: ${q.answer}`;
     default: return q.answer ?? '';
   }
 }

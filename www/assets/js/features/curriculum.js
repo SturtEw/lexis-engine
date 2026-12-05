@@ -45,9 +45,10 @@ export class Curriculum {
 
   /**
    * Resolve qual trilha (área + habilidade) atende o nível pedido.
-   * Ordem: combinação exata -> mesma área em 'speaking' (cobre 'full' e
-   * habilidades ainda sem conteúdo). Retorna null se a área não tiver nada
-   * nesse nível; a tela de estudo mostra então as trilhas disponíveis.
+   * Ordem: trilha própria da habilidade -> 'core' da área (todas as
+   * habilidades estudam a trilha completa; cada lição traz a dica do foco
+   * escolhido) -> 'speaking' (formato antigo). Retorna null se a área não
+   * tiver nada nesse nível; a tela de estudo mostra então as trilhas disponíveis.
    */
   static resolveTrack(level) {
     if (!curriculumCache) return null;
@@ -55,11 +56,10 @@ export class Curriculum {
     const mode = this.getCurrentMode();
     const domainData = curriculumCache.domains[domain];
     if (!domainData) return null;
-    const candidates = mode === 'speaking' ? ['speaking'] : [mode, 'speaking'];
-    for (const m of candidates) {
+    for (const m of [mode, 'core', 'speaking']) {
       const levelData = domainData[m]?.[level];
       if (levelData?.modules?.length) {
-        return { domain, mode: m, data: levelData, exact: m === mode };
+        return { domain, mode: m, data: levelData, exact: m === mode || m === 'core' };
       }
     }
     return null;
@@ -77,7 +77,7 @@ export class Curriculum {
       for (const [mode, modeData] of Object.entries(domainData)) {
         if (mode === 'name' || typeof modeData !== 'object') continue;
         if (modeData[level]?.modules?.length) {
-          tracks.push({ domainId, domainName: domainData.name, mode });
+          tracks.push({ domainId, domainName: domainData.name, mode: mode === 'core' ? 'full' : mode });
         }
       }
     }
@@ -138,8 +138,13 @@ export class Curriculum {
     return { action: 'exam', level: currentLevel };
   }
 
+  /** Área do aluno. "Personalizada" (custom) e áreas sem trilha usam Negócios, a mais geral. */
   static getCurrentDomain() {
-    return state.get('user.domainId') || 'tech';
+    const id = state.get('user.domainId') || 'tech';
+    if (curriculumCache && !curriculumCache.domains?.[id]) {
+      return curriculumCache.domains?.business ? 'business' : Object.keys(curriculumCache.domains || {})[0] || id;
+    }
+    return id;
   }
 
   static getCurrentMode() {

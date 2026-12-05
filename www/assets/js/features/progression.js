@@ -3,6 +3,7 @@
  * XP, accuracy, upscale/downscale logic, level advancement
  */
 
+import { canonicalCategory } from './diagnostics.js';
 import { state, computed } from '../core/state.js';
 import { Curriculum } from './curriculum.js';
 import { router } from '../core/router.js';
@@ -293,7 +294,7 @@ export class Progression {
 
     const categoryCounts = {};
     for (const error of errors) {
-      const cat = error.category || 'general';
+      const cat = canonicalCategory(error.category);
       categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
     }
 
@@ -312,7 +313,7 @@ export class Progression {
 
     const categoryStats = {};
     for (const entry of history) {
-      const cat = entry.category || 'general';
+      const cat = canonicalCategory(entry.category);
       if (!categoryStats[cat]) {
         categoryStats[cat] = { total: 0, correct: 0 };
       }

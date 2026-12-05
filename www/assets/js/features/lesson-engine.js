@@ -102,6 +102,8 @@ function renderLessonView(container) {
             </div>
           </section>
 
+          ${renderFocusTip()}
+
           <!-- Section 3: Chunks -->
           <section class="lesson-section" aria-labelledby="chunks-title">
             <h2 class="lesson-section-title" id="chunks-title">
@@ -137,6 +139,28 @@ function renderLessonView(container) {
   } else {
     showLessonComplete();
   }
+}
+
+// Same lessons for every study mode; this tip adapts them to the chosen focus.
+const FOCUS_TIPS = {
+  speaking: { label: 'Conversação', tip: 'Leia os blocos em voz alta com o botão de áudio. Repare nas reduções da fala (gonna, wanna, kind of) e use marcadores como "Well, actually..." e "To be honest..." para ganhar tempo.' },
+  reading: { label: 'Leitura Técnica', tip: 'Nos exemplos, procure os conectivos (however, whereas, furthermore, despite) e a ideia central de cada frase antes de traduzir palavra por palavra.' },
+  writing: { label: 'Escrita Profissional', tip: 'Reescreva dois exemplos desta lição no seu contexto. Cuide do registro (formal ou neutro), da pontuação e corte palavras repetidas.' },
+  listening: { label: 'Compreensão Auditiva', tip: 'Ouça cada bloco antes de ler. Marque a sílaba tônica e preste atenção a pares parecidos (ship/sheep, live/leave). Os ditados desta lição treinam isso.' },
+  full: { label: 'Formação Completa', tip: 'Passe pelas quatro habilidades: ouça os blocos, leia os exemplos, repita em voz alta e escreva uma frase sua com cada estrutura.' }
+};
+
+function renderFocusTip() {
+  const mode = Curriculum.getCurrentMode();
+  const focus = FOCUS_TIPS[mode] || FOCUS_TIPS.full;
+  return `
+          <section class="lesson-section focus-tip" aria-label="Dica para o seu foco">
+            <div class="card" style="border-left: 4px solid var(--color-accent);">
+              <div class="card-body" style="font-size: var(--text-sm);">
+                <strong>Dica para o seu foco (${focus.label}):</strong> ${focus.tip}
+              </div>
+            </div>
+          </section>`;
 }
 
 function renderContrastExamples() {

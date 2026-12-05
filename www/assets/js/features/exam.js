@@ -12,6 +12,7 @@ import { renderQuestion, bindQuestion, isCorrect, isValidQuestion, questionTitle
 
 const EXAM_SIZE = 10;
 const MAX_FROM_LESSONS = 6;
+const DEFAULT_PASS_SCORE = 75; // C2 uses 80 (passScore in curriculum.json)
 
 let examData = null;
 let examContainer = null;
@@ -50,9 +51,11 @@ function shuffle(list) {
  * renderer.
  */
 function buildExam(level) {
-  const fromCurriculum = (Curriculum.getExam(level)?.questions || []).filter(isValidQuestion);
+  const curriculumExam = Curriculum.getExam(level);
+  const passScore = curriculumExam?.passScore || DEFAULT_PASS_SCORE;
+  const fromCurriculum = (curriculumExam?.questions || []).filter(isValidQuestion);
   if (fromCurriculum.length >= 5) {
-    return { level, questions: fromCurriculum.map(q => ({ ...q })) };
+    return { level, passScore, questions: fromCurriculum.map(q => ({ ...q })) };
   }
 
   const lessonQuestions = [];
@@ -72,7 +75,7 @@ function buildExam(level) {
   }
   while (questions.length < EXAM_SIZE && fromLessons.length) questions.push(fromLessons.shift());
 
-  return { level, questions: shuffle(questions) };
+  return { level, passScore, questions: shuffle(questions) };
 }
 
 function renderExamView() {
@@ -178,7 +181,10 @@ function finishExam() {
   });
 
   const score = Math.round((correctCount / examData.questions.length) * 100);
-  const passed = score >= 75;
+  const passed = score >= examData.passScore;
+
+  // Each answer feeds the Diagnóstico tab (errors by category).
+  results.forEach(r => Progression.recordExerciseResult(r.correct, r.question.category));
 
   showExamResults(examContainer, results, score, passed, correctCount);
 }
@@ -197,6 +203,7 @@ function showExamResults(container, results, score, passed, correct) {
           </svg>
           <h2 class="exam-results-title">${passed ? 'Aprovado!' : 'Não Aprovado'}</h2>
           <p class="exam-results-score">${score}%</p>
+          <p style="font-size: var(--text-sm); color: var(--color-muted-foreground); margin: 0 0 var(--space-4);">Nota mínima: ${examData.passScore}%</p>
 
           <div class="exam-results-details">
             <div class="exam-results-stat">

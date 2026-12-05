@@ -3,7 +3,7 @@
  * End-to-end check in headless Chromium (Playwright):
  *  - placement test, 3 full runs (all right, all wrong, alternating)
  *  - every lesson of the curriculum, every exercise answered right
- *  - level exams A1 (lessons + bank) and C2 (bank only), answered right,
+ *  - level exams A1-C2 (from curriculum.json), answered right,
  *    including the "Anterior" button keeping the answer
  * Fails on any "não suportado", invalid question, page error or wrong grading.
  *
@@ -34,6 +34,7 @@ for (const [domainId, domain] of Object.entries(curriculum.domains)) {
   for (const [mode, levels] of Object.entries(domain)) {
     if (typeof levels !== 'object' || !levels) continue;
     for (const [level, data] of Object.entries(levels)) {
+      known.push(...(data?.exam?.questions || []));
       data?.modules?.forEach((m, mi) => m.lessons?.forEach((l, li) => {
         lessons.push({ domainId, mode, level, mi, li, title: l.title, count: l.exercises?.length || 0 });
         known.push(...(l.exercises || []));
@@ -110,6 +111,10 @@ async function answer(scopeSel, wantRight) {
     } else if (type === 'listen') {
       const said = window.__spoken[window.__spoken.length - 1];
       q = known.find(k => k.type === 'listen' && (k.audioText || k.answer) === said);
+    } else if (type === 'mcq' || type === 'order') {
+      // Several questions share a generic prompt ("Qual frase está correta?"): match the options too.
+      const opts = [...scope.querySelectorAll('.exam-option-text, .qk-order-bank .qk-chip')].map(o => o.textContent).sort().join('|');
+      q = known.find(k => k.type === type && k.prompt === title && [...k.options].sort().join('|') === opts);
     } else {
       q = known.find(k => k.type === type && k.prompt === title);
     }
@@ -134,7 +139,8 @@ async function answer(scopeSel, wantRight) {
     } else if (type === 'correct') {
       const words = [...scope.querySelectorAll('.qk-word')];
       words[q.errorIndex ?? 0].click();
-      setText(wantRight ? q.answer : 'xyz');
+      setText(wantRight ? q.answer : 'xyz');    } else if (type === 'write') {
+      setText(wantRight ? q.answer : 'ok');
     }
     return { type, prompt: q.prompt };
   }, { scopeSel, wantRight, known });
@@ -194,7 +200,7 @@ for (const l of lessons) {
 }
 
 // ---------- Exams ----------
-for (const level of ['A1', 'C2']) {
+for (const level of ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']) {
   console.log(`Prova ${level}`);
   await boot({ level }, `exam/${level}`);
   await page.waitForSelector('#exam-options');
@@ -228,6 +234,7 @@ console.log('\nTipos vistos:', JSON.stringify({ placement: seenTypes.placement, 
 for (const t of ['mcq', 'fill', 'order', 'correct', 'listen']) {
   if (!seenTypes.lesson[t]) fail(`nenhuma lição testou o tipo ${t}`);
 }
+if (!seenTypes.exam.write) fail('nenhuma prova testou o tipo write (produção)');
 for (const t of ['mcq', 'fill', 'order', 'correct']) {
   if (!seenTypes.placement[t]) fail(`nivelamento não mostrou o tipo ${t} em 3 rodadas`);
 }

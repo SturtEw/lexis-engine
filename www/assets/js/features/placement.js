@@ -9,6 +9,7 @@ import { state } from '../core/state.js';
 import { router } from '../core/router.js';
 import { bankQuestions } from './question-bank.js';
 import { renderQuestion, bindQuestion, isCorrect, isValidQuestion, questionTitle, escapeHtml } from './question-kit.js';
+import { canonicalCategory, categoryLabel, categoryInfo } from './diagnostics.js';
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const TOTAL_QUESTIONS = 10;
@@ -20,12 +21,17 @@ let userAnswers = [];   // answers, same index as asked
 let visitedLevels = [];
 let currentTestLevel = START_LEVEL;
 let currentQuestionIndex = 0;
+let bottleneck = null;
 
 export async function renderPlacement(container, params) {
   // The test uses the calibrated bank (A1-C2). Lesson exercises are all A1
   // and of types the old renderer did not handle; they stay in the lessons.
+  // Calibrated items (spec) first at each level, then the rest shuffled.
   pool = {};
-  LEVELS.forEach(level => { pool[level] = shuffle(bankQuestions(level)); });
+  LEVELS.forEach((level, levelIndex) => {
+    const all = bankQuestions(level).map(q => ({ ...q, levelIndex }));
+    pool[level] = [...all.filter(q => q.calibrated), ...shuffle(all.filter(q => !q.calibrated))];
+  });
 
   asked = [];
   userAnswers = [];
@@ -159,6 +165,20 @@ function finishPlacement() {
 
   const estimatedLevel = LEVELS[estimatedLevelIndex];
 
+  // Initial bottleneck: category with most wrong answers in the test.
+  const placementHistory = asked.map((q, i) => ({
+    correct: isCorrect(q, userAnswers[i]),
+    category: canonicalCategory(q.category),
+    timestamp: Date.now(),
+    level: LEVELS[q.levelIndex] || estimatedLevel,
+    module: 0,
+    lesson: 0,
+    source: 'placement'
+  }));
+  const wrongByCategory = {};
+  placementHistory.filter(h => !h.correct).forEach(h => { wrongByCategory[h.category] = (wrongByCategory[h.category] || 0) + 1; });
+  bottleneck = Object.entries(wrongByCategory).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+
   // Save result
   state.set('level', estimatedLevel);
   state.set('module', 0);
@@ -169,7 +189,7 @@ function finishPlacement() {
   state.set('lastSessionDate', new Date().toISOString().split('T')[0]);
   state.set('history', []);
   state.set('errors', []);
-  state.set('exerciseHistory', []);
+  state.set('exerciseHistory', placementHistory);
 
   import('../core/storage.js').then(m => m.Storage.save(state.snapshot()));
 
@@ -197,6 +217,10 @@ function showPlacementResult(level) {
         <p style="font-size: var(--text-base); color: var(--color-foreground); margin: 0 0 var(--space-6); max-width: 300px; margin-left: auto; margin-right: auto;">
           Seu nível estimado com base em ${asked.length} questões adaptativas. Começaremos no Módulo 1 deste nível.
         </p>
+        ${bottleneck ? `
+          <p style="font-size: var(--text-sm); color: var(--color-muted-foreground); margin: 0 auto var(--space-6); max-width: 320px;">
+            Gargalo inicial: <strong>${escapeHtml(categoryLabel(bottleneck))}</strong>. ${escapeHtml(categoryInfo(bottleneck)?.action || '')}
+          </p>` : ''}
         <div style="display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap;">
           <button class="btn btn-primary btn-lg" id="start-learning">Começar a Estudar</button>
           <button class="btn btn-ghost btn-lg" id="retake-test">Refazer Teste</button>

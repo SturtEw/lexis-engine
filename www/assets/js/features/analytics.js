@@ -5,7 +5,7 @@
 
 import { state, computed } from '../core/state.js';
 import { Progression } from './progression.js';
-import { showToast } from '../ui/components.js';
+import { CATEGORIES, canonicalCategory, categoryLabel, categoryInfo } from './diagnostics.js';
 
 let chartInstances = {};
 
@@ -64,6 +64,17 @@ export function renderAnalytics(container, params) {
         </h2>
         <div class="weaknesses-grid" id="weaknesses-grid">
           ${renderWeaknesses(telemetry.weaknesses)}
+        </div>
+      </section>
+
+      <!-- Diagnostic matrix -->
+      <section class="matrix-section" aria-labelledby="matrix-title">
+        <h2 id="matrix-title" class="section-title">
+          <svg class="section-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Matriz de Diagnóstico
+        </h2>
+        <div class="matrix-grid" id="matrix-grid">
+          ${renderMatrix()}
         </div>
       </section>
 
@@ -175,7 +186,7 @@ function renderWeaknesses(weaknesses) {
       </div>
       <div class="weakness-content">
         <h3 class="weakness-title">${formatCategory(w.category)}</h3>
-        <p class="weakness-desc">${w.count} erro(s) detectado(s) nesta categoria.</p>
+        <p class="weakness-desc">${w.count} erro(s) detectado(s) nesta categoria.${categoryInfo(w.category) ? ` ${categoryInfo(w.category).action}` : ''}</p>
         <span class="weakness-stat">${w.count} erros</span>
       </div>
       <button class="btn btn-ghost weakness-action" data-category="${w.category}" style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm);">Treinar</button>
@@ -220,15 +231,31 @@ function calculateLongestStreak(heatmap) {
 }
 
 function formatCategory(cat) {
-  const map = {
-    vocab: 'Vocabulário',
-    syntax: 'Sintaxe / Ordem das Palavras',
-    'false-friend': 'Falsos Cognatos / Interferência PT-BR',
-    tense: 'Tempos Verbais / Estruturas',
-    comprehension: 'Compreensão / Interpretação',
-    general: 'Geral'
-  };
-  return map[cat] || cat;
+  return categoryLabel(cat);
+}
+
+/** The 5 categories with the student's numbers (last 100 exercises). */
+function renderMatrix() {
+  const history = state.get('exerciseHistory') || [];
+  return Object.entries(CATEGORIES).map(([code, info]) => {
+    const entries = history.filter(h => canonicalCategory(h.category) === code);
+    const errors = entries.filter(h => !h.correct).length;
+    const accuracy = entries.length ? Math.round(((entries.length - errors) / entries.length) * 100) : null;
+    return `
+      <article class="card matrix-card" data-category="${code}" style="margin-bottom: var(--space-3);">
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; gap: var(--space-3); align-items: baseline;">
+            <h3 style="font-family: var(--font-heading); font-size: var(--text-base); font-weight: var(--font-weight-bold); margin: 0;">${info.label}</h3>
+            <span style="font-size: var(--text-sm); color: var(--color-muted-foreground); white-space: nowrap;">${accuracy === null ? 'sem dados' : `${accuracy}% · ${errors} erro(s)`}</span>
+          </div>
+          <p style="font-size: var(--text-sm); color: var(--color-muted-foreground); margin: var(--space-2) 0;">${info.trigger}</p>
+          <div style="display: flex; justify-content: space-between; gap: var(--space-3); align-items: center;">
+            <p style="font-size: var(--text-sm); margin: 0;"><strong>Ação:</strong> ${info.action}</p>
+            <button class="btn btn-ghost weakness-action" data-category="${code}" style="padding: var(--space-2) var(--space-3); font-size: var(--text-sm);">Treinar</button>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
 }
 
 function initCharts(telemetry) {
@@ -352,7 +379,7 @@ function drawErrorsChart(exerciseHistory) {
   const categoryCounts = {};
 
   errors.forEach(e => {
-    const cat = e.category || 'general';
+    const cat = canonicalCategory(e.category);
     categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
   });
 
@@ -432,8 +459,10 @@ document.addEventListener('click', (e) => {
   const btn = e.target.closest('.weakness-action');
   if (btn) {
     const category = btn.dataset.category;
-    showToast(`Foco em ${formatCategory(category)} ativado. Próximas lições priorizarão este tópico.`, 'info');
-    // Could filter curriculum here
+    const container = btn.closest('.analytics-page')?.parentElement;
+    if (!container) return;
+    import('./practice.js').then(({ renderPractice }) =>
+      renderPractice(container, category, () => renderAnalytics(container, {})));
   }
 });
 
