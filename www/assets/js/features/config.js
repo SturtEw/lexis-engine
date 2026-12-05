@@ -76,15 +76,15 @@ export function renderConfig(container, params) {
           <div class="config-option">
             <label class="config-option-label">Tema</label>
             <div class="tab-list" role="tablist" aria-label="Seleção de tema">
-              <button class="tab-trigger ${currentTheme === 'light' ? '[aria-selected="true"]' : ''}" role="tab" data-theme="light" aria-selected="${currentTheme === 'light'}">
+              <button class="tab-trigger" role="tab" data-theme="light" aria-selected="${currentTheme === 'light'}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
                 Claro
               </button>
-              <button class="tab-trigger ${currentTheme === 'dark' ? '[aria-selected="true"]' : ''}" role="tab" data-theme="dark" aria-selected="${currentTheme === 'dark'}">
+              <button class="tab-trigger" role="tab" data-theme="dark" aria-selected="${currentTheme === 'dark'}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                 Escuro
               </button>
-              <button class="tab-trigger ${currentTheme === 'system' ? '[aria-selected="true"]' : ''}" role="tab" data-theme="system" aria-selected="${currentTheme === 'system'}">
+              <button class="tab-trigger" role="tab" data-theme="system" aria-selected="${currentTheme === 'system'}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
                 Sistema
               </button>
@@ -206,11 +206,12 @@ function attachConfigListeners() {
   }
 
   // Theme tabs
-  document.querySelectorAll('[data-theme]').forEach(btn => {
+  // Scope to the buttons: <html> also carries data-theme and must not get a listener
+  document.querySelectorAll('.tab-trigger[data-theme]').forEach(btn => {
     btn.addEventListener('click', () => {
       theme.set(btn.dataset.theme);
-      document.querySelectorAll('[data-theme]').forEach(b => {
-        b.setAttribute('aria-selected', b.dataset.theme === theme.current);
+      document.querySelectorAll('.tab-trigger[data-theme]').forEach(b => {
+        b.setAttribute('aria-selected', String(b.dataset.theme === theme.current));
       });
     });
   });

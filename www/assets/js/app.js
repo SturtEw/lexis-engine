@@ -50,6 +50,17 @@ async function initApp() {
     // 4. Initialize tabs
     initTabs();
 
+    // 4b. Header theme toggle (light <-> dark)
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        theme.set(theme.isDark() ? 'light' : 'dark');
+        document.querySelectorAll('.tab-trigger[data-theme]').forEach(b => {
+          b.setAttribute('aria-selected', String(b.dataset.theme === theme.current));
+        });
+      });
+    }
+
     // 5. Set up route rendering
     router.subscribe(({ route, params }) => {
       renderRoute(route, params);
