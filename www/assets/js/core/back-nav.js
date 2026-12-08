@@ -20,6 +20,7 @@ const PARENT = {
   analytics: HOME,
   config: HOME,
   'practice-hub': HOME,
+  speak: HOME,
   reviews: 'practice-hub',
   story: 'practice-hub',
   achievements: 'analytics',

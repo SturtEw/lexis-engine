@@ -60,6 +60,12 @@ export async function renderPracticeHub(container) {
           action: next ? (sp.done ? 'Continuar' : 'Começar') : 'Ver'
         }) : ''}
         <a class="hub-link" href="#story" id="hub-story-list">Ver todos os capítulos</a>
+        ${hubCard({
+          id: 'hub-speak', href: '#speak', icon: '🎙️',
+          title: 'Falar e Fonética',
+          text: 'Repita frases, converse em situações reais e treine os sons difíceis',
+          action: 'Falar'
+        })}
       </div>
 
       ${weakTopicsHTML(snap.weak, sum.recurring).replace(/#practice\?topic=([^"&]+)/g, '#practice?topic=$1&amp;from=hub')}

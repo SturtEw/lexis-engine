@@ -25,6 +25,7 @@ import { renderAchievements } from './pages/achievements.js';
 import { renderReviews } from './pages/reviews.js';
 import { renderStory } from './pages/story.js';
 import { renderPracticeHub } from './pages/practice-hub.js';
+import { renderSpeak } from './pages/speak.js';
 import { renderWelcome, welcomeGuard } from './features/welcome.js';
 import { initBackNav } from './core/back-nav.js';
 
@@ -167,6 +168,9 @@ function renderRoute(route, params) {
       break;
     case 'practice-hub':
       renderPracticeHub(main, params);
+      break;
+    case 'speak':
+      renderSpeak(main, params);
       break;
     case 'practice':
       // #practice?topic=B1.1 (weak topic) or #practice?category=CAT_... (diagnostics)

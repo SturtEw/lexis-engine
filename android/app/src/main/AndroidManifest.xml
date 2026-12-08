@@ -32,4 +32,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Aba Falar: reconhecimento de voz (plugin speech-recognition) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 </manifest>

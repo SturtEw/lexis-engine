@@ -12,6 +12,7 @@
  *   { type: 'lesson-complete', level, module, lesson, chunks }
  *   { type: 'exam', level, score, passed }
  *   { type: 'placement', level }
+ *   { type: 'speech', mode, id?, text, correct, score?, xp, trouble[], said[], point?, ms }  (aba Falar)
  */
 
 export const LEARNED_EVENT = 'lexis:learned';

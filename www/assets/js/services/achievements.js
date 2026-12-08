@@ -3,7 +3,7 @@
  * Each achievement reads one number from the context and unlocks at `goal`.
  * Context (built by services/learning.js):
  *   { stats, gam, words, advancedWords, streakBest, xpLevel, cefr, weeksGoalMet,
- *     storyDone, reviewsDone }
+ *     storyDone, reviewsDone, speechOk, phoneticPoints }
  * A new achievement = one entry here. No DOM: tested in Node.
  */
 
@@ -13,6 +13,7 @@ export const CATEGORIES = {
   listening: 'Listening',
   habit: 'Consistência',
   practice: 'Prática',
+  speaking: 'Fala',
   levels: 'Níveis'
 };
 
@@ -52,6 +53,11 @@ export const ACHIEVEMENTS = [
   mastery('master-passive', 'Mestre da Voz Passiva', 'B2|0', 'epic'),
   { id: 'run-10', cat: 'grammar', rarity: 'rare', icon: '🎯', title: 'Mira certeira', desc: 'Acerte 10 exercícios seguidos.', goal: 10, metric: c => c.stats?.bestRun || 0 },
   { id: 'run-25', cat: 'grammar', rarity: 'epic', icon: '🏹', title: 'Imbatível', desc: 'Acerte 25 exercícios seguidos.', goal: 25, metric: c => c.stats?.bestRun || 0 },
+
+  // Fala (aba Falar)
+  { id: 'speech-1', cat: 'speaking', rarity: 'common', icon: '🎙️', title: 'Primeira fala', desc: 'Fale uma frase em inglês e acerte.', goal: 1, metric: c => c.speechOk || 0 },
+  { id: 'speech-50', cat: 'speaking', rarity: 'rare', icon: '🗣️', title: 'Voz ativa', desc: 'Acerte 50 treinos de fala.', goal: 50, metric: c => c.speechOk || 0 },
+  { id: 'phonetics-all', cat: 'speaking', rarity: 'epic', icon: '👄', title: 'Sotaque afiado', desc: 'Acerte frases de todos os 8 sons do Guia Fonético.', goal: 8, metric: c => c.phoneticPoints || 0 },
 
   // Listening
   { id: 'listen-10', cat: 'listening', rarity: 'common', icon: '🎧', title: 'Ouvido atento', desc: 'Acerte 10 exercícios de escuta.', goal: 10, metric: listenCorrect },

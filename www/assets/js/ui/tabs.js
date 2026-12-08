@@ -1,6 +1,6 @@
 /**
  * CEW English - Bottom navigation tabs
- * Fixed bottom bar with 5 tabs: Estudar, Praticar, Provas, Progresso, Perfil.
+ * Fixed bottom bar with 6 tabs: Estudar, Praticar, Falar, Provas, Progresso, Perfil.
  */
 
 import { router } from '../core/router.js';
@@ -16,6 +16,7 @@ const TAB_FOR_ROUTE = {
   practice: 'practice-hub',
   listening: 'practice-hub',
   conversation: 'practice-hub',
+  speak: 'speak',
   exams: 'exams',
   analytics: 'analytics',
   achievements: 'analytics',

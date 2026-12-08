@@ -345,7 +345,7 @@ textarea::placeholder {
   position: absolute;
   top: 8px;
   left: 50%;
-  width: 56px;
+  width: min(56px, calc(100% - 8px));
   height: 32px;
   border-radius: 999px;
   background: var(--color-primary);
@@ -365,7 +365,7 @@ textarea::placeholder {
 .tab-label {
   position: relative;
   font-family: var(--font-heading);
-  font-size: 0.75rem;
+  font-size: 0.6875rem; /* 6 abas cabem em 320px sem cortar "Progresso" */
   font-weight: var(--font-weight-medium, 500);
   line-height: 1.2;
   margin-top: 6px;

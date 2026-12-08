@@ -17,6 +17,8 @@ import { applyAnswer, weakTopics, defaultMistakes } from '../www/assets/js/servi
 import { TOPICS, topicLabel, topicPosition } from '../www/assets/js/services/topics.js';
 import * as Placement from '../www/assets/js/services/placement.js';
 import { chapterStates, nextChapter, completeChapter, storyProgress, defaultStory } from '../www/assets/js/services/story.js';
+import { compareSpeech, bestComparison, isPass, troubleWords, evaluateFree, rhythm, normalizeTokens, numberWords } from '../www/assets/js/services/speech-match.js';
+import { defaultSpeaking, speechXp, applyAttempt, applyXpBalance, difficultWords, speakingInsights, bandFor, areaFor, SPEECH_XP } from '../www/assets/js/services/speaking.js';
 import { saveLessonProgress, getLessonResume, clearLessonResume, resumeKey, MAX_RESUME_ENTRIES, RESUME_MAX_AGE_MS } from '../www/assets/js/services/lesson-resume.js';
 
 let passed = 0;
@@ -232,7 +234,7 @@ test('weekly goal and weeks met', () => {
 test('achievement catalog is well formed', () => {
   const ids = new Set();
   const rarities = new Set(['common', 'rare', 'epic', 'legendary']);
-  const cats = new Set(['vocab', 'grammar', 'listening', 'habit', 'practice', 'levels']);
+  const cats = new Set(['vocab', 'grammar', 'listening', 'habit', 'practice', 'levels', 'speaking']);
   ACHIEVEMENTS.forEach(a => {
     assert.ok(!ids.has(a.id), `id repetido ${a.id}`);
     ids.add(a.id);
@@ -533,6 +535,89 @@ test('lesson resume: keeps only the most recent lessons', () => {
   assert.equal(Object.keys(s.data.lessonResume).length, MAX_RESUME_ENTRIES);
   assert.equal(getLessonResume(s, 'A2', 0, 0, 5, 2000), null, 'oldest dropped');
   assert.ok(getLessonResume(s, 'A2', MAX_RESUME_ENTRIES + 2, 0, 5, 2000));
+});
+
+// ---------- fala: comparação palavra por palavra ----------
+test('speech-match: contractions, numbers and case do not count as errors', () => {
+  assert.equal(compareSpeech("I'm waiting for access.", 'I am waiting for access').score, 100);
+  assert.equal(compareSpeech('I leave at six.', 'i leave at 6').score, 100);
+  assert.equal(compareSpeech("Let's grab a coffee, OK?", 'let us grab a coffee okay').score, 100);
+  assert.deepEqual(numberWords(2000), ['two', 'thousand']);
+  assert.deepEqual(normalizeTokens("It's Tom's book"), ['it', 'is', 'tom', 'book']);
+});
+
+test('speech-match: missed, swapped and close words', () => {
+  const r = compareSpeech('I think three of them are thirsty.', 'I sink tree of them are thirsty');
+  const st = Object.fromEntries(r.words.map(w => [w.tokens.join(' '), w.status]));
+  assert.equal(st.think, 'swapped');
+  assert.equal(r.words.find(w => w.tokens[0] === 'think').heard, 'sink');
+  assert.equal(st.three, 'close');
+  assert.equal(st.thirsty, 'ok');
+  assert.ok(!isPass(r, ['think', 'three']), 'focus words must be exact');
+  assert.deepEqual(troubleWords(r), ['think']);
+  const miss = compareSpeech('Can you share your screen, please?', 'can you share your screen');
+  assert.equal(miss.words.at(-1).status, 'missed');
+  assert.ok(isPass(miss), '83% passes without focus words');
+  assert.equal(compareSpeech('Hello there', '').score, 0);
+});
+
+test('speech-match: best alternative and free answers', () => {
+  const b = bestComparison('I live near the beach.', ['I leave near the beach', 'I live near the beach']);
+  assert.equal(b.score, 100);
+  assert.equal(b.heard, 'I live near the beach');
+  assert.ok(evaluateFree('I am working on the login page', [['working', 'today']]).ok);
+  assert.ok(!evaluateFree('banana', [['working', 'today']]).ok);
+  assert.ok(!evaluateFree('today', [['today']]).ok, 'one word is not an answer');
+  assert.equal(rhythm(30, 15000).wpm, 120);
+  assert.equal(rhythm(10, 15000).level, 'slow');
+  assert.equal(rhythm(0, 1000), null);
+});
+
+// ---------- fala: XP, histórico e diagnóstico ----------
+test('speaking: XP rules of the spec', () => {
+  assert.equal(speechXp({ ok: true }), 100);
+  assert.equal(speechXp({ ok: true, firstTry: false }), 50);
+  assert.equal(speechXp({ ok: true, slow: true }), 50);
+  assert.equal(speechXp({ ok: true, advanced: true }), 130);
+  assert.equal(speechXp({ ok: false }), -20);
+  assert.equal(speechXp({ ok: true, self: true }), SPEECH_XP.SELF_GOOD);
+  assert.equal(speechXp({ ok: false, self: true }), 0);
+  assert.equal(applyXpBalance(10, -20), 0, 'XP balance never below 0');
+  assert.equal(applyXpBalance(100, 50), 150);
+});
+
+test('speaking: attempts, difficult words and insights', () => {
+  let sp = defaultSpeaking();
+  for (let i = 0; i < 3; i++) sp = applyAttempt(sp, { mode: 'phonetics', point: 'th-voiceless', text: 'I think', ok: false, xp: -20, trouble: ['think'], at: 1000 + i });
+  for (let i = 0; i < 3; i++) sp = applyAttempt(sp, { mode: 'repeat', text: 'Hi', ok: true, xp: 100, id: 'tech-basic-0', score: 90, at: 2000 + i });
+  for (let i = 0; i < 5; i++) sp = applyAttempt(sp, { mode: 'roleplay', text: 'Yes', ok: true, xp: 50, at: 3000 + i });
+  assert.equal(sp.total.n, 11);
+  assert.equal(sp.cats.phonetics.n, 6);
+  assert.equal(sp.cats.oral.ok, 5);
+  assert.equal(sp.xp, 550, 'only positive XP is summed');
+  assert.equal(sp.done['tech-basic-0'].best, 90);
+  assert.deepEqual(difficultWords(sp).map(w => w.word), ['think']);
+  const ins = speakingInsights(sp, { 'th-voiceless': 'TH sem voz' });
+  assert.deepEqual(ins.strengths.map(s => s.cat), ['oral']);
+  assert.equal(ins.weaknesses[0].cat, 'phonetics');
+  assert.equal(ins.weaknesses[0].words[0].word, 'think');
+  assert.equal(ins.weaknesses[0].points[0].title, 'TH sem voz');
+  assert.equal(bandFor('B2'), 'mid');
+  assert.equal(areaFor('custom'), 'business');
+});
+
+test('speaking: history stays small (Firestore 1 MB)', () => {
+  let sp = defaultSpeaking();
+  for (let i = 0; i < 400; i++) sp = applyAttempt(sp, { mode: 'repeat', text: `w${i}`, ok: false, xp: -20, trouble: [`word${i}`], at: i });
+  assert.ok(Object.keys(sp.words).length <= 150);
+  assert.ok(sp.log.length <= 60);
+  assert.ok(sp.words.word399, 'newest kept');
+});
+
+test('migration: speaking defaults for old progress', () => {
+  const out = migrate({ _version: 1, level: 'B1', onboardingComplete: true });
+  assert.deepEqual(out.speaking.total, { n: 0, ok: 0 });
+  assert.equal(out.speaking.prefs.accent, 'en-US');
 });
 
 console.log(`check-services: ${passed} testes ok${process.exitCode ? ' (com falhas)' : ''}`);

@@ -125,11 +125,53 @@ export async function buildStories() {
   return { version: 1, stories };
 }
 
+/**
+ * Falar / Fonética (content/speaking/*.mjs) -> speaking.json.
+ * Frases e textos por área (tech, business, travel, academic, pop) e faixa
+ * (basic A1-A2, mid B1-B2, adv C1-C2), roleplays e guia fonético.
+ */
+export const SPEAK_AREAS = ['tech', 'business', 'travel', 'academic', 'pop'];
+export const SPEAK_BANDS = ['basic', 'mid', 'adv'];
+export async function buildSpeaking() {
+  const dir = join(root, 'content/speaking');
+  const load = async (f) => (await import(pathToFileURL(join(dir, f)))).default;
+  const phrases = await load('phrases.mjs');
+  const texts = await load('texts.mjs');
+  const roleplays = await load('roleplays.mjs');
+  const phonetics = await load('phonetics.mjs');
+  const out = { version: 1, phrases: {}, texts: {}, roleplays, phonetics };
+  for (const area of SPEAK_AREAS) {
+    out.phrases[area] = {};
+    out.texts[area] = {};
+    for (const band of SPEAK_BANDS) {
+      const list = phrases[area]?.[band];
+      if (!list?.length) throw new Error(`speaking/phrases: falta ${area}.${band}`);
+      out.phrases[area][band] = list.map(([en, pt], i) => ({ id: `${area}-${band}-${i}`, en, pt }));
+      const t = texts[area]?.[band];
+      if (!t?.dialogue?.length || !t?.read?.length) throw new Error(`speaking/texts: falta ${area}.${band}`);
+      out.texts[area][band] = {
+        id: `${area}-${band}`,
+        title: t.title,
+        dialogue: t.dialogue.map(([speaker, en, pt]) => ({ speaker, en, pt })),
+        read: t.read.join(' ')
+      };
+    }
+  }
+  const ids = new Set();
+  roleplays.forEach(r => {
+    if (ids.has(r.id)) throw new Error(`speaking/roleplays: id repetido ${r.id}`);
+    ids.add(r.id);
+    if (!SPEAK_AREAS.includes(r.area) || !SPEAK_BANDS.includes(r.band)) throw new Error(`speaking/roleplays: área/faixa inválida em ${r.id}`);
+  });
+  return out;
+}
+
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   const outputs = [
     ['curriculum.json', await buildCurriculum()],
-    ['stories.json', await buildStories()]
+    ['stories.json', await buildStories()],
+    ['speaking.json', await buildSpeaking()]
   ];
   let stale = false;
   for (const [name, data] of outputs) {
@@ -146,5 +188,5 @@ if (isMain) {
     }
   }
   if (stale) process.exit(1);
-  if (process.argv.includes('--check')) console.log('curriculum.json e stories.json em dia com content/.');
+  if (process.argv.includes('--check')) console.log('curriculum.json, stories.json e speaking.json em dia com content/.');
 }

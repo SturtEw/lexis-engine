@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexis-engine-v28';
+const CACHE_NAME = 'lexis-engine-v30';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -38,6 +38,11 @@ const STATIC_ASSETS = [
   './assets/js/pages/reviews.js',
   './assets/js/pages/story.js',
   './assets/js/pages/practice-hub.js',
+  './assets/js/pages/speak.js',
+  './assets/js/components/speech-drill.js',
+  './assets/js/features/speech-recognition.js',
+  './assets/js/services/speaking.js',
+  './assets/js/services/speech-match.js',
   './assets/js/features/account.js',
   './assets/js/features/analytics.js',
   './assets/js/features/config.js',
@@ -60,6 +65,7 @@ const STATIC_ASSETS = [
   './assets/js/ui/tabs.js',
   './assets/data/curriculum.json',
   './assets/data/stories.json',
+  './assets/data/speaking.json',
   './assets/icons/icon-192.svg',
   './assets/icons/icon-512.svg',
   './assets/css/fonts.css',

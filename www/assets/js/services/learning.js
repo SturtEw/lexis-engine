@@ -18,6 +18,7 @@ import { defaultProfile } from './profile.js';
 import { defaultSrs, addItems, review, recordMistake, chunkItem, exerciseItem, srsSummary, recurringItems } from './srs.js';
 import { defaultMistakes, applyAnswer, weakTopics } from './mistakes.js';
 import { defaultStory, completeChapter } from './story.js';
+import { defaultSpeaking, applyAttempt, applyXpBalance } from './speaking.js';
 
 let started = false;
 
@@ -26,6 +27,7 @@ const getGam = () => ({ ...defaultGamification(), ...(state.get('gamification') 
 const getSrs = () => ({ ...defaultSrs(), ...(state.get('srs') || {}) });
 const getMistakes = () => ({ ...defaultMistakes(), ...(state.get('mistakes') || {}) });
 const getStory = () => ({ ...defaultStory(), ...(state.get('story') || {}) });
+const getSpeaking = () => ({ ...defaultSpeaking(), ...(state.get('speaking') || {}) });
 const getProfile = () => ({ ...defaultProfile(state.get('user')), ...(state.get('profile') || {}) });
 
 function lessonCounts() {
@@ -60,7 +62,9 @@ export function learningSnapshot() {
     xpLevel: xp.level,
     weeksGoalMet: weeksGoalMet(stats, profile.dailyMinutes),
     storyDone: Object.keys(getStory().done || {}).length,
-    reviewsDone: Object.values(state.get('srs')?.items || {}).reduce((n, i) => n + (i.reps || 0), 0)
+    reviewsDone: Object.values(state.get('srs')?.items || {}).reduce((n, i) => n + (i.reps || 0), 0),
+    speechOk: getSpeaking().total?.ok || 0,
+    phoneticPoints: Object.values(getSpeaking().points || {}).filter(p => p.ok > 0).length
   };
   const achievements = evaluateAchievements(ctx, gam.achievements || {});
   return {
@@ -133,6 +137,12 @@ function trackReviews(ev) {
     if (items.length) state.set('srs', addItems(getSrs(), items, today));
     return;
   }
+  if (ev.type === 'speech') {
+    // Falar tab: history, difficult words and the XP balance (-20 never below 0).
+    state.set('speaking', applyAttempt(getSpeaking(), { ...ev, ok: !!ev.correct }));
+    if (ev.xp) state.set('xp', applyXpBalance(state.get('xp'), ev.xp));
+    return;
+  }
   if (ev.type === 'review' && ev.id) {
     state.set('srs', review(getSrs(), ev.id, !!ev.correct, today));
     return;
@@ -186,7 +196,7 @@ function handle(ev) {
   }
 
   // Any answer counts as a study day (before, only right answers did).
-  if (ev.type === 'answer' || ev.type === 'review' || ev.type === 'story-chapter') Progression.updateStreak();
+  if (['answer', 'review', 'story-chapter', 'speech'].includes(ev.type)) Progression.updateStreak();
   const streak = state.get('streak') || 0;
   const gam = getGam();
   if (streak > (gam.bestStreak || 0)) state.set('gamification', { ...gam, bestStreak: streak });
