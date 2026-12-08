@@ -9,6 +9,8 @@
  *   3. "Leitura & Conversa" from content/readings/<level>.mjs when present: a short
  *      original text, words, listening, comprehension, a discussion question and
  *      a cultural note (shared by all areas).
+ * Lessons in the step format (v2) also carry `scene` ({ setting, lines: [{speaker, en, pt}] },
+ * the "Contexto Real" dialogue) and exercises with `stage` (see steps() in content/lib.mjs).
  * Every lesson exercise gets `topic` = its module code (e.g. "B1.1"); the app
  * names topics in www/assets/js/services/topics.js ("Seus Pontos Fracos").
  * All study modes (speaking, reading, writing, listening, full) use the same
@@ -31,6 +33,13 @@ export const DOMAINS = {
   pop: 'Cultura Pop & Cotidiano'
 };
 
+/** Core scene: one scene for all areas, or { default, tech, ... } per area. */
+function pickScene(sc, id) {
+  if (!sc) return null;
+  if (Array.isArray(sc.lines)) return sc;
+  return sc[id] || sc.default || null;
+}
+
 export async function buildCurriculum() {
   const out = { version: '2.0', levels: LEVELS, domains: {} };
   for (const [id, name] of Object.entries(DOMAINS)) out.domains[id] = { name, core: {} };
@@ -50,6 +59,7 @@ export async function buildCurriculum() {
         if (!p) throw new Error(`${level} ${m.code}: falta prática para ${id}`);
         const coreContext = typeof m.core.context === 'object' ? (m.core.context[id] || m.core.context.default) : m.core.context;
         const coreExtra = m.core.extra?.[id] || [];
+        const coreScene = pickScene(m.core.scene, id);
         return {
           id: mi,
           code: m.code,
@@ -59,6 +69,7 @@ export async function buildCurriculum() {
               id: 0,
               title: m.core.title,
               context: coreContext,
+              ...(coreScene ? { scene: coreScene } : {}),
               contrast: m.core.contrast,
               chunks: m.core.chunks,
               exercises: tag([...m.core.exercises, ...coreExtra], m.code)
@@ -67,6 +78,7 @@ export async function buildCurriculum() {
               id: 1,
               title: p.title,
               context: p.context,
+              ...(p.scene ? { scene: p.scene } : {}),
               contrast: p.contrast || m.recap,
               chunks: p.chunks,
               exercises: tag(p.exercises, m.code)
@@ -75,6 +87,7 @@ export async function buildCurriculum() {
               id: 2,
               title: readings[mi].title,
               context: readings[mi].context,
+              ...(readings[mi].scene ? { scene: readings[mi].scene } : {}),
               contrast: readings[mi].contrast,
               chunks: readings[mi].chunks,
               exercises: tag(readings[mi].exercises, m.code)

@@ -191,8 +191,21 @@ async function answer(scopeSel, wantRight) {
   }, { scopeSel, wantRight, known });
 }
 
+/** Lesson step 1 (Contexto Real): "Começar prática" before the exercises. */
+async function startPractice(name) {
+  await page.waitForSelector('#start-practice, #exercise-content, .resume-card', { timeout: 3000 }).catch(() => {});
+  if (await page.$('#start-practice')) return tap('#start-practice', `${name}: Começar prática`);
+  return true;
+}
+
+/**
+ * Answers the whole lesson: `count` steps, then the questions brought back
+ * after a mistake (mastery loop), until "Lição Concluída".
+ */
 async function doLessonExercises(name, count, wantRight = () => true) {
-  for (let i = 0; i < count && !frozen; i++) {
+  if (!(await startPractice(name))) return false;
+  for (let i = 0; i < count * 4 && !frozen; i++) {
+    if (i >= count && (await page.$('.lesson-complete'))) break;
     await page.waitForSelector('#exercise-content', { timeout: 3000 }).catch(() => {});
     const r = await answer('#exercise-content', wantRight(i));
     if (r.error) { fail(`${name} ex${i + 1}: ${r.error}`); return false; }
@@ -499,6 +512,7 @@ console.log('Login no início, seta voltar e retomar lição');
 const visible = (sel) => page.isVisible(sel).catch(() => false);
 const lessonCount = (m, l) => curriculum.domains.tech.core.A1.modules[m].lessons[l].exercises.length;
 async function doSomeExercises(name, n) {
+  if (!(await startPractice(name))) return false;
   for (let i = 0; i < n && !frozen; i++) {
     await page.waitForSelector('#exercise-content', { timeout: 3000 }).catch(() => {});
     const r = await answer('#exercise-content', true);

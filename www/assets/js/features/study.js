@@ -119,7 +119,7 @@ export async function renderStudy(container, params) {
                   <span style="font-size: var(--text-sm); color: var(--color-muted-foreground);">${moduleData?.title || 'Módulo ' + (moduleIdx + 1)}</span>
                 </div>
                 <h3 style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: var(--font-weight-bold); color: var(--color-foreground); margin: 0 0 var(--space-2);">${currentLesson.title}</h3>
-                <p style="font-size: var(--text-base); color: var(--color-muted-foreground); margin: 0; line-height: var(--line-height-relaxed);">${currentLesson.context?.substring(0, 120)}...</p>
+                <p style="font-size: var(--text-base); color: var(--color-muted-foreground); margin: 0; line-height: var(--line-height-relaxed);">${previewText(currentLesson)}</p>
                 ${resume ? `<p class="resume-hint" id="resume-hint">Em andamento: você parou no exercício ${resume.index + 1} de ${resume.total}.</p>` : ''}
               </div>
               <div style="flex-shrink: 0;">
@@ -139,6 +139,8 @@ export async function renderStudy(container, params) {
           <button class="btn btn-primary btn-block" id="take-exam" style="max-width: 280px; margin: 0 auto;">Fazer Prova de Nível</button>
         </div>
       `}
+
+      ${renderPathMap(level, levelData, moduleIdx, lessonIdx, !!currentLesson)}
 
       <!-- Quick Stats -->
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-top: var(--space-4);">
@@ -181,6 +183,15 @@ export async function renderStudy(container, params) {
     });
   }
 
+  container.querySelectorAll('.path-node-btn[data-route]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const r = btn.dataset.route;
+      if (r === 'exam') return router.navigate(router.constructor.getExamRoute(level));
+      const [mi, li] = r.split('/').map(Number);
+      router.navigate(router.constructor.getLessonRoute(level, mi, li));
+    });
+  });
+
   const examBtn = document.getElementById('take-exam');
   if (examBtn) {
     examBtn.addEventListener('click', () => {
@@ -196,6 +207,78 @@ export async function renderStudy(container, params) {
 }
 
 let telemetryListening = false;
+
+/**
+ * Trilha do nível: módulos e lições como nós ligados numa linha vertical
+ * (Concluído ✓ com Revisar, Atual ▶ com Continuar, Bloqueado 🔒) e a prova no fim.
+ */
+function renderPathMap(level, levelData, cm, cl, hasCurrent) {
+  const modules = levelData?.modules || [];
+  if (!modules.length) return '';
+  const status = (mi, li) => (!hasCurrent || mi < cm || (mi === cm && li < cl)) ? 'done' : (mi === cm && li === cl ? 'current' : 'locked');
+  const ICON = { done: '✓', current: '▶', locked: '🔒' };
+  const LABEL = { done: 'Concluída', current: 'Atual', locked: 'Bloqueada' };
+  const route = (mi, li) => `${mi}/${li}`;
+  const modulesHTML = modules.map((m, mi) => {
+    const lessons = m.lessons || [];
+    const doneCount = lessons.filter((_, li) => status(mi, li) === 'done').length;
+    const mState = doneCount === lessons.length ? 'done' : (mi === cm && hasCurrent ? 'current' : 'locked');
+    const nodes = lessons.map((l, li) => {
+      const st = status(mi, li);
+      const action = st === 'done'
+        ? `<button type="button" class="btn btn-secondary btn-sm path-node-btn" data-route="${route(mi, li)}">Revisar</button>`
+        : st === 'current'
+          ? `<button type="button" class="btn btn-primary btn-sm path-node-btn" data-route="${route(mi, li)}">Continuar</button>`
+          : '';
+      return `
+        <li class="path-node is-${st}">
+          <span class="path-dot" aria-hidden="true">${ICON[st]}</span>
+          <div class="path-node-text">
+            <span class="path-node-title">${escapeText(l.title)}</span>
+            <span class="path-node-state">${LABEL[st]}</span>
+          </div>
+          ${action}
+        </li>`;
+    }).join('');
+    return `
+      <li class="path-module is-${mState}">
+        <details ${mi === cm ? 'open' : ''}>
+          <summary>
+            <span class="path-dot path-dot-lg" aria-hidden="true">${mState === 'done' ? '✓' : mState === 'current' ? '▶' : '🔒'}</span>
+            <span class="path-module-title">${escapeText(m.code || `Módulo ${mi + 1}`)} · ${escapeText(m.title || '')}</span>
+            <span class="path-module-count">${doneCount}/${lessons.length}</span>
+          </summary>
+          <ol class="path-lessons">${nodes}</ol>
+        </details>
+      </li>`;
+  }).join('');
+  const examOpen = !hasCurrent;
+  return `
+    <section class="card path-map" aria-labelledby="path-title">
+      <div class="card-body">
+        <h3 class="path-title" id="path-title">Trilha do ${escapeText(level)}</h3>
+        <ol class="path-modules">
+          ${modulesHTML}
+          <li class="path-module path-exam is-${examOpen ? 'current' : 'locked'}">
+            <div class="path-exam-row">
+              <span class="path-dot path-dot-lg" aria-hidden="true">${examOpen ? '🏁' : '🔒'}</span>
+              <span class="path-module-title">Prova de nível ${escapeText(level)}</span>
+              ${examOpen ? `<button type="button" class="btn btn-primary btn-sm path-node-btn" data-route="exam">Fazer prova</button>` : ''}
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>`;
+}
+
+function previewText(l) {
+  const raw = String(l?.scene?.setting || l?.context || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return escapeText(raw.length > 120 ? raw.slice(0, 117) + '...' : raw);
+}
+
+function escapeText(v) {
+  return String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
 
 /** Area name for display: curriculum name for known areas, typed text for "custom". */
 function domainLabel(user) {
