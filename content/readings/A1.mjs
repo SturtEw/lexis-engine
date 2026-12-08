@@ -146,7 +146,16 @@ export default [
   },
   {
     title: 'Leitura: live from the street festival',
-    context: '<strong>Leia a mensagem:</strong><br><em>Hi Mom! I\'m at the street festival in Lisbon right now. It\'s amazing! People are dancing in the street and a band is playing Brazilian music. I\'m eating a sardine sandwich (yes, really!). My friends are taking photos. We\'re going to a concert at 10 p.m. Talk later! Kisses, Bia</em>',
+    context: '<strong>Leia a mensagem:</strong> Bia conta para a mãe, ao vivo, o que está acontecendo num festival de rua em Lisboa.',
+    scene: scene(
+      'Leia a mensagem que Bia manda para a mãe direto de um festival de rua em Lisboa.',
+      line('Bia', "Hi Mom! I'm at the street festival in Lisbon right now. It's amazing!", 'Oi, mãe! Estou no festival de rua em Lisboa agora mesmo. É incrível!'),
+      line('Bia', 'People are dancing in the street and a band is playing Brazilian music.', 'As pessoas estão dançando na rua e uma banda está tocando música brasileira.'),
+      line('Bia', "I'm eating a sardine sandwich (yes, really!). My friends are taking photos.", 'Estou comendo um sanduíche de sardinha (sim, sério!). Meus amigos estão tirando fotos.'),
+      line('Bia', "We're going to a concert at 10 p.m. Talk later! Kisses, Bia", 'Vamos a um show às 10 da noite. Falamos depois! Beijos, Bia'),
+      line('Mom', 'Have fun! Are you wearing a jacket? It is cold at night.', 'Divirta-se! Você está de casaco? À noite faz frio.'),
+      line('Bia', "Yes, Mom. I'm wearing my jacket!", 'Sim, mãe. Estou de casaco!')
+    ),
     contrast: '<strong>Nota cultural:</strong> em mensagens rápidas, nativos usam o Present Continuous para "ao vivo": <em>"I\'m eating"</em>, <em>"we\'re walking"</em>. Em português dizemos "tô comendo"; em inglês nunca omita o verbo to be: <em>"I eating"</em> está errado.',
     chunks: [
       ch('right now', 'agora mesmo', 'I\'m at the festival right now.', '/raɪt naʊ/'),
@@ -154,12 +163,18 @@ export default [
       ch('take photos', 'tirar fotos', 'My friends are taking photos.', '/teɪk ˈfoʊtoʊz/'),
       ch('Talk later!', 'Falamos depois!', 'I\'m busy now. Talk later!', '/tɔk ˈleɪtər/')
     ],
-    exercises: [
-      mcq('What is the band doing?', ['Dancing', 'Playing Brazilian music', 'Taking photos', 'Eating sandwiches'], 1, 'TA', '"A band is playing Brazilian music."'),
-      mcq('Where are they going at 10 p.m.?', ['To a restaurant', 'To the hotel', 'To a concert', 'To the airport'], 2, 'TA', '"We\'re going to a concert at 10 p.m." Present Continuous também indica plano próximo.'),
-      fill('Complete: "My friends ___ taking photos."', 'are', 'TA', 'Friends = plural: are + -ing.'),
-      ord('Eu estou comendo um sanduíche.', 'I am eating a sandwich', 'TA', 'Sujeito + am/is/are + verbo-ing.'),
-      wr('Discussão: escreva uma mensagem curta contando o que está acontecendo agora ao seu redor (2 frases).', [['i\'m', 'i am', 'is', 'are'], ['-ing']], 8, 'I\'m sitting in a café. People are working on their laptops.', 'TA', 'Present Continuous: am/is/are + -ing.')
-    ]
+    exercises: steps({
+      recognize: [
+        tr(mcq('What is the band doing?', ['Dancing', 'Playing Brazilian music', 'Taking photos', 'Eating sandwiches'], 1, 'TA', '"A band is playing Brazilian music."'), 'O que a banda está fazendo?'),
+        tr(mcq('Where are they going at 10 p.m.?', ['To a restaurant', 'To the hotel', 'To a concert', 'To the airport'], 2, 'TA', '"We\'re going to a concert at 10 p.m." Present Continuous também indica plano próximo.'), 'Aonde eles vão às 10 da noite?')
+      ],
+      build: ord('Monte a frase de Bia: "Estou comendo um sanduíche de sardinha."', 'I am eating a sardine sandwich', 'TA', 'Sujeito + am/is/are + verbo-ing. "Sanduíche de sardinha" = sardine sandwich.'),
+      gap: [
+        fill('Complete a mensagem: "My friends ___ taking photos."', 'are', 'TA', 'Friends = plural: are + -ing.'),
+        lis('People are dancing in the street', 'TA', 'Ação acontecendo agora: are dancing.')
+      ],
+      fix: cor('Yes, Mom. I wearing my jacket!', 'I', "I'm", 'TA', '"Tô de casaco" encolhe o "estar", mas em inglês o to be é obrigatório: I\'m wearing.', ['I am']),
+      produce: wr('Discussão: responda à mãe da Bia como se você estivesse num lugar agora. Conte o que está acontecendo ao seu redor (2 frases).', [['i\'m', 'i am', 'is', 'are'], ['-ing']], 8, 'I\'m sitting in a café. People are working on their laptops.', 'TA', 'Present Continuous: am/is/are + -ing.')
+    })
   }
 ];

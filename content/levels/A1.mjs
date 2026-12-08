@@ -851,6 +851,18 @@ export default {
       core: {
         title: 'Conte o que está acontecendo agora',
         context: 'Você atualiza colegas ou amigos sobre o que está fazendo neste exato momento ou sobre um compromisso já marcado.',
+        scene: scene(
+          'No chat da empresa, a líder Ana pergunta ao Pedro o que ele está fazendo agora.',
+          line('Ana', 'Hi Pedro, are you available now for a quick call?', 'Oi, Pedro, você está disponível agora para uma ligação rápida?'),
+          line('Pedro', "Sorry, not right now. I'm currently working on the new report.", 'Desculpa, agora não. No momento estou trabalhando no relatório novo.'),
+          line('Ana', 'OK. Is the technician fixing the server?', 'Ok. O técnico está consertando o servidor?'),
+          line('Pedro', 'Yes, he is checking the server right now.', 'Sim, ele está verificando o servidor agora mesmo.'),
+          line('Ana', 'And the client?', 'E o cliente?'),
+          line('Pedro', "We are waiting for confirmation from the client. I'm looking into it.", 'Estamos aguardando a confirmação do cliente. Estou verificando isso.'),
+          line('Ana', 'Do you need more time?', 'Você precisa de mais tempo?'),
+          line('Pedro', "Yes, I need more time. I know the problem now. And I'm meeting Lia tomorrow at 10.", 'Sim, preciso de mais tempo. Agora eu sei qual é o problema. E vou me encontrar com a Lia amanhã às 10.'),
+          line('Ana', "Great. Sorry, I'm running late for my next meeting!", 'Ótimo. Desculpa, estou atrasada para a minha próxima reunião!')
+        ),
         contrast: 'Estrutura: <strong>sujeito + am/is/are + verbo-ing</strong> (<em>I am working</em>). Serve para ações em andamento e planos já marcados (<em>I\'m meeting Ana tomorrow</em>). Atenção aos <strong>stative verbs</strong> (estado mental ou posse: know, understand, want, need, like, have no sentido de posse): eles <strong>não</strong> vão para o -ing. Diga <em>I understand now</em>, nunca <em>I am understanding now</em>.',
         chunks: [
           ch("I'm currently working on...", 'No momento estou trabalhando em...', "I'm currently working on a new project.", '/aɪm ˈkɜrəntli ˈwɜrkɪŋ ɑn/'),
@@ -860,19 +872,36 @@ export default {
           ch('Are you available now?', 'Você está disponível agora?', 'Are you available now for a quick call?', '/ɑr ju əˈveɪləbəl naʊ/'),
           ch("I'm running late.", 'Estou atrasado.', "Sorry, I'm running late. Ten minutes!", '/aɪm ˈrʌnɪŋ leɪt/')
         ],
-        exercises: [
-          mcq('Qual frase está correta?', ['I am knowing the answer now.', 'I know the answer now.', 'I knowing the answer now.'], 1, 'TA', '"Know" é stative verb: não vai para o -ing.'),
-          fill('Complete com "check": "Please hold on, the technician ___ the server right now."', 'is checking', 'TA', 'Ação acontecendo agora: is + checking.', ["'s checking"]),
-          cor('I am needing more time.', 'needing', 'need', 'TA', '"Need" é stative: I need more time.'),
-          fill('Complete com "wait": "We ___ for confirmation."', 'are waiting', 'TA', 'Ação em andamento: are + waiting.', ["'re waiting"]),
-          ord('Monte a frase: "Ela está falando com o cliente agora."', 'She is talking to the client now.', 'TA', 'is + verbo-ing.'),
-          lis('I am looking into it', 'CO', '"Look into" = verificar, investigar.')
-        ]
+        exercises: steps({
+          recognize: [
+            mcq('Pedro diz que agora sabe qual é o problema. Qual frase está correta?', ['I am knowing the problem now.', 'I know the problem now.', 'I knowing the problem now.'], 1, 'TA', '"Know" é stative verb (estado mental): não vai para o -ing.'),
+            mcq('Como Ana pergunta "Você está disponível agora?"', ['Are you available now?', 'You are available now?', 'Is you available now?'], 0, 'SO', 'Pergunta com to be: o verbo (are) vai antes do sujeito.')
+          ],
+          build: ord('Monte a fala de Pedro: "Estamos aguardando a confirmação do cliente."', 'We are waiting for confirmation from the client.', 'TA', 'Ação em andamento: are + waiting.'),
+          gap: [
+            fill('Complete a fala de Pedro: "Yes, he ___ the server right now." (verbo check)', 'is checking', 'TA', 'Ação acontecendo agora: is + checking.', ["'s checking"]),
+            lis('I am looking into it', 'CO', '"Look into" = verificar, investigar.')
+          ],
+          fix: cor('Yes, I am needing more time.', 'am needing', 'need', 'TA', '"Need" é stative: I need more time. "Estou precisando" é comum em português, mas em inglês não vai para o -ing.'),
+          produce: wr('Desafio final: Ana pergunta a você: "What are you working on right now?" Responda em inglês com o Present Continuous.', [["i'm", 'i am', "we're", 'we are'], ['-ing']], 6, "I'm working on a new project right now.", 'TA', 'am/is/are + verbo-ing para o que está em andamento.')
+        })
       },
       practice: {
         tech: {
           title: 'Status no chat durante um incidente',
           context: 'O site está lento e o time quer saber, no chat, o que cada um está fazendo agora.',
+          scene: scene(
+            'O site está lento. No chat do incidente, Priya quer saber o que cada um está fazendo agora.',
+            line('Priya', 'The site is slow! Is anyone working on this?', 'O site está lento! Alguém está trabalhando nisso?'),
+            line('Rafa', "Yes, I'm troubleshooting the issue. The server isn't responding.", 'Sim, estou investigando o problema. O servidor não está respondendo.'),
+            line('Ken', "I'm restarting the service, give me a minute.", 'Estou reiniciando o serviço, me dá um minuto.'),
+            line('Priya', 'What is Ana doing?', 'O que a Ana está fazendo?'),
+            line('Rafa', 'Ana is deploying the hotfix right now.', 'A Ana está fazendo deploy da correção agora.'),
+            line('Priya', 'Is the hotfix working?', 'A correção está funcionando?'),
+            line('Ken', 'No. We are rolling back the release now.', 'Não. Estamos revertendo a versão agora.'),
+            line('Priya', 'OK. Do you understand the error?', 'Ok. Vocês entendem o erro?'),
+            line('Rafa', "Yes, I understand the error now. It's the cache.", 'Sim, agora entendo o erro. É o cache.')
+          ),
           chunks: [
             ch("I'm troubleshooting the issue.", 'Estou investigando o problema.', "I'm troubleshooting the login issue.", '/aɪm ˈtrʌbəlˌʃutɪŋ ði ˈɪʃu/'),
             ch("We're rolling back the release.", 'Estamos revertendo a versão.', "We're rolling back the release now.", '/wɪr ˈroʊlɪŋ bæk ðə rɪˈlis/'),
@@ -880,16 +909,31 @@ export default {
             ch("I'm restarting the service.", 'Estou reiniciando o serviço.', "I'm restarting the service, give me a minute.", '/aɪm riˈstɑrtɪŋ ðə ˈsɜrvɪs/'),
             ch('Is anyone working on this?', 'Alguém está trabalhando nisso?', 'Is anyone working on this ticket?', '/ɪz ˈɛniˌwʌn ˈwɜrkɪŋ ɑn ðɪs/')
           ],
-          exercises: [
-            fill('Complete com "deploy": "Wait, Ana ___ the hotfix right now."', 'is deploying', 'TA', 'Agora: is + deploying.', ["'s deploying"]),
-            mcq('Qual frase está correta?', ["I'm understanding the error now.", 'I understand the error now.', 'I understanding the error now.'], 1, 'TA', '"Understand" é stative verb.'),
-            cor('We is rolling back the release.', 'is', 'are', 'SO', 'Com "we": are rolling back.'),
-            lis('We are rolling back the release', 'TA', '"Roll back" = reverter.')
-          ]
+          exercises: steps({
+            recognize: mcq('Rafa diz que agora entende o erro. Qual frase ele usa?', ["I'm understanding the error now.", 'I understand the error now.', 'I understanding the error now.'], 1, 'TA', '"Understand" é stative verb: fica no simples.'),
+            build: ord('Monte a fala de Ken: "Estou reiniciando o serviço, me dá um minuto."', "I'm restarting the service, give me a minute.", 'TA', 'am + verbo-ing para o que está acontecendo agora.'),
+            gap: [
+              fill('Complete a fala de Rafa: "Ana ___ the hotfix right now." (verbo deploy)', 'is deploying', 'TA', 'Agora: is + deploying.', ["'s deploying"]),
+              lis('We are rolling back the release', 'TA', '"Roll back" = reverter.')
+            ],
+            fix: cor('Yes, I troubleshooting the issue.', 'I', "I'm", 'TA', 'Falta o verbo to be: I\'m troubleshooting. No português falado ("tô vendo") o "estar" encolhe, mas em inglês o am/is/are não pode sumir.', ['I am']),
+            produce: wr('Desafio final: Priya pergunta a você no chat: "Is anyone working on this?" Responda em inglês dizendo o que você está fazendo agora.', [["i'm", 'i am', "we're", 'we are'], ['-ing']], 5, "Yes, I'm restarting the service now.", 'TA', 'am/is/are + verbo-ing.')
+          })
         },
         business: {
           title: 'Atualizando o chefe por mensagem',
           context: 'Seu gestor pergunta como está a negociação e o que você está fazendo agora.',
+          scene: scene(
+            'O diretor, Mr. Hayes, manda mensagem para a Clara perguntando como está a negociação com a Acme.',
+            line('Hayes', 'Hi Clara, how is the Acme deal going?', 'Oi, Clara, como está indo o negócio com a Acme?'),
+            line('Clara', "I'm preparing the proposal for Acme right now.", 'Estou preparando a proposta para a Acme agora.'),
+            line('Hayes', 'And the price?', 'E o preço?'),
+            line('Clara', "We're negotiating the price this week. The client is reviewing the contract now.", 'Estamos negociando o preço esta semana. O cliente está revisando o contrato agora.'),
+            line('Hayes', 'Is Legal checking it too?', 'O jurídico também está verificando?'),
+            line('Clara', "Yes, Legal is reviewing the contract at the moment. I'm meeting them tomorrow at 10.", 'Sim, o jurídico está revisando o contrato no momento. Vou me encontrar com eles amanhã às 10.'),
+            line('Hayes', 'Can we talk now?', 'Podemos conversar agora?'),
+            line('Clara', "Can I call you back? I'm on a call. I want a better deal for us!", 'Posso te ligar depois? Estou numa ligação. Quero um acordo melhor para nós!')
+          ),
           chunks: [
             ch("I'm preparing the proposal.", 'Estou preparando a proposta.', "I'm preparing the proposal for Acme.", '/aɪm prɪˈpɛrɪŋ ðə prəˈpoʊzəl/'),
             ch("We're negotiating the price.", 'Estamos negociando o preço.', "We're negotiating the price this week.", '/wɪr nɪˈɡoʊʃiˌeɪtɪŋ ðə praɪs/'),
@@ -897,33 +941,63 @@ export default {
             ch("I'm meeting them tomorrow.", 'Vou me encontrar com eles amanhã.', "I'm meeting them tomorrow at 10.", '/aɪm ˈmitɪŋ ðɛm təˈmɑroʊ/'),
             ch("I'm on a call.", 'Estou numa ligação.', "Can I call you back? I'm on a call.", '/aɪm ɑn ə kɔl/')
           ],
-          exercises: [
-            fill('Complete com "review": "Legal ___ the contract at the moment."', 'is reviewing', 'TA', '"Legal" (o jurídico) = it: is reviewing.', ["'s reviewing"]),
-            mcq('Escolha: "We ___ a new supplier this month." (plano em andamento)', ['are testing', 'testing', 'are test'], 0, 'TA', 'are + verbo-ing.'),
-            cor('I am wanting a better deal.', 'wanting', 'want', 'TA', '"Want" é stative: I want a better deal.'),
-            lis('I am meeting the client tomorrow', 'TA', 'Compromisso marcado também usa Present Continuous.')
-          ]
+          exercises: steps({
+            recognize: mcq('Como Clara diz "Estou preparando a proposta"?', ["I'm preparing the proposal.", 'I preparing the proposal.', 'I am prepare the proposal.'], 0, 'TA', 'am + verbo-ing: I\'m preparing.'),
+            build: ord('Monte a fala de Clara: "Vou me encontrar com eles amanhã às 10."', "I'm meeting them tomorrow at 10.", 'TA', 'Compromisso já marcado também usa Present Continuous.'),
+            gap: [
+              fill('Complete a fala de Clara: "Yes, Legal ___ the contract at the moment." (verbo review)', 'is reviewing', 'TA', '"Legal" (o jurídico) = it: is reviewing.', ["'s reviewing"]),
+              lis('We are negotiating the price this week', 'TA', 'Ação em andamento neste período: are negotiating.')
+            ],
+            fix: cor('Can I call you back? I am wanting a better deal for us!', 'am wanting', 'want', 'TA', '"Want" é stative: I want a better deal. "Estou querendo" não vira "am wanting".'),
+            produce: wr('Desafio final: o chefe pergunta a você: "What are you doing right now?" Responda em inglês com o Present Continuous.', [["i'm", 'i am', "we're", 'we are'], ['-ing']], 5, "I'm preparing a proposal for a new client.", 'TA', 'am/is/are + verbo-ing.')
+          })
         },
         travel: {
           title: 'Mensagens durante a viagem',
           context: 'Você manda mensagens contando onde está e o que está fazendo na viagem.',
+          scene: scene(
+            'Paula troca mensagens com a irmã, Júlia, enquanto espera o voo de Londres para Lisboa.',
+            line('Júlia', 'Hi! Where are you now?', 'Oi! Onde você está agora?'),
+            line('Paula', "I'm waiting at the gate in London. It's raining here.", 'Estou esperando no portão em Londres. Está chovendo aqui.'),
+            line('Júlia', 'Is the flight on time?', 'O voo está no horário?'),
+            line('Paula', "Yes. Look, the flight is boarding. We're boarding now!", 'Sim. Olha, o voo está embarcando. Estamos embarcando agora!'),
+            line('Júlia', 'Where are you staying in Lisbon?', 'Onde vocês vão ficar em Lisboa?'),
+            line('Paula', "We're staying at a small hotel near the beach.", 'Estamos hospedadas num hotel pequeno perto da praia.'),
+            line('Júlia', 'Do you have your passport?', 'Você está com o passaporte?'),
+            line('Paula', 'Yes, I have my passport. Talk later!', 'Sim, estou com o passaporte. Falamos depois!')
+          ),
           chunks: [
             ch("We're boarding now.", 'Estamos embarcando agora.', "We're boarding now. See you in Lisbon!", '/wɪr ˈbɔrdɪŋ naʊ/'),
             ch("I'm waiting at the gate.", 'Estou esperando no portão.', "I'm waiting at gate 5.", '/aɪm ˈweɪtɪŋ æt ðə ɡeɪt/'),
             ch("We're staying at...", 'Estamos hospedados no...', "We're staying at a hotel downtown.", '/wɪr ˈsteɪɪŋ æt/'),
             ch("It's raining here.", 'Está chovendo aqui.', "It's raining here in London.", '/ɪts ˈreɪnɪŋ hɪr/'),
-            ch("The flight is boarding.", 'O voo está embarcando.', 'Flight 302 is now boarding.', '/ðə flaɪt ɪz ˈbɔrdɪŋ/')
+            ch('The flight is boarding.', 'O voo está embarcando.', 'Flight 302 is now boarding.', '/ðə flaɪt ɪz ˈbɔrdɪŋ/')
           ],
-          exercises: [
-            fill('Complete com "stay": "We ___ at a small hotel near the beach."', 'are staying', 'TA', 'Situação temporária: are staying.', ["'re staying"]),
-            mcq('Qual frase está correta?', ['I am having a passport.', 'I have a passport.', 'I having a passport.'], 1, 'TA', '"Have" com sentido de posse não vai para o -ing.'),
-            cor('It is rain a lot today.', 'rain', 'raining', 'TA', 'is + verbo-ing: It is raining.'),
-            lis('We are waiting at the gate', 'TA', 'Ação em andamento.')
-          ]
+          exercises: steps({
+            recognize: mcq('Paula confirma que está com o passaporte. Qual frase está correta?', ['I am having my passport.', 'I have my passport.', 'I having my passport.'], 1, 'TA', '"Have" com sentido de posse não vai para o -ing.'),
+            build: ord('Monte a fala de Paula: "Estou esperando no portão em Londres."', "I'm waiting at the gate in London.", 'TA', 'Ação em andamento: am + waiting.'),
+            gap: [
+              fill('Complete a fala de Paula: "We ___ at a small hotel near the beach." (verbo stay)', 'are staying', 'TA', 'Situação temporária: are staying.', ["'re staying"]),
+              lis('We are boarding now', 'TA', 'Ação acontecendo agora: are boarding.')
+            ],
+            fix: cor("I'm waiting at the gate in London. It is rain here.", 'rain', 'raining', 'TA', 'is + verbo-ing: It is raining. Assim como "está chovendo" tem o -ndo, o inglês exige o -ing.'),
+            produce: wr('Desafio final: sua irmã pergunta a você: "Where are you now and what are you doing?" Responda em inglês como se estivesse viajando.', [["i'm", 'i am', "we're", 'we are'], ['-ing']], 6, "I'm at the airport. I'm waiting at the gate.", 'TA', 'Present Continuous para o que está acontecendo agora.')
+          })
         },
         academic: {
           title: 'O que você está pesquisando agora?',
           context: 'No café do congresso, alguém pergunta em que você está trabalhando neste semestre.',
+          scene: scene(
+            'No intervalo do congresso, Omar pergunta à Lívia em que ela está trabalhando neste semestre.',
+            line('Omar', 'So, Lívia, what are you working on this semester?', 'Então, Lívia, em que você está trabalhando neste semestre?'),
+            line('Lívia', "I'm writing my thesis this year. I'm analyzing the interview data now.", 'Estou escrevendo minha tese este ano. Agora estou analisando os dados das entrevistas.'),
+            line('Omar', 'Interesting! Is your team collecting data too?', 'Interessante! Sua equipe também está coletando dados?'),
+            line('Lívia', 'Yes, my team is collecting data in two schools this month.', 'Sim, minha equipe está coletando dados em duas escolas este mês.'),
+            line('Omar', 'Are you testing a hypothesis?', 'Vocês estão testando alguma hipótese?'),
+            line('Lívia', "We're testing a new hypothesis about feedback. I believe this method works.", 'Estamos testando uma hipótese nova sobre feedback. Acredito que esse método funciona.'),
+            line('Omar', 'And your professors?', 'E seus professores?'),
+            line('Lívia', 'Professor Lima is reading about research methods, and Dr. Evans is teaching statistics this semester.', 'O professor Lima está lendo sobre métodos de pesquisa, e a Dr. Evans está dando aula de estatística este semestre.')
+          ),
           chunks: [
             ch("I'm writing my thesis.", 'Estou escrevendo minha tese.', "I'm writing my thesis this year.", '/aɪm ˈraɪtɪŋ maɪ ˈθisɪs/'),
             ch("I'm analyzing the data.", 'Estou analisando os dados.', "I'm analyzing the interview data.", '/aɪm ˈænəˌlaɪzɪŋ ðə ˈdeɪtə/'),
@@ -931,29 +1005,46 @@ export default {
             ch("I'm reading about...", 'Estou lendo sobre...', "I'm reading about research methods.", '/aɪm ˈridɪŋ əˈbaʊt/'),
             ch("She's teaching this semester.", 'Ela está dando aula este semestre.', "She's teaching statistics this semester.", '/ʃiz ˈtitʃɪŋ ðɪs ˈsɛməstər/')
           ],
-          exercises: [
-            fill('Complete com "collect": "My team ___ data in two schools this month."', 'is collecting', 'TA', '"My team" = it: is collecting.', ["'s collecting", 'are collecting']),
-            mcq('Qual frase está correta?', ['I am believing this method works.', 'I believe this method works.', 'I believing this method works.'], 1, 'TA', '"Believe" é stative verb.'),
-            cor('We are test a new hypothesis.', 'test', 'testing', 'TA', 'are + verbo-ing: are testing.'),
-            lis('I am writing my thesis this year', 'TA', 'Ação em andamento (período atual).')
-          ]
+          exercises: steps({
+            recognize: mcq('Lívia diz que acredita no método. Qual frase ela usa?', ['I am believing this method works.', 'I believe this method works.', 'I believing this method works.'], 1, 'TA', '"Believe" é stative verb: fica no simples.'),
+            build: ord('Monte a fala de Lívia: "Agora estou analisando os dados das entrevistas."', "I'm analyzing the interview data now.", 'TA', 'am + verbo-ing. "Dados das entrevistas" = interview data (o substantivo que qualifica vem antes).'),
+            gap: [
+              fill('Complete a fala de Lívia: "Yes, my team ___ data in two schools this month." (verbo collect)', 'is collecting', 'TA', '"My team" = it: is collecting.', ["'s collecting", 'are collecting']),
+              lis('I am writing my thesis this year', 'TA', 'Ação em andamento (período atual).')
+            ],
+            fix: cor("We're test a new hypothesis about feedback.", 'test', 'testing', 'TA', 'are + verbo-ing: we\'re testing. O -ing não pode faltar.'),
+            produce: wr('Desafio final: Omar pergunta a você: "What are you working on this semester?" Responda em inglês com o Present Continuous.', [["i'm", 'i am', "we're", 'we are'], ['-ing']], 6, "I'm writing a report and I'm reading about teaching.", 'TA', 'am/is/are + verbo-ing para o período atual (this semester, this year).')
+          })
         },
         pop: {
           title: 'O que você está fazendo?',
           context: 'Um amigo manda mensagem perguntando o que você está fazendo agora.',
+          scene: scene(
+            'Max manda mensagem para a Bia numa noite de sábado.',
+            line('Max', 'Hey! What are you up to?', 'E aí! O que você está fazendo?'),
+            line('Bia', "Nothing much, I'm just chilling. I'm watching the new season of Night Shift.", 'Nada de mais, só estou de boa. Estou vendo a nova temporada de Night Shift.'),
+            line('Max', "Cool! I'm playing online with my cousins.", 'Legal! Estou jogando online com meus primos.'),
+            line('Bia', 'My brother and I are watching the final episode now. Shh!', 'Meu irmão e eu estamos vendo o último episódio agora. Shh!'),
+            line('Max', 'Haha. I love this show!', 'Haha. Eu amo essa série!'),
+            line('Bia', "Me too! Oh, I'm heading out now. See you!", 'Eu também! Ah, estou saindo agora. Até mais!')
+          ),
           chunks: [
-            ch("I'm watching the new season.", 'Estou vendo a nova temporada.', "I'm watching the new season of The Bear.", '/aɪm ˈwɑtʃɪŋ ðə nu ˈsizən/'),
+            ch("I'm watching the new season.", 'Estou vendo a nova temporada.', "I'm watching the new season of Night Shift.", '/aɪm ˈwɑtʃɪŋ ðə nu ˈsizən/'),
             ch("I'm playing online.", 'Estou jogando online.', "I'm playing online with my cousins.", '/aɪm ˈpleɪɪŋ ˌɑnˈlaɪn/'),
             ch("I'm just chilling.", 'Só estou relaxando.', "Nothing much, I'm just chilling.", '/aɪm dʒʌst ˈtʃɪlɪŋ/'),
             ch("I'm heading out.", 'Estou saindo.', "I'm heading out now, see you!", '/aɪm ˈhɛdɪŋ aʊt/'),
             ch('What are you up to?', 'O que você está fazendo?', 'Hey! What are you up to?', '/wʌt ɑr ju ʌp tu/')
           ],
-          exercises: [
-            fill('Complete com "watch": "Shh! We ___ the final episode."', 'are watching', 'TA', 'Agora: are watching.', ["'re watching"]),
-            mcq('Qual frase está correta?', ['I am loving this song.', 'I love this song.', 'I loving this song.'], 1, 'TA', 'No inglês padrão "love" é stative (o slogan "I\'m lovin\' it" é publicidade).'),
-            cor('What you are doing now?', 'you are', 'are you', 'SO', 'Pergunta inverte: What are you doing now?'),
-            lis('What are you up to', 'CO', '"What are you up to?" = o que você está fazendo?')
-          ]
+          exercises: steps({
+            recognize: mcq('Max diz que ama a série. Qual frase está correta?', ['I am loving this show!', 'I love this show!', 'I loving this show!'], 1, 'TA', 'No inglês padrão "love" é stative (o slogan "I\'m lovin\' it" é publicidade).'),
+            build: ord('Monte a fala de Max: "Estou jogando online com meus primos."', "I'm playing online with my cousins.", 'TA', 'am + verbo-ing para o que está acontecendo agora.'),
+            gap: [
+              fill('Complete a fala de Bia: "My brother and I ___ the final episode now." (verbo watch)', 'are watching', 'TA', '"My brother and I" = we: are watching.', ["'re watching"]),
+              lis('What are you up to', 'CO', '"What are you up to?" = o que você está fazendo?')
+            ],
+            fix: cor('Nothing much, I just chilling.', 'I', "I'm", 'TA', 'Falta o verbo to be: I\'m just chilling. "Tô de boa" encolhe o "estar", mas em inglês o am não some.', ['I am']),
+            produce: wr('Desafio final: Max pergunta a você: "What are you up to?" Responda em inglês dizendo o que você está fazendo agora.', [["i'm", 'i am'], ['-ing']], 4, "I'm watching a movie with my family.", 'TA', 'am + verbo-ing.')
+          })
         }
       }
     }
