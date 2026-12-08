@@ -221,8 +221,10 @@ async function doLessonExercises(name, count, wantRight = () => true) {
 async function doExam(name, wantRight = () => true) {
   const ok = await page.waitForSelector('#exam-options', { timeout: 4000 }).then(() => true).catch(() => false);
   if (!ok) { fail(`${name}: prova não abriu`); return null; }
-  const total = parseInt((await page.textContent('.exam-question-counter')).match(/de (\d+)/)[1], 10);
-  for (let i = 0; i < total && !frozen; i++) {
+  const counter = await page.textContent('.exam-question-counter');
+  const total = parseInt(counter.match(/de (\d+)/)[1], 10);
+  const first = parseInt(counter.match(/Questão (\d+)/)[1], 10) - 1; // a saved exam resumes mid-way
+  for (let i = first; i < total && !frozen; i++) {
     const r = await answer('#exam-options', wantRight(i));
     if (r.error) { fail(`${name} q${i + 1}: ${r.error}`); return null; }
     if (!(await tap('#next-question', `${name} q${i + 1}`))) return null;
@@ -754,6 +756,70 @@ else {
 }
 await goHash('#reviews?recurring=1', 'Erros recorrentes');
 if (!/Erros recorrentes/.test(await mainText())) fail('tela de erros recorrentes não abriu');
+
+// ---------- 7. Translation in every tab, save at every answer ----------
+console.log('Tradução em todas as abas e salvamento a cada resposta');
+await newPage();
+await seed({});
+// Lesson: "Ocultar" from step 1, "Reler" after.
+await goHash('#lesson/A1/0/0', 'lição para ocultar contexto');
+await page.waitForSelector('#start-practice', { timeout: 4000 }).catch(() => {});
+const ctxBtn = async () => (await page.textContent('#lesson-context .context-reopen').catch(() => '')).trim();
+if ((await ctxBtn()) !== 'Ocultar') fail(`passo 1 sem botão Ocultar no Contexto Real (veio "${await ctxBtn()}")`);
+else {
+  await tap('#lesson-context .context-reopen', 'Ocultar contexto');
+  if (await page.isVisible('#lesson-context .context-body')) fail('Ocultar não escondeu o Contexto Real');
+  if ((await ctxBtn()) !== 'Reler') fail('depois de ocultar, o botão não virou Reler');
+  await tap('#lesson-context .context-reopen', 'Reler contexto');
+  if (!(await page.isVisible('#lesson-context .context-body'))) fail('Reler não mostrou o Contexto Real');
+}
+// Save at once after an answer (no 300 ms debounce).
+const savedAt = () => page.evaluate(() => JSON.parse(localStorage.getItem('lexis:v1'))?._savedAt || 0);
+const savedBefore = await savedAt();
+await page.evaluate(() => window.dispatchEvent(new CustomEvent('lexis:learned', { detail: { at: Date.now(), type: 'answer', correct: true, source: 'practice', xp: 0 } })));
+await page.waitForTimeout(40);
+if (!((await savedAt()) > savedBefore)) fail('resposta não foi salva na hora (localStorage sem _savedAt novo)');
+// Treino: translation button on the exercises of a topic.
+await goHash('#practice?topic=A1.1', 'Treino A1.1');
+let sawTr = false;
+for (let i = 0; i < 6 && !sawTr && !frozen; i++) {
+  await page.waitForSelector('#practice-exercise #exercise-content', { timeout: 3000 }).catch(() => {});
+  if (await page.$('#practice-exercise .tr-toggle')) { sawTr = true; break; }
+  const r = await answer('#practice-exercise #exercise-content', true);
+  if (r.error) { fail(`Treino: ${r.error}`); break; }
+  if (await page.$('#submit-exercise')) await tap('#submit-exercise', 'Treino Verificar');
+  await tap('#next-exercise', 'Treino Próximo');
+}
+if (!sawTr) fail('Treino A1.1 sem botão "Ver tradução"');
+else {
+  await tap('#practice-exercise .tr-toggle', 'Treino: Ver tradução');
+  if (!((await page.textContent('#practice-exercise .tr-text').catch(() => '')).trim()) || !(await page.isVisible('#practice-exercise .tr-text'))) fail('Treino: tradução não apareceu');
+}
+// Exam: answers saved at every question, resumed after closing the app.
+await goHash('#exam/A1', 'prova para retomar');
+await page.waitForSelector('#exam-options', { timeout: 4000 }).catch(() => {});
+for (let i = 0; i < 2 && !frozen; i++) {
+  const r = await answer('#exam-options', true);
+  if (r.error) { fail(`prova retomar q${i + 1}: ${r.error}`); break; }
+  await tap('#next-question', `prova retomar q${i + 1}`);
+}
+await page.reload();
+await page.waitForTimeout(400);
+await goHash('#exam/A1', 'reabrir prova');
+await page.waitForSelector('.exam-question-counter', { timeout: 4000 }).catch(() => {});
+const resumed = (await page.textContent('.exam-question-counter').catch(() => '')).trim();
+if (!/Questão 3 de/.test(resumed)) fail(`prova não retomou na questão 3 (${resumed})`);
+let examTr = false;
+for (let i = 0; i < 3 && !examTr && !frozen; i++) {
+  if (await page.$('.exam-question .tr-toggle')) { examTr = true; break; }
+  await tap('#prev-question', 'prova: anterior');
+}
+if (!examTr) fail('prova A1 sem botão "Ver tradução"');
+const sc7 = await doExam('prova A1 retomada');
+if (!sc7) fail('prova retomada não terminou');
+const leftover = await page.evaluate(() => JSON.parse(localStorage.getItem('lexis:v1'))?.examResume ?? null);
+await page.waitForTimeout(400);
+if (await page.evaluate(() => JSON.parse(localStorage.getItem('lexis:v1'))?.examResume)) fail(`prova terminada continua salva para retomar (${JSON.stringify(leftover).slice(0, 80)})`);
 
 await browser.close();
 server.kill();

@@ -1,4 +1,4 @@
-import { mcq, fill, ord, cor, lis, wr, ch, line, scene, steps } from '../lib.mjs';
+import { mcq, fill, ord, cor, lis, wr, ch, line, scene, steps, tr } from '../lib.mjs';
 
 export default {
   level: 'A1',
@@ -624,7 +624,7 @@ export default {
             build: ord('Monte a pergunta de Max: "Quem faz a protagonista?"', 'Who plays the main character?', 'SO', '"Who" é o sujeito: sem auxiliar, verbo com -s.'),
             gap: [
               fill('Complete a pergunta de Bia: "How many seasons ___ there?"', 'are', 'SO', 'Plural: How many seasons are there?'),
-              lis('What is it about', 'SO', '"É sobre o quê?" = What is it about? A preposição fica no fim.')
+              tr(lis('What is it about', 'SO', '"É sobre o quê?" = What is it about? A preposição fica no fim.'), 'É sobre o quê?')
             ],
             fix: cor('Where I can watch it in Brazil?', 'I can', 'can I', 'SO', 'Pergunta com modal: "can" antes do sujeito. Em português a ordem não muda ("Onde eu posso...?").'),
             produce: wr('Desafio final: Max quer saber da sua série favorita, mas primeiro faça a ele 2 perguntas em inglês sobre a série dele.', [['what', 'who', 'where', 'when', 'how'], ['is', 'does', 'do', 'can', 'are']], 6, 'What is it about? Where can I watch it?', 'SO', 'Wh- + auxiliar (is, does, can) + sujeito.')
@@ -1052,15 +1052,15 @@ export default {
   exam: {
     passScore: 75,
     questions: [
-      fill('Complete: "She ___ an analyst and she lives in London."', 'is', 'SO', 'Verbo to be com she: is.'),
+      tr(fill('Complete: "She ___ an analyst and she lives in London."', 'is', 'SO', 'Verbo to be com she: is.'), 'Ela é analista e mora em Londres.'),
       ord('Traduza montando a frase: "Existem dois arquivos na pasta."', 'There are two files in the folder.', 'PT', 'Existência no plural: There are.'),
-      mcq('Escolha: "What ___ your team do every morning?"', ['do', 'does', 'is'], 1, 'SO', '"Your team" = it: does.'),
+      tr(mcq('Escolha: "What ___ your team do every morning?"', ['do', 'does', 'is'], 1, 'SO', '"Your team" = it: does.'), 'O que a sua equipe faz toda manhã?'),
       mcq('O que significa "I need to attend a conference"?', ['Preciso atender uma conferência.', 'Preciso participar de uma conferência.', 'Preciso organizar uma conferência.'], 1, 'FF', '"Attend" = participar/frequentar.'),
-      cor('Have a meeting at 3 PM.', 'Have', 'There is', 'PT', 'Existência: There is a meeting (ou We have a meeting).', ["There's", 'We have']),
-      fill('Complete com "update": "Look! The system ___ automatically."', 'is updating', 'TA', 'Agora: is + updating.', ["'s updating"]),
+      tr(cor('Have a meeting at 3 PM.', 'Have', 'There is', 'PT', 'Existência: There is a meeting (ou We have a meeting).', ["There's", 'We have']), 'Tem uma reunião às 15h.'),
+      tr(fill('Complete com "update": "Look! The system ___ automatically."', 'is updating', 'TA', 'Agora: is + updating.', ["'s updating"]), 'Olha! O sistema está atualizando sozinho.'),
       mcq('Qual opção está ERRADA?', ['I am 30 years old.', 'I have 30 years.', 'She is 25.'], 1, 'PT', 'Idade usa to be. "I have 30 years" é tradução literal.'),
       ord('Ordene a pergunta:', 'How much does it cost?', 'SO', 'Wh- + does + sujeito + verbo base.'),
-      fill('Complete com "not / understand": "They ___ the instructions yet."', "don't understand", 'TA', 'Negativa no presente com they: don\'t + verbo. Understand é stative.', ['do not understand']),
+      tr(fill('Complete com "not / understand": "They ___ the instructions yet."', "don't understand", 'TA', 'Negativa no presente com they: don\'t + verbo. Understand é stative.', ['do not understand']), 'Eles ainda não entendem as instruções.'),
       wr('Escreva 2 frases: seu nome, sua área e o que você está estudando agora.', [["i'm", 'i am', 'my name is'], ['work', 'study', 'student', 'developer', 'manager', 'engineer', 'analyst', 'researcher', 'teacher'], ['-ing']], 10, "I'm Carlos and I work in technology. I'm currently studying English.", 'TA', 'Precisa de: apresentação (I\'m / My name is), área (work / study...) e uma ação agora com -ing.')
     ]
   }

@@ -13,11 +13,41 @@ const SAVE_DEBOUNCE_MS = 300;
 let saveTimeout = null;
 let isSaving = false;
 let pendingResolves = [];
+let latestState = null;
+// What this page last read or wrote. flush() writes only if the stored copy is
+// still that one: a restore from the cloud, an import or a reset that wrote
+// localStorage and reloads must not be overwritten by the page going away.
+let knownRaw;
+
+function write(state, { urgent = false } = {}) {
+  clearTimeout(saveTimeout);
+  saveTimeout = null;
+  const waiting = pendingResolves.splice(0);
+  isSaving = true;
+  try {
+    const toSave = {
+      ...state,
+      _version: STORAGE_VERSION,
+      _savedAt: Date.now()
+    };
+    const raw = JSON.stringify(toSave);
+    localStorage.setItem(STORAGE_KEY, raw);
+    knownRaw = raw;
+    // cloud-sync.js listens and uploads to Firestore when signed in
+    window.dispatchEvent(new CustomEvent('lexis:saved', { detail: { urgent } }));
+  } catch (e) {
+    console.error('Storage save failed:', e);
+  } finally {
+    isSaving = false;
+    waiting.forEach(r => r());
+  }
+}
 
 export class Storage {
   static load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
+      knownRaw = raw;
       if (!raw) return defaultState();
 
       const parsed = JSON.parse(raw);
@@ -33,6 +63,7 @@ export class Storage {
   }
 
   static save(state) {
+    latestState = state;
     if (isSaving) return Promise.resolve();
 
     clearTimeout(saveTimeout);
@@ -40,26 +71,28 @@ export class Storage {
       // A newer save replaces the timer: resolve every waiting caller when the
       // write happens, or an earlier `await Storage.save()` would hang forever.
       pendingResolves.push(resolve);
-      saveTimeout = setTimeout(async () => {
-        const waiting = pendingResolves.splice(0);
-        isSaving = true;
-        try {
-          const toSave = {
-            ...state,
-            _version: STORAGE_VERSION,
-            _savedAt: Date.now()
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-          // cloud-sync.js listens and uploads to Firestore when signed in
-          window.dispatchEvent(new CustomEvent('lexis:saved'));
-        } catch (e) {
-          console.error('Storage save failed:', e);
-        } finally {
-          isSaving = false;
-          waiting.forEach(r => r());
-        }
-      }, SAVE_DEBOUNCE_MS);
+      saveTimeout = setTimeout(() => write(latestState), SAVE_DEBOUNCE_MS);
     });
+  }
+
+  /**
+   * Write right now, with no debounce: after every answer, so closing the
+   * app a moment later loses nothing. cloud-sync uploads it sooner, too.
+   */
+  static saveNow(state) {
+    latestState = state;
+    write(state, { urgent: true });
+  }
+
+  /** Write a save that is still waiting for its debounce (app going away). */
+  static flush() {
+    if (!saveTimeout || !latestState) return;
+    if (knownRaw !== undefined && localStorage.getItem(STORAGE_KEY) !== knownRaw) {
+      clearTimeout(saveTimeout); // someone else wrote it (restore, import, reset)
+      saveTimeout = null;
+      return;
+    }
+    write(latestState, { urgent: true });
   }
 
   /** Any saved version -> current schema (see migrations.js). */

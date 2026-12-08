@@ -25,6 +25,7 @@ import { renderAchievements } from './pages/achievements.js';
 import { renderReviews } from './pages/reviews.js';
 import { renderWelcome, welcomeGuard } from './features/welcome.js';
 import { initBackNav } from './core/back-nav.js';
+import { onLearned } from './core/events.js';
 
 // Login screen before the first questions (onboarding and placement)
 router.addGuard(welcomeGuard);
@@ -61,6 +62,15 @@ async function initApp() {
         await Storage.save(state.snapshot());
       }
     });
+
+    // 3b. Every answer (lesson, Treino, Revisões, prova) is written at once,
+    // not after the debounce: closing the app right after loses nothing.
+    // Runs after the learning journal has applied the event (same tick).
+    onLearned(() => setTimeout(() => Storage.saveNow(state.snapshot()), 0));
+    const flushSave = () => Storage.flush();
+    window.addEventListener('pagehide', flushSave);
+    document.addEventListener('pause', flushSave); // Capacitor: app to background
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 
     // 4. Initialize tabs
     initTabs();
