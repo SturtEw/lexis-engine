@@ -12,8 +12,10 @@ import { defaultProfile } from '../services/profile.js';
 import { defaultStats } from '../services/stats.js';
 import { defaultGamification } from '../services/gamification.js';
 import { defaultA11y } from './a11y.js';
+import { defaultSrs } from '../services/srs.js';
+import { defaultMistakes } from '../services/mistakes.js';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 /** Lessons per module in the curriculum when v2 came out (core, practice, reading). */
@@ -38,7 +40,9 @@ export function defaultState() {
     a11y: defaultA11y(),
     profile: defaultProfile(),
     stats: defaultStats(),
-    gamification: defaultGamification()
+    gamification: defaultGamification(),
+    srs: defaultSrs(),
+    mistakes: defaultMistakes()
   };
 }
 
@@ -107,6 +111,20 @@ function toV2(data) {
 }
 
 /**
+ * v2 -> v3: spaced repetition and mistakes by topic. They start empty; the
+ * expressions of lessons already done enter the reviews once the curriculum
+ * is loaded (services/learning.js, srs.seeded).
+ */
+function toV3(data) {
+  const out = { ...data };
+  const srs = out.srs && typeof out.srs === 'object' ? out.srs : {};
+  out.srs = { ...defaultSrs(), ...srs, items: { ...(srs.items || {}) }, log: { ...(srs.log || {}) } };
+  const mistakes = out.mistakes && typeof out.mistakes === 'object' ? out.mistakes : {};
+  out.mistakes = { ...defaultMistakes(), ...mistakes, topics: { ...(mistakes.topics || {}) } };
+  return out;
+}
+
+/**
  * Bring any saved object up to SCHEMA_VERSION. Returns a clean state without
  * the `_version` / `_savedAt` bookkeeping keys.
  */
@@ -115,10 +133,11 @@ export function migrate(data) {
   const { _version, _savedAt, ...clean } = data;
   // v2 parts stay out of the base so toV2 can tell "missing" (rebuild it
   // from v1 data) from "present" (keep it).
-  const { profile, stats, gamification, ...base } = defaultState();
+  const { profile, stats, gamification, srs, mistakes, ...base } = defaultState();
   let out = { ...base, ...clean };
   // Every step is idempotent, so a v2 object saved by an old APK (which keeps
   // writing _version 1) passes through again without harm.
   out = toV2(out);
+  out = toV3(out);
   return out;
 }

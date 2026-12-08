@@ -11,6 +11,8 @@ import { showToast } from '../ui/components.js';
 import { GOALS, DAILY_GOALS, goalById } from '../services/profile.js';
 import { defaultStats } from '../services/stats.js';
 import { defaultGamification } from '../services/gamification.js';
+import { defaultSrs } from '../services/srs.js';
+import { defaultMistakes } from '../services/mistakes.js';
 
 // Domain options
 const DOMAINS = [
@@ -392,6 +394,8 @@ async function completeOnboarding() {
   state.set('profile', { goal: onboardingData.goal, dailyMinutes: onboardingData.dailyMinutes || 10 });
   state.set('stats', defaultStats());
   state.set('gamification', defaultGamification());
+  state.set('srs', { ...defaultSrs(), seeded: true });
+  state.set('mistakes', defaultMistakes());
 
   await Storage.save(state.snapshot());
 

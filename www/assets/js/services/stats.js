@@ -61,7 +61,7 @@ function secondsFor(s, ev) {
   const gap = s.lastActiveAt ? (ev.at - s.lastActiveAt) / 1000 : Infinity;
   if (ev.type === 'lesson-start') return gap <= MAX_GAP_S ? gap : 0;
   if (gap <= MAX_GAP_S && gap >= 0) return gap;
-  if (ev.type === 'answer') return Math.min((Number(ev.ms) || 30000) / 1000, MAX_ANSWER_S);
+  if (ev.type === 'answer' || ev.type === 'review') return Math.min((Number(ev.ms) || 30000) / 1000, MAX_ANSWER_S);
   return 0;
 }
 
@@ -96,6 +96,11 @@ export function applyEvent(stats, ev) {
         s.run = 0;
       }
       s.byType[t] = bt;
+      break;
+    }
+    case 'review': {
+      // Flashcard of the reviews screen: study day and XP, not an exercise.
+      if (ev.xp > 0) dayEntry(s, day).xp += ev.xp;
       break;
     }
     case 'lesson-complete':

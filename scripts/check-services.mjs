@@ -1,15 +1,20 @@
 /**
  * Unit checks for the logic services (no browser): saved-progress migration,
- * stats, XP levels, weekly goal and achievements.
+ * stats, XP levels, weekly goal, achievements, spaced repetition and
+ * mistakes by topic.
  * Run: npm run check (after check-questions) or node scripts/check-services.mjs
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { migrate, defaultState, SCHEMA_VERSION } from '../www/assets/js/core/migrations.js';
 import { localDay, addDays, weekStart, daysBetween } from '../www/assets/js/core/dates.js';
 import { applyEvent, defaultStats, cefrMap, learnedChunks, currentStreak, weeklySeries, accuracyPct, lessonKey } from '../www/assets/js/services/stats.js';
 import { levelInfo, xpForLevel, addXp, weeklyGoal, weeksGoalMet, personalRecords } from '../www/assets/js/services/gamification.js';
 import { ACHIEVEMENTS, evaluateAchievements, newlyUnlocked } from '../www/assets/js/services/achievements.js';
 import { GOALS, inferGoal, goalById } from '../www/assets/js/services/profile.js';
+import { defaultSrs, addItems, review, recordMistake, chunkItem, exerciseItem, questionId, cleanQuestion, sessionQueue, priorityOf, recurringItems, retention, srsSummary, INTERVALS, MAX_BOX, MAX_EXERCISE_ITEMS } from '../www/assets/js/services/srs.js';
+import { applyAnswer, weakTopics, defaultMistakes } from '../www/assets/js/services/mistakes.js';
+import { TOPICS, topicLabel, topicPosition } from '../www/assets/js/services/topics.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -87,7 +92,7 @@ test('migration of empty / broken data gives the defaults', () => {
   const fresh = migrate({});
   assert.equal(fresh.onboardingComplete, false);
   assert.equal(fresh.stats.answers, 0);
-  assert.equal(SCHEMA_VERSION, 2);
+  assert.equal(SCHEMA_VERSION, 3);
 });
 
 test('JSON round trip (Firestore and backup) keeps v2 data', () => {
@@ -249,6 +254,131 @@ test('achievements: empty context unlocks nothing; progress grows', () => {
   const w300 = all.find(a => a.id === 'words-300');
   assert.equal(w300.pct, 40);
   assert.equal(newlyUnlocked(ctx, { 'words-10': 'x' }).some(a => a.id === 'words-10'), false);
+});
+
+// ---------- v3: spaced repetition and mistakes ----------
+test('migration v3 adds empty srs and mistakes, keeps existing ones', () => {
+  const m = migrate(v1);
+  assert.deepEqual(m.srs, defaultSrs());
+  assert.deepEqual(m.mistakes, defaultMistakes());
+  const withData = { ...m, srs: { items: { 'c:x': { id: 'c:x', box: 2 } }, log: {}, seeded: true }, mistakes: { topics: { 'B1.1': { n: 5, wrong: 2 } } } };
+  const again = migrate(JSON.parse(JSON.stringify({ ...withData, _version: 3 })));
+  assert.equal(again.srs.items['c:x'].box, 2);
+  assert.equal(again.srs.seeded, true);
+  assert.equal(again.mistakes.topics['B1.1'].wrong, 2);
+  // An old APK (v2) re-saving keeps v3 fields it does not know.
+  assert.deepEqual(migrate({ ...again, _version: 2 }), again);
+});
+
+const chunk = { phrase: 'Have you ever...?', meaning: 'Você já...?', example: 'Have you ever worked abroad?', phonetic: '/hæv ju ˈɛvər/' };
+const q = { type: 'mcq', prompt: 'I ___ been there.', options: ['have', 'has'], answer: 0, topic: 'B1.1', category: 'CAT_TENSE_ASPECT', onComplete: () => {}, _source: 'x' };
+
+test('srs: items, ids and clean questions', () => {
+  const c = chunkItem(chunk, { level: 'B1', topic: 'B1.1' });
+  assert.equal(c.kind, 'chunk');
+  assert.equal(c.front, 'Have you ever...?');
+  assert.equal(c.id, chunkItem({ phrase: ' have you EVER...? ' }).id, 'id ignores case and spaces');
+  const clean = cleanQuestion(q);
+  assert.equal(clean.onComplete, undefined);
+  assert.equal(clean._source, undefined);
+  assert.equal(exerciseItem(q).id, questionId(q));
+  assert.equal(exerciseItem(q).topic, 'B1.1');
+});
+
+test('srs: intervals 1, 3, 7, 15, 30, 60 and reset on error', () => {
+  assert.deepEqual(INTERVALS, [1, 3, 7, 15, 30, 60]);
+  const day = '2026-12-08';
+  let s = addItems(defaultSrs(), [chunkItem(chunk)], day);
+  const id = Object.keys(s.items)[0];
+  assert.equal(s.items[id].due, '2026-12-09');
+  assert.equal(s.items[id].box, 0);
+  let today = '2026-12-09';
+  const dues = [];
+  for (let i = 0; i < 6; i++) {
+    s = review(s, id, true, today);
+    dues.push(daysBetween(today, s.items[id].due));
+    today = s.items[id].due;
+  }
+  assert.deepEqual(dues, [3, 7, 15, 30, 60, 60]);
+  assert.equal(s.items[id].box, MAX_BOX);
+  s = review(s, id, false, today);
+  assert.equal(s.items[id].box, 0);
+  assert.equal(s.items[id].due, addDays(today, 1));
+  assert.equal(s.items[id].lapses, 1);
+  // Adding the same item again keeps its state.
+  assert.equal(addItems(s, [chunkItem(chunk)], today).items[id].reps, 7);
+});
+
+test('srs: mistakes, priority, queue, retention and summary', () => {
+  const day = '2026-12-08';
+  let s = recordMistake(defaultSrs(), exerciseItem(q), day);
+  const id = questionId(q);
+  assert.equal(s.items[id].ko, 1);
+  s = recordMistake(s, exerciseItem(q), day);
+  assert.equal(s.items[id].ko, 2);
+  assert.equal(recurringItems(s).length, 1);
+  s = addItems(s, [chunkItem(chunk)], day);
+  assert.equal(sessionQueue(s, day).length, 0, 'nothing due on the day added');
+  const later = '2026-12-13';
+  const queue = sessionQueue(s, later);
+  assert.equal(queue.length, 2);
+  assert.equal(queue[0].id, id, 'repeated mistake first');
+  assert.equal(priorityOf(s.items[id], later), 'alta');
+  s = review(s, id, true, later);
+  s = review(s, Object.keys(s.items).find(k => k !== id), false, later);
+  assert.equal(retention(s, later), 50);
+  assert.equal(retention(defaultSrs(), later), null);
+  const sum = srsSummary(s, later);
+  assert.equal(sum.total, 2);
+  assert.equal(sum.due, 0);
+  assert.equal(sum.tomorrow, 1);
+  assert.equal(sum.reviewedToday, 2);
+});
+
+test('srs: size limits (Firestore document stays small)', () => {
+  const day = '2026-12-08';
+  const many = Array.from({ length: MAX_EXERCISE_ITEMS + 50 }, (_, i) => exerciseItem({ ...q, prompt: `p${i}` }));
+  const s = addItems(defaultSrs(), many, day);
+  assert.equal(Object.keys(s.items).length, MAX_EXERCISE_ITEMS);
+  assert.ok(JSON.stringify(s).length < 200 * 1024);
+});
+
+test('mistakes: weak topics need 4 answers and 25% wrong', () => {
+  let m = defaultMistakes();
+  for (let i = 0; i < 3; i++) m = applyAnswer(m, { topic: 'B1.1', correct: false, day: '2026-12-08' });
+  assert.equal(weakTopics(m).length, 0, 'only 3 answers');
+  m = applyAnswer(m, { topic: 'B1.1', correct: true });
+  for (let i = 0; i < 8; i++) m = applyAnswer(m, { topic: 'A2.5', correct: i > 1 });
+  for (let i = 0; i < 8; i++) m = applyAnswer(m, { topic: 'A1.1', correct: true });
+  m = applyAnswer(m, { topic: null, correct: false });
+  const weak = weakTopics(m, [{ topic: 'B1.1' }, { topic: 'B1.1' }]);
+  assert.deepEqual(weak.map(t => t.code), ['B1.1', 'A2.5']);
+  assert.equal(weak[0].rate, 75);
+  assert.equal(weak[0].recurring, 2);
+  assert.equal(weak[0].label, 'Present Perfect');
+  assert.equal(weak[0].last, '2026-12-08');
+});
+
+test('topics: 30 module codes with names and positions', () => {
+  assert.equal(Object.keys(TOPICS).length, 30);
+  assert.deepEqual(topicPosition('B1.1'), { level: 'B1', module: 0 });
+  assert.deepEqual(topicPosition('C2.5'), { level: 'C2', module: 4 });
+  assert.equal(topicPosition('X'), null);
+  assert.equal(topicLabel('Z9.9'), 'Z9.9');
+  const cur = JSON.parse(readFileSync(new URL('../www/assets/data/curriculum.json', import.meta.url), 'utf8'));
+  let tagged = 0;
+  Object.values(cur.domains).forEach(d => Object.values(d.core || {}).forEach(level => level.modules.forEach(m => {
+    assert.ok(TOPICS[m.code], `module code ${m.code} has a topic name`);
+    m.lessons.forEach(l => (l.exercises || []).forEach(ex => { assert.equal(ex.topic, m.code); tagged++; }));
+  })));
+  assert.ok(tagged > 1000, `exercises tagged: ${tagged}`);
+});
+
+test('stats: flashcard review counts XP and time, not exercises', () => {
+  const s = applyEvent(defaultStats(), { type: 'review', id: 'c:x', correct: true, ms: 4000, xp: 10, at: t0 });
+  assert.equal(s.answers, 0);
+  assert.equal(s.studySeconds, 4);
+  assert.equal(s.daily[localDay(new Date(t0))].xp, 10);
 });
 
 // ---------- profile ----------

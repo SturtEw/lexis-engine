@@ -7,6 +7,7 @@
 import { state } from '../core/state.js';
 import { Progression } from './progression.js';
 import { emitLearned } from '../core/events.js';
+import { cleanQuestion } from '../services/srs.js';
 import { applyQuestionPrefs, renderQuestion, bindQuestion, isCorrect, isValidQuestion, validateQuestion, questionTitle, formatExpected, escapeHtml } from './question-kit.js';
 
 let currentExercise = null;
@@ -14,9 +15,13 @@ let exerciseStartTime = 0;
 let isFirstTry = true;
 
 export class ExerciseEngine {
-  /** options.source: 'lesson' (default) or 'practice', for the learning journal. */
+  /**
+   * options.source: 'lesson' (default), 'practice' or 'review', for the
+   * learning journal. options.extra: fields added to its answer event
+   * (reviewId, requeue).
+   */
   static renderExercise(exerciseData, container, onComplete, options = {}) {
-    currentExercise = { ...exerciseData, onComplete, _source: options.source || 'lesson' };
+    currentExercise = { ...exerciseData, onComplete, _source: options.source || 'lesson', _extra: options.extra || {}, _question: cleanQuestion(exerciseData) };
     exerciseStartTime = Date.now();
     isFirstTry = true;
 
@@ -91,7 +96,7 @@ export class ExerciseEngine {
     if (correct) {
       const xp = Progression.awardXP(isFirstTry, isAdvanced);
       Progression.recordExerciseResult(true, currentExercise.category);
-      emitLearned({ type: 'answer', correct: true, category: currentExercise.category, qtype: currentExercise._qtype, ms: timeSpent, xp, source: currentExercise._source });
+      emitLearned({ type: 'answer', correct: true, category: currentExercise.category, qtype: currentExercise._qtype, ms: timeSpent, xp, source: currentExercise._source, topic: currentExercise.topic || null, question: currentExercise._question, ...currentExercise._extra });
 
       feedbackContainer.innerHTML = `
         <div class="exercise-feedback success" role="alert">
@@ -106,7 +111,7 @@ export class ExerciseEngine {
     } else {
       Progression.applyErrorPenalty();
       Progression.recordExerciseResult(false, currentExercise.category);
-      emitLearned({ type: 'answer', correct: false, category: currentExercise.category, qtype: currentExercise._qtype, ms: timeSpent, xp: 0, source: currentExercise._source });
+      emitLearned({ type: 'answer', correct: false, category: currentExercise.category, qtype: currentExercise._qtype, ms: timeSpent, xp: 0, source: currentExercise._source, topic: currentExercise.topic || null, question: currentExercise._question, ...currentExercise._extra });
       isFirstTry = false;
 
       feedbackContainer.innerHTML = `

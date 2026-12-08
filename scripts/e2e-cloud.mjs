@@ -99,6 +99,8 @@ await A.ctx.setOffline(true);
 await A.page.evaluate(async () => {
   const { state } = await import('./assets/js/core/state.js');
   state.set('xp', 888);
+  state.set('srs', { items: { 'c:teste': { id: 'c:teste', kind: 'chunk', front: 'Have you ever...?', back: 'Você já...?', box: 2, due: '2026-12-20', reps: 2, ok: 2, ko: 0, lapses: 0, added: '2026-12-01', last: '2026-12-08' } }, log: { '2026-12-08': { n: 2, ok: 2 } }, seeded: true });
+  state.set('mistakes', { topics: { 'B1.1': { n: 6, wrong: 3, last: '2026-12-08' } } });
 });
 await A.page.waitForTimeout(4000);
 const offText = await statusText(A.page);
@@ -137,9 +139,11 @@ await B.page.waitForTimeout(1500);
 const restored = await B.page.evaluate(() => JSON.parse(localStorage.getItem('lexis:v1')));
 restored?.level === 'B1' && restored?.xp === 888 && restored?.onboardingComplete
   ? ok('progresso B1 / 888 XP recuperado') : fail(`recuperado: ${JSON.stringify({ level: restored?.level, xp: restored?.xp })}`);
-// v2 data (stats, XP level, profile) travels with the progress.
-restored?.stats && restored?.gamification && restored?.profile && restored?._version === 2
-  ? ok('estatísticas, conquistas e perfil (v2) recuperados') : fail(`v2 não veio da nuvem: ${JSON.stringify({ v: restored?._version, stats: !!restored?.stats })}`);
+// v2 data (stats, XP level, profile) and v3 (reviews, mistakes) travel with the progress.
+restored?.stats && restored?.gamification && restored?.profile && restored?._version === 3
+  ? ok('estatísticas, conquistas e perfil (v2) recuperados') : fail(`v2/v3 não veio da nuvem: ${JSON.stringify({ v: restored?._version, stats: !!restored?.stats })}`);
+restored?.srs?.items?.['c:teste']?.box === 2 && restored?.mistakes?.topics?.['B1.1']?.wrong === 3
+  ? ok('revisões e pontos fracos (v3) recuperados') : fail(`v3 não veio da nuvem: ${JSON.stringify({ srs: restored?.srs, mistakes: restored?.mistakes })}`);
 const hash = await B.page.evaluate(() => location.hash);
 hash === '#study' ? ok('abriu na tela de estudo') : fail(`abriu em ${hash}`);
 await B.page.waitForTimeout(1500);

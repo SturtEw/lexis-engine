@@ -434,6 +434,7 @@ textarea::placeholder {
 }
 
 /* ===== TOAST CONTAINER ===== */
+.toast-close { pointer-events: auto; }
 .toast-container {
   position: fixed;
   bottom: calc(var(--tabbar-height) + var(--space-4) + var(--safe-bottom));
@@ -446,8 +447,10 @@ textarea::placeholder {
   pointer-events: none;
 }
 
+/* Toasts never block the buttons under them (Próximo, Lembrei): only the
+   close button takes taps. */
 .toast {
-  pointer-events: auto;
+  pointer-events: none;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--color-card);

@@ -10,6 +10,7 @@ import { learningSnapshot, checkAchievements } from '../services/learning.js';
 import { accuracyPct, formatDuration, weeklySeries, daySeconds } from '../services/stats.js';
 import { goalLabel } from '../services/profile.js';
 import { achievementCard } from '../components/achievement-card.js';
+import { weakTopicsHTML, reviewsCardHTML } from '../components/review-cards.js';
 
 const nf = new Intl.NumberFormat('pt-BR');
 const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
@@ -131,6 +132,10 @@ export async function dashboardHTML() {
           ${records.bestWeek.xp > 0 && records.thisWeek >= records.bestWeek.xp ? '<p class="dash-hint">🏆 Esta é sua melhor semana até agora!</p>' : ''}
         </div>
       </div>
+
+      ${reviewsCardHTML(snap.reviews)}
+
+      ${weakTopicsHTML(snap.weak, snap.reviews.recurring)}
 
       <section aria-labelledby="dash-ach-title">
         <div class="dash-section-head">
