@@ -77,7 +77,19 @@ export default [
   },
   {
     title: 'Leitura: questions at the airport',
-    context: '<strong>Leia o diálogo:</strong><br><em>Officer: Good morning. Where are you from?<br>Ana: I\'m from Belo Horizonte, Brazil.<br>Officer: Why are you here?<br>Ana: For a conference. I\'m a software engineer.<br>Officer: How long do you plan to stay?<br>Ana: Five days.<br>Officer: Where are you staying?<br>Ana: At the Park Hotel, downtown.<br>Officer: Enjoy your stay.</em>',
+    context: '<strong>Leia o diálogo:</strong> Ana passa pela imigração ao chegar para uma conferência.',
+    scene: scene(
+      'Ana, engenheira de software de Belo Horizonte, passa pela imigração ao chegar para uma conferência.',
+      line('Officer', 'Good morning. Where are you from?', 'Bom dia. De onde a senhora é?'),
+      line('Ana', "I'm from Belo Horizonte, Brazil.", 'Sou de Belo Horizonte, Brasil.'),
+      line('Officer', 'Why are you here?', 'Por que está aqui?'),
+      line('Ana', "For a conference. I'm a software engineer.", 'Para uma conferência. Sou engenheira de software.'),
+      line('Officer', 'How long do you plan to stay?', 'Quanto tempo pretende ficar?'),
+      line('Ana', 'Five days.', 'Cinco dias.'),
+      line('Officer', 'Where are you staying?', 'Onde vai se hospedar?'),
+      line('Ana', 'At the Park Hotel, downtown.', 'No Park Hotel, no centro.'),
+      line('Officer', 'Enjoy your stay.', 'Aproveite sua estadia.')
+    ),
     contrast: '<strong>Nota cultural:</strong> na imigração, respostas curtas e diretas são as melhores. Não traduza "vim a trabalho" como <em>"I came to work"</em> (soa como se fosse trabalhar ilegalmente). Diga <em>"I\'m here for a conference"</em> ou <em>"for a business meeting"</em>.',
     chunks: [
       ch('Why are you here?', 'Por que você está aqui?', 'Why are you here? For a conference.', '/waɪ ɑr ju hɪr/'),
@@ -85,13 +97,19 @@ export default [
       ch('for a conference', 'para uma conferência', 'I\'m here for a conference.', '/fɔr ə ˈkɑnfərəns/'),
       ch('Enjoy your stay.', 'Aproveite sua estadia.', 'Thank you. Enjoy your stay!', '/ɛnˈdʒɔɪ jʊr steɪ/')
     ],
-    exercises: [
-      mcq('Why is Ana in the country?', ['For a holiday', 'For a conference', 'To study', 'To visit family'], 1, 'SO', '"For a conference."'),
-      mcq('Qual pergunta pede o tempo de permanência?', ['Where are you from?', 'Why are you here?', 'How long do you plan to stay?', 'Where are you staying?'], 2, 'SO', 'How long = quanto tempo.'),
-      ord('Por que você está aqui?', 'Why are you here?', 'SO', 'Wh- + verbo to be + sujeito.'),
-      lis('How long do you plan to stay?', 'SO', 'Note o auxiliar "do" na pergunta.'),
-      wr('Discussão: responda ao oficial em 2 frases: por que você está aqui e quanto tempo vai ficar.', [['here', 'for'], ['days', 'week', 'weeks', 'month', 'months']], 8, 'I\'m here for a business meeting. I plan to stay for one week.', 'PT', 'Use "for" para motivo e duração.')
-    ]
+    exercises: steps({
+      recognize: [
+        tr(mcq('Why is Ana in the country?', ['For a holiday', 'For a conference', 'To study', 'To visit family'], 1, 'SO', '"For a conference."'), 'Por que a Ana está no país?'),
+        mcq('Qual pergunta do oficial pede o tempo de permanência?', ['Where are you from?', 'Why are you here?', 'How long do you plan to stay?', 'Where are you staying?'], 2, 'SO', 'How long = quanto tempo.')
+      ],
+      build: ord('Monte a pergunta do oficial: "Por que você está aqui?"', 'Why are you here?', 'SO', 'Wh- + verbo to be + sujeito.'),
+      gap: [
+        fill('Complete a pergunta do oficial: "Where ___ you staying?"', 'are', 'SO', 'Com "you": are.'),
+        lis('How long do you plan to stay?', 'SO', 'Note o auxiliar "do" na pergunta.')
+      ],
+      fix: cor("I'm here to work, for a conference.", 'to work', 'for work', 'PT', '"Vim a trabalho" = I\'m here for work (ou for a conference). "To work" soa como ir trabalhar no país.'),
+      produce: wr('Discussão: agora o oficial fala com você. Responda em 2 frases: por que você está aqui e quanto tempo vai ficar.', [['here', 'for'], ['days', 'week', 'weeks', 'month', 'months']], 8, 'I\'m here for a business meeting. I plan to stay for one week.', 'PT', 'Use "for" para motivo e duração.')
+    })
   },
   {
     title: 'Leitura: a tiny apartment in Tokyo',

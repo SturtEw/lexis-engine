@@ -423,46 +423,95 @@ export default {
       core: {
         title: 'Pergunte do jeito certo',
         context: 'Você precisa pedir informações: horários, preços, procedimentos e quem é o responsável.',
+        scene: scene(
+          'Primeira semana de Marta numa empresa internacional. Ela tira dúvidas com o colega John.',
+          line('Marta', 'Hi John. When is the deadline for the report?', 'Oi, John. Quando é o prazo do relatório?'),
+          line('John', 'It is on Friday. Do you need help with the setup?', 'É na sexta. Você precisa de ajuda com a configuração?'),
+          line('Marta', 'Yes, please. Where can I find the manual?', 'Sim, por favor. Onde posso encontrar o manual?'),
+          line('John', 'It is on the shared drive.', 'Está na pasta compartilhada.'),
+          line('Marta', 'Thanks. Who is in charge of the budget?', 'Obrigada. Quem é responsável pelo orçamento?'),
+          line('John', 'Rosa is. She knows everything about it.', 'A Rosa. Ela sabe tudo sobre isso.'),
+          line('Marta', 'Sorry, what does this word mean? "Invoice"?', 'Desculpa, o que significa esta palavra? "Invoice"?'),
+          line('John', 'It means a bill for a client.', 'Significa uma fatura para um cliente.'),
+          line('Marta', 'And how much does the new software cost?', 'E quanto custa o software novo?'),
+          line('John', 'About fifty dollars a month.', 'Uns cinquenta dólares por mês.'),
+          line('Marta', 'Sorry, could you repeat that, please?', 'Desculpa, pode repetir, por favor?')
+        ),
         contrast: 'Em português basta mudar a entonação (<em>"Você entende?"</em>). Em inglês a pergunta exige <strong>inversão</strong> ou um <strong>auxiliar</strong> (do, does, can, are) antes do sujeito. Fórmula: <strong>[Wh- word] + [auxiliar] + [sujeito] + [verbo principal]</strong>: <em>Where <strong>do</strong> you work?</em> Exceção: quando o Wh- é o próprio sujeito, não há auxiliar (<em>Who works here?</em>).',
         chunks: [
           ch('What does this mean?', 'O que isso significa?', 'Sorry, what does this word mean?', '/wʌt dʌz ðɪs min/'),
-          ch('How does it work?', 'Como isso funciona?', 'How does the new system work?', '/haʊ dʌz ɪt wɜrk/'),
           ch('When is the deadline?', 'Quando é o prazo final?', 'When is the deadline for the report?', '/wɛn ɪz ðə ˈdɛdˌlaɪn/'),
           ch('Where can I find...?', 'Onde posso encontrar...?', 'Where can I find the manual?', '/wɛr kæn aɪ faɪnd/'),
-          ch('Who is in charge of...?', 'Quem é responsável por...?', 'Who is in charge of security?', '/hu ɪz ɪn tʃɑrdʒ əv/'),
-          ch('How much does it cost?', 'Quanto custa?', 'How much does this ticket cost?', '/haʊ mʌtʃ dʌz ɪt kɔst/'),
-          ch('Could you repeat that, please?', 'Pode repetir, por favor?', 'Sorry, could you repeat that, please?', '/kʊd ju rɪˈpit ðæt pliz/')
+          ch('Who is in charge of...?', 'Quem é responsável por...?', 'Who is in charge of the budget?', '/hu ɪz ɪn tʃɑrdʒ əv/'),
+          ch('How much does it cost?', 'Quanto custa?', 'How much does the new software cost?', '/haʊ mʌtʃ dʌz ɪt kɔst/'),
+          ch('Could you repeat that, please?', 'Pode repetir, por favor?', 'Sorry, could you repeat that, please?', '/kʊd ju rɪˈpit ðæt pliz/'),
+          ch('Do you need help?', 'Você precisa de ajuda?', 'Do you need help with the setup?', '/du ju nid hɛlp/')
         ],
-        exercises: [
-          mcq('Qual pergunta está correta?', ['Where you work?', 'Where do you work?', 'Where does you work?'], 1, 'SO', 'Com "you": auxiliar "do" antes do sujeito.'),
-          ord('Transforme em pergunta: "You need help with the setup."', 'Do you need help with the setup?', 'SO', 'Pergunta no presente: Do + sujeito + verbo.'),
-          fill('Complete: "How much ___ it cost?"', 'does', 'SO', '"It" pede o auxiliar "does".'),
-          cor('What means this word?', 'means this word', 'does this word mean', 'SO', 'Pergunta com auxiliar: What does this word mean?'),
-          mcq('Escolha a pergunta natural para "Quem é responsável pelo orçamento?"', ['Who is in charge of the budget?', 'Who does is responsible of the budget?', 'Who in charge the budget?'], 0, 'PT', '"In charge of" = responsável por. Wh- como sujeito, sem "does".'),
-          lis('Could you repeat that please', 'SO', 'Pedido educado de repetição.')
-        ]
+        exercises: steps({
+          recognize: [
+            mcq('Qual pergunta Marta faz para saber onde está o manual?', ['Where I can find the manual?', 'Where can I find the manual?', 'Where do I can find the manual?'], 1, 'SO', 'Na pergunta, o modal "can" vai antes do sujeito: Where can I...?'),
+            mcq('Como Marta pergunta "Quem é responsável pelo orçamento?"', ['Who is in charge of the budget?', 'Who does is responsible of the budget?', 'Who in charge the budget?'], 0, 'PT', '"In charge of" = responsável por. "Who" é o sujeito: sem "does".')
+          ],
+          build: ord('Monte a pergunta de John: "Você precisa de ajuda com a configuração?"', 'Do you need help with the setup?', 'SO', 'Pergunta no presente: Do + sujeito + verbo.'),
+          gap: [
+            fill('Complete a pergunta de Marta: "And how much ___ the new software cost?"', 'does', 'SO', '"The software" = it: auxiliar "does" e verbo base (cost).'),
+            lis('Could you repeat that please', 'SO', 'Pedido educado de repetição.')
+          ],
+          fix: cor('Sorry, what means this word?', 'means this word', 'does this word mean', 'SO', 'Em português a pergunta é só entonação ("O que significa esta palavra?"). Em inglês entra o auxiliar: What does this word mean?'),
+          produce: wr('Desafio final: você é o novo funcionário. Faça a John 2 perguntas em inglês: uma sobre um prazo e outra sobre um lugar.', [['when', 'what time'], ['where']], 6, 'When is the deadline? Where can I find the manual?', 'SO', 'Wh- + auxiliar (is, can, do, does) + sujeito.')
+        })
       },
       practice: {
         tech: {
           title: 'Dúvidas na documentação técnica',
           context: 'Você está lendo a documentação de uma API e precisa tirar dúvidas com o time no chat.',
+          scene: scene(
+            'No chat do time, Rafa tira dúvidas com a Priya enquanto lê a documentação da API.',
+            line('Rafa', 'Hi Priya, where is the documentation for v2?', 'Oi, Priya, onde está a documentação da v2?'),
+            line('Priya', 'It is in the wiki, under API.', 'Está na wiki, na seção API.'),
+            line('Rafa', 'Thanks. How does the API handle timeout errors?', 'Valeu. Como a API trata erros de timeout?'),
+            line('Priya', 'It retries three times. Then it returns an error.', 'Ela tenta de novo três vezes. Depois retorna um erro.'),
+            line('Rafa', 'Which version of Node do we use?', 'Qual versão do Node usamos?'),
+            line('Priya', 'Version 20. Why?', 'A versão 20. Por quê?'),
+            line('Rafa', 'Why does the test fail on Windows?', 'Por que o teste falha no Windows?'),
+            line('Priya', 'No idea. Ask Ken. He owns the payment service.', 'Não faço ideia. Pergunta pro Ken. Ele é o dono do serviço de pagamentos.'),
+            line('Rafa', 'OK. And where do the logs go?', 'Ok. E para onde vão os logs?'),
+            line('Priya', 'The logs go to the monitoring dashboard.', 'Os logs vão para o painel de monitoramento.')
+          ),
           chunks: [
             ch('How does the API handle errors?', 'Como a API trata erros?', 'How does the API handle timeout errors?', '/haʊ dʌz ði ˌeɪpiˈaɪ ˈhændəl ˈɛrərz/'),
             ch('Where is the documentation?', 'Onde está a documentação?', 'Where is the documentation for v2?', '/wɛr ɪz ðə ˌdɑkjəmɛnˈteɪʃən/'),
             ch('Which version do we use?', 'Qual versão usamos?', 'Which version of Node do we use?', '/wɪtʃ ˈvɜrʒən du wi juz/'),
-            ch("What's the edge case here?", 'Qual é o caso extremo aqui?', "What's the edge case here? Empty lists?", '/wʌts ði ɛdʒ keɪs hɪr/'),
+            ch('Why does the test fail?', 'Por que o teste falha?', 'Why does the test fail on Windows?', '/waɪ dʌz ðə tɛst feɪl/'),
             ch('Who owns this service?', 'Quem é dono deste serviço?', 'Who owns the payment service?', '/hu oʊnz ðɪs ˈsɜrvɪs/')
           ],
-          exercises: [
-            mcq('Escolha: "Where ___ the logs go?"', ['do', 'does', 'is'], 0, 'SO', '"The logs" é plural: do.'),
-            ord('Monte a pergunta: "Como funciona o rollback?"', 'How does the rollback work?', 'SO', 'Wh- + does + sujeito + verbo base.'),
-            cor('Why the test fails on Windows?', 'the test fails', 'does the test fail', 'SO', 'Falta o auxiliar: Why does the test fail? (o verbo volta à forma base).'),
-            lis('Who owns this service', 'SO', '"Who" é o sujeito: sem auxiliar.')
-          ]
+          exercises: steps({
+            recognize: mcq('Rafa pergunta: "Where ___ the logs go?" Qual auxiliar ele usa?', ['do', 'does', 'is'], 0, 'SO', '"The logs" é plural: do.'),
+            build: ord('Monte a pergunta de Rafa: "Como a API trata erros de timeout?"', 'How does the API handle timeout errors?', 'SO', 'Wh- + does + sujeito + verbo base.'),
+            gap: [
+              fill('Complete a pergunta de Rafa: "Which version of Node ___ we use?"', 'do', 'SO', '"We" pede o auxiliar "do".'),
+              lis('Who owns the payment service', 'SO', '"Who" é o sujeito: sem auxiliar, verbo com -s.')
+            ],
+            fix: cor('Why the test fails on Windows?', 'the test fails', 'does the test fail', 'SO', 'Falta o auxiliar: Why does the test fail? Em português basta a entonação ("Por que o teste falha?").'),
+            produce: wr('Desafio final: escreva em inglês uma pergunta para o time sobre a documentação ou um serviço.', [['where', 'how', 'who', 'which', 'what', 'when', 'why'], ['is', 'does', 'do', 'can']], 4, 'Where is the documentation for the payment service?', 'SO', 'Wh- + auxiliar (is, does, do, can) + sujeito.')
+          })
         },
         business: {
           title: 'Esclarecendo um contrato',
           context: 'Em call com um fornecedor, você pergunta sobre prazos, custos e responsáveis.',
+          scene: scene(
+            'Ana, da compra de software, faz uma call com Mr. Grant, o fornecedor, para esclarecer o contrato.',
+            line('Ana', 'Mr. Grant, when is the first deliverable due?', 'Sr. Grant, quando vence a primeira entrega?'),
+            line('Grant', 'It is due on March 10.', 'Vence em 10 de março.'),
+            line('Ana', 'And how much does the license cost per month?', 'E quanto custa a licença por mês?'),
+            line('Grant', 'It costs 300 dollars per month.', 'Custa 300 dólares por mês.'),
+            line('Ana', 'What does the package include?', 'O que o pacote inclui?'),
+            line('Grant', 'It includes support and training.', 'Inclui suporte e treinamento.'),
+            line('Ana', 'Do you offer a discount for annual plans?', 'Vocês oferecem desconto para planos anuais?'),
+            line('Grant', 'Yes, we do. Ten percent.', 'Sim. Dez por cento.'),
+            line('Ana', 'Great. Who signs the contract on your side?', 'Ótimo. Quem assina o contrato do lado de vocês?'),
+            line('Grant', 'Our CEO does. What does your company do, by the way?', 'Nosso CEO. Aliás, o que a sua empresa faz?')
+          ),
           chunks: [
             ch('When is the deliverable due?', 'Quando vence a entrega?', 'When is the first deliverable due?', '/wɛn ɪz ðə dɪˈlɪvərəbəl du/'),
             ch('How much does it cost per month?', 'Quanto custa por mês?', 'How much does the license cost per month?', '/haʊ mʌtʃ dʌz ɪt kɔst pɜr mʌnθ/'),
@@ -470,16 +519,33 @@ export default {
             ch('What does it include?', 'O que está incluso?', 'What does the package include?', '/wʌt dʌz ɪt ɪnˈklud/'),
             ch('Do you offer a discount?', 'Vocês oferecem desconto?', 'Do you offer a discount for annual plans?', '/du ju ˈɔfər ə ˈdɪskaʊnt/')
           ],
-          exercises: [
-            mcq('Qual pergunta está correta?', ['When the payment is due?', 'When is the payment due?', 'When does the payment due?'], 1, 'SO', 'Com "to be", inverta: When is + sujeito.'),
-            fill('Complete: "What ___ your company do?"', 'does', 'SO', '"Your company" = it: does.'),
-            cor('How much cost the service?', 'cost the service', 'does the service cost', 'SO', 'How much does the service cost?'),
-            lis('Do you offer a discount', 'SO', 'Pergunta sim/não com "Do".')
-          ]
+          exercises: steps({
+            recognize: mcq('Como Ana pergunta "Quando vence a primeira entrega?"', ['When the first deliverable is due?', 'When is the first deliverable due?', 'When does the first deliverable due?'], 1, 'SO', 'Com "to be", inverta: When is + sujeito.'),
+            build: ord('Monte a pergunta de Ana: "Vocês oferecem desconto para planos anuais?"', 'Do you offer a discount for annual plans?', 'SO', 'Pergunta sim/não: Do + you + verbo.'),
+            gap: [
+              fill('Complete a pergunta de Grant: "What ___ your company do, by the way?"', 'does', 'SO', '"Your company" = it: does.'),
+              lis('Who signs the contract on your side', 'SO', '"Who" é o sujeito: sem auxiliar.')
+            ],
+            fix: cor('And how much cost the license per month?', 'cost the license', 'does the license cost', 'SO', 'How much + does + sujeito + verbo base. Em português a ordem "quanto custa a licença" não serve.'),
+            produce: wr('Desafio final: faça ao fornecedor 2 perguntas em inglês, uma sobre preço e outra sobre prazo.', [['how much'], ['when', 'what time', 'how long']], 6, 'How much does the license cost? When is the first deliverable due?', 'SO', 'How much does... cost? / When is... due?')
+          })
         },
         travel: {
           title: 'Informações no aeroporto',
           context: 'No balcão de informações do aeroporto, você pergunta sobre portões, horários e preços.',
+          scene: scene(
+            'No aeroporto de Londres, Paula vai ao balcão de informações antes de voar para Lisboa.',
+            line('Paula', 'Excuse me, where is gate 12?', 'Com licença, onde fica o portão 12?'),
+            line('Agent', 'Go straight and turn left.', 'Siga em frente e vire à esquerda.'),
+            line('Paula', 'What time does boarding start?', 'Que horas começa o embarque?'),
+            line('Agent', 'Boarding starts at 2:30.', 'O embarque começa às 2h30.'),
+            line('Paula', 'Do I need a printed boarding pass?', 'Preciso de cartão de embarque impresso?'),
+            line('Agent', 'No, you can use your phone.', 'Não, pode usar o celular.'),
+            line('Paula', 'How long is the layover in Lisbon?', 'Quanto tempo dura a escala em Lisboa?'),
+            line('Agent', 'Two hours.', 'Duas horas.'),
+            line('Paula', 'And how much does the airport bus cost in Lisbon?', 'E quanto custa o ônibus do aeroporto em Lisboa?'),
+            line('Agent', 'About two euros. You can find taxis at the exit.', 'Uns dois euros. Você encontra táxis na saída.')
+          ),
           chunks: [
             ch('Where is gate 12?', 'Onde fica o portão 12?', 'Excuse me, where is gate 12?', '/wɛr ɪz ɡeɪt twɛlv/'),
             ch('What time does boarding start?', 'Que horas começa o embarque?', 'What time does boarding start?', '/wʌt taɪm dʌz ˈbɔrdɪŋ stɑrt/'),
@@ -487,33 +553,65 @@ export default {
             ch('Where can I find a taxi?', 'Onde encontro um táxi?', 'Where can I find a taxi to downtown?', '/wɛr kæn aɪ faɪnd ə ˈtæksi/'),
             ch('Do I need a boarding pass?', 'Preciso de cartão de embarque?', 'Do I need a printed boarding pass?', '/du aɪ nid ə ˈbɔrdɪŋ pæs/')
           ],
-          exercises: [
-            mcq('Escolha: "What time ___ the flight arrive?"', ['do', 'does', 'is'], 1, 'SO', '"The flight" = it: does.'),
-            ord('Monte a pergunta: "Onde posso encontrar um táxi?"', 'Where can I find a taxi?', 'SO', 'Modal "can" vai antes do sujeito.'),
-            mcq('Qual pergunta está correta?', ['How much costs a ticket to Oxford?', 'How much does a ticket to Oxford cost?', 'How much a ticket to Oxford costs?'], 1, 'SO', 'How much + does + sujeito + verbo base.'),
-            lis('How long is the layover', 'SO', '"Layover" = escala/conexão.')
-          ]
+          exercises: steps({
+            recognize: mcq('Paula pergunta: "What time ___ boarding start?" Qual auxiliar ela usa?', ['do', 'does', 'is'], 1, 'SO', '"Boarding" = it: does + verbo base (start).'),
+            build: ord('Monte a pergunta de Paula: "Preciso de cartão de embarque impresso?"', 'Do I need a printed boarding pass?', 'SO', 'Pergunta sim/não: Do + I + need.'),
+            gap: [
+              fill('Complete a pergunta de Paula: "How long ___ the layover in Lisbon?"', 'is', 'SO', 'Com "to be" não há do/does: How long is...?'),
+              lis('Excuse me, where is gate 12', 'SO', '"Where is" + lugar. "Excuse me" abre o pedido com educação.')
+            ],
+            fix: cor('And how much costs the airport bus in Lisbon?', 'costs the airport bus', 'does the airport bus cost', 'SO', 'How much + does + sujeito + verbo base. "Quanto custa o ônibus" na ordem do português não funciona em inglês.'),
+            produce: wr('Desafio final: no balcão, faça 2 perguntas em inglês: onde fica um lugar e que horas algo começa.', [['where'], ['what time', 'when']], 6, 'Where is gate 12? What time does boarding start?', 'SO', 'Where is...? / What time does... start?')
+          })
         },
         academic: {
           title: 'Perguntas após a palestra',
           context: 'Na sessão de perguntas de um congresso, você quer entender melhor o método do palestrante.',
+          scene: scene(
+            'Sessão de perguntas num congresso em Leeds. Lívia faz perguntas à palestrante, Dr. Hall.',
+            line('Host', 'Any questions? Yes, please.', 'Alguma pergunta? Sim, por favor.'),
+            line('Lívia', 'Thank you. How do you measure student engagement?', 'Obrigada. Como vocês medem o engajamento dos alunos?'),
+            line('Dr. Hall', 'We use a short survey every week.', 'Usamos um questionário curto toda semana.'),
+            line('Lívia', 'Where do the data come from?', 'De onde vêm os dados?'),
+            line('Dr. Hall', 'From five public schools in Leeds.', 'De cinco escolas públicas de Leeds.'),
+            line('Lívia', 'What does this variable mean in your model?', 'O que essa variável significa no seu modelo?'),
+            line('Dr. Hall', 'It means time on task.', 'Significa tempo dedicado à tarefa.'),
+            line('Lívia', 'Can you clarify the second hypothesis?', 'Pode esclarecer a segunda hipótese?'),
+            line('Dr. Hall', 'Sure. It says that feedback improves engagement.', 'Claro. Ela diz que o feedback melhora o engajamento.')
+          ),
           chunks: [
             ch('How do you measure...?', 'Como você mede...?', 'How do you measure student engagement?', '/haʊ du ju ˈmɛʒər/'),
             ch('What does this variable mean?', 'O que essa variável significa?', 'What does this variable mean in your model?', '/wʌt dʌz ðɪs ˈvɛriəbəl min/'),
             ch('Where do the data come from?', 'De onde vêm os dados?', 'Where do the data come from?', '/wɛr du ðə ˈdeɪtə kʌm frʌm/'),
-            ch('Why did you choose...?', 'Por que você escolheu...?', 'Why did you choose this framework?', '/waɪ dɪd ju tʃuz/'),
-            ch('Can you clarify...?', 'Pode esclarecer...?', 'Can you clarify the second hypothesis?', '/kæn ju ˈklɛrəˌfaɪ/')
+            ch('Can you clarify...?', 'Pode esclarecer...?', 'Can you clarify the second hypothesis?', '/kæn ju ˈklɛrəˌfaɪ/'),
+            ch('Any questions?', 'Alguma pergunta?', 'Any questions? Yes, please.', '/ˈɛni ˈkwɛstʃənz/')
           ],
-          exercises: [
-            mcq('Qual pergunta está correta?', ['How you collect the data?', 'How do you collect the data?', 'How does you collect the data?'], 1, 'SO', 'Com "you": do.'),
-            fill('Complete: "What ___ the abstract say about the sample?"', 'does', 'SO', '"The abstract" = it: does.'),
-            cor('What this term means?', 'this term means', 'does this term mean', 'SO', 'What does this term mean? (auxiliar + verbo base).'),
-            lis('Where do the data come from', 'SO', 'Em textos acadêmicos "data" costuma ser plural.')
-          ]
+          exercises: steps({
+            recognize: mcq('Como Lívia pergunta "Como vocês medem o engajamento dos alunos?"', ['How you measure student engagement?', 'How do you measure student engagement?', 'How does you measure student engagement?'], 1, 'SO', 'Com "you": auxiliar "do" antes do sujeito.'),
+            build: ord('Monte a pergunta de Lívia: "Pode esclarecer a segunda hipótese?"', 'Can you clarify the second hypothesis?', 'SO', 'Modal (can) antes do sujeito.'),
+            gap: [
+              fill('Complete a pergunta de Lívia: "Where ___ the data come from?"', 'do', 'SO', 'Em textos acadêmicos "data" é plural: do.'),
+              lis('What does this variable mean', 'SO', 'What + does + sujeito + verbo base.')
+            ],
+            fix: cor('What this variable means in your model?', 'this variable means', 'does this variable mean', 'SO', 'Pergunta com auxiliar: What does this variable mean? (verbo volta à forma base).'),
+            produce: wr('Desafio final: faça à palestrante uma pergunta em inglês sobre o método ou os dados.', [['how', 'what', 'where', 'why', 'which', 'can', 'could'], ['do', 'does', 'did', 'is', 'are', 'can']], 5, 'How do you collect the data?', 'SO', 'Wh- + auxiliar + sujeito + verbo: How do you collect...?')
+          })
         },
         pop: {
           title: 'Perguntando sobre a série',
           context: 'Um amigo gringo comenta uma série nova e você quer saber mais.',
+          scene: scene(
+            'No Discord, Max comenta uma série nova e Bia quer saber tudo sobre ela.',
+            line('Max', 'Do you know "Night Shift"? It is a new series.', 'Você conhece "Night Shift"? É uma série nova.'),
+            line('Bia', 'No! What is it about?', 'Não! É sobre o quê?'),
+            line('Max', 'It is about a hospital at night.', 'É sobre um hospital à noite.'),
+            line('Bia', 'Where can I watch it in Brazil?', 'Onde posso assistir no Brasil?'),
+            line('Max', 'On a streaming app. Who plays the main character? Zoe Park!', 'Num app de streaming. Quem faz a protagonista? A Zoe Park!'),
+            line('Bia', 'Cool! How many seasons are there?', 'Legal! Quantas temporadas tem?'),
+            line('Max', 'Two.', 'Duas.'),
+            line('Bia', 'When does the new season come out?', 'Quando sai a temporada nova?'),
+            line('Max', 'In May. Do you like hospital shows?', 'Em maio. Você gosta de série de hospital?')
+          ),
           chunks: [
             ch("What's it about?", 'É sobre o quê?', "What's the show about?", '/wʌts ɪt əˈbaʊt/'),
             ch('Where can I watch it?', 'Onde posso assistir?', 'Where can I watch it in Brazil?', '/wɛr kæn aɪ wɑtʃ ɪt/'),
@@ -521,12 +619,16 @@ export default {
             ch('How many seasons are there?', 'Quantas temporadas tem?', 'How many seasons are there?', '/haʊ ˈmɛni ˈsizənz ɑr ðɛr/'),
             ch('Do you like it?', 'Você gosta?', 'Do you like it so far?', '/du ju laɪk ɪt/')
           ],
-          exercises: [
-            mcq('Escolha: "When ___ the new season come out?"', ['do', 'does', 'is'], 1, 'SO', '"The new season" = it: does.'),
-            ord('Monte a pergunta: "Do que você gosta nesse jogo?"', 'What do you like about this game?', 'SO', 'Wh- + do + you + verbo.'),
-            cor('Where you watch your shows?', 'you', 'do you', 'SO', 'Falta o auxiliar: Where do you watch your shows?'),
-            lis('Where can I watch it', 'SO', 'Modal "can" antes do sujeito.')
-          ]
+          exercises: steps({
+            recognize: mcq('Bia pergunta: "When ___ the new season come out?" Qual auxiliar ela usa?', ['do', 'does', 'is'], 1, 'SO', '"The new season" = it: does.'),
+            build: ord('Monte a pergunta de Max: "Quem faz a protagonista?"', 'Who plays the main character?', 'SO', '"Who" é o sujeito: sem auxiliar, verbo com -s.'),
+            gap: [
+              fill('Complete a pergunta de Bia: "How many seasons ___ there?"', 'are', 'SO', 'Plural: How many seasons are there?'),
+              lis('What is it about', 'SO', '"É sobre o quê?" = What is it about? A preposição fica no fim.')
+            ],
+            fix: cor('Where I can watch it in Brazil?', 'I can', 'can I', 'SO', 'Pergunta com modal: "can" antes do sujeito. Em português a ordem não muda ("Onde eu posso...?").'),
+            produce: wr('Desafio final: Max quer saber da sua série favorita, mas primeiro faça a ele 2 perguntas em inglês sobre a série dele.', [['what', 'who', 'where', 'when', 'how'], ['is', 'does', 'do', 'can', 'are']], 6, 'What is it about? Where can I watch it?', 'SO', 'Wh- + auxiliar (is, does, can) + sujeito.')
+          })
         }
       }
     },
