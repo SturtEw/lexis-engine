@@ -10,6 +10,7 @@ import { router } from '../core/router.js';
 import { renderLesson } from './lesson-engine.js';
 import { showToast } from '../ui/components.js';
 import { learningSnapshot } from '../services/learning.js';
+import { studyReviewsHTML } from '../components/review-cards.js';
 import { daySeconds } from '../services/stats.js';
 
 export async function renderStudy(container, params) {
@@ -75,6 +76,8 @@ export async function renderStudy(container, params) {
           <div class="study-goal-text"><strong>${snap.streak}</strong><small>${snap.streak === 1 ? 'dia' : 'dias'}</small></div>
         </div>
       </a>
+
+      ${studyReviewsHTML(snap.reviews, snap.weak)}
 
       <!-- Progress Overview -->
       <div class="card" style="margin-bottom: var(--space-4);">

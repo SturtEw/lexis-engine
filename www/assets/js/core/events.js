@@ -1,11 +1,13 @@
 /**
  * CEW English - Learning journal events.
  * Every answer, finished lesson, exam and placement test is announced once as
- * a `lexis:learned` event. Stats, XP levels, achievements (and later spaced
- * repetition and diagnostics) listen to it, so screens never recount history.
+ * a `lexis:learned` event. Stats, XP levels, achievements, spaced repetition
+ * and mistakes by topic listen to it, so screens never recount history.
  *
  * Event shapes (detail):
- *   { type: 'answer', correct, category, qtype, ms, xp, source: 'lesson'|'practice'|'exam' }
+ *   { type: 'answer', correct, category, qtype, ms, xp, source: 'lesson'|'practice'|'exam'|'review',
+ *     topic, question, reviewId?, requeue? }
+ *   { type: 'review', id, correct, ms, xp }   (flashcard in Revisões)
  *   { type: 'lesson-start', level, module, lesson }
  *   { type: 'lesson-complete', level, module, lesson, chunks }
  *   { type: 'exam', level, score, passed }

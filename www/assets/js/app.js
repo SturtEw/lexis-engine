@@ -22,6 +22,7 @@ import { CloudSync } from './core/cloud-sync.js';
 import { applyA11y } from './core/a11y.js';
 import { initLearning } from './services/learning.js';
 import { renderAchievements } from './pages/achievements.js';
+import { renderReviews } from './pages/reviews.js';
 
 // Global error handler
 window.addEventListener('error', (e) => {
@@ -145,6 +146,14 @@ function renderRoute(route, params) {
     case 'achievements':
       renderAchievements(main, params);
       break;
+    case 'reviews':
+      renderReviews(main, params);
+      break;
+    case 'practice':
+      // #practice?topic=B1.1 (weak topic) or #practice?category=CAT_... (diagnostics)
+      import('./features/practice.js').then(({ renderPractice }) =>
+        renderPractice(main, params.topic ? { topic: params.topic } : params.category, () => { location.hash = params.from === 'study' ? '#study' : '#analytics'; }));
+      break;
     default:
       // Redirect to onboarding if not complete, otherwise study
       if (state.get('onboardingComplete')) {
@@ -159,6 +168,8 @@ function updateActiveTab(route) {
   const tabItems = document.querySelectorAll('.tab-item');
   const tabMap = {
     achievements: 'analytics',
+    reviews: 'study',
+    practice: 'analytics',
     study: 'study',
     exams: 'exams',
     analytics: 'analytics',

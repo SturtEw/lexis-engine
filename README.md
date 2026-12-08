@@ -22,8 +22,8 @@ O APK leva o app inteiro dentro dele, então funciona sem internet.
 A organização muda aos poucos, fase a fase: código novo já nasce no lugar certo.
 
 - `core/`: estado, armazenamento e migrações do progresso salvo (`migrations.js`), rotas, tema, acessibilidade, nuvem e o diário de aprendizagem (`events.js`: todo acerto, lição e prova vira um evento `lexis:learned`).
-- `services/`: regras sem tela, testadas em Node por `npm run check` (`scripts/check-services.mjs`): perfil e objetivo, estatísticas, XP e metas, conquistas.
-- `pages/`: telas novas (Dashboard, Conquistas).
+- `services/`: regras sem tela, testadas em Node por `npm run check` (`scripts/check-services.mjs`): perfil e objetivo, estatísticas, XP e metas, conquistas, revisões espaçadas (`srs.js`: 1, 3, 7, 15, 30, 60 dias), erros por tópico (`mistakes.js`, `topics.js`).
+- `pages/`: telas novas (Dashboard, Conquistas, Revisões Pendentes).
 - `components/`: peças de tela reaproveitadas.
 - `features/`: telas e motores mais antigos; vão migrando para `pages/` e `services/`.
 

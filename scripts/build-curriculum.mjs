@@ -9,6 +9,8 @@
  *   3. "Leitura & Conversa" from content/readings/<level>.mjs when present: a short
  *      original text, words, listening, comprehension, a discussion question and
  *      a cultural note (shared by all areas).
+ * Every lesson exercise gets `topic` = its module code (e.g. "B1.1"); the app
+ * names topics in www/assets/js/services/topics.js ("Seus Pontos Fracos").
  * All study modes (speaking, reading, writing, listening, full) use the same
  * track ("core"); custom areas use "business" (see curriculum.js).
  *
@@ -42,6 +44,7 @@ export async function buildCurriculum() {
     const readings = existsSync(readingFile) ? (await import(pathToFileURL(readingFile))).default : [];
     if (readings.length && readings.length !== src.modules.length) throw new Error(`readings/${level}.mjs: ${readings.length} leituras para ${src.modules.length} módulos`);
     for (const id of Object.keys(DOMAINS)) {
+      const tag = (list, code) => (list || []).map(ex => ({ ...ex, topic: code }));
       const modules = src.modules.map((m, mi) => {
         const p = m.practice?.[id];
         if (!p) throw new Error(`${level} ${m.code}: falta prática para ${id}`);
@@ -58,7 +61,7 @@ export async function buildCurriculum() {
               context: coreContext,
               contrast: m.core.contrast,
               chunks: m.core.chunks,
-              exercises: [...m.core.exercises, ...coreExtra]
+              exercises: tag([...m.core.exercises, ...coreExtra], m.code)
             },
             {
               id: 1,
@@ -66,7 +69,7 @@ export async function buildCurriculum() {
               context: p.context,
               contrast: p.contrast || m.recap,
               chunks: p.chunks,
-              exercises: p.exercises
+              exercises: tag(p.exercises, m.code)
             },
             ...(readings[mi] ? [{
               id: 2,
@@ -74,7 +77,7 @@ export async function buildCurriculum() {
               context: readings[mi].context,
               contrast: readings[mi].contrast,
               chunks: readings[mi].chunks,
-              exercises: readings[mi].exercises
+              exercises: tag(readings[mi].exercises, m.code)
             }] : [])
           ]
         };

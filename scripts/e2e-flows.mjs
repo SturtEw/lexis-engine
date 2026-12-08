@@ -312,7 +312,12 @@ for (const t of trackRuns) {
     if (!(saved?.stats?.studySeconds > 0)) fail(`${name}: tempo de estudo não registrado`);
     if (saved?.profile?.goal !== 'work' || saved?.profile?.dailyMinutes !== 15) fail(`${name}: perfil do onboarding ${JSON.stringify(saved?.profile)}`);
     if (!saved?.gamification?.achievements?.['first-lesson']) fail(`${name}: conquista "Primeiro passo" não desbloqueou`);
-    if (saved?._version !== 2) fail(`${name}: progresso salvo com _version ${saved?._version}`);
+    if (saved?._version !== 3) fail(`${name}: progresso salvo com _version ${saved?._version}`);
+    // Spaced repetition: expressions of finished lessons and wrong answers.
+    const items = Object.values(saved?.srs?.items || {});
+    if (!items.some(i => i.kind === 'chunk')) fail(`${name}: expressões das lições não entraram nas revisões`);
+    if (!items.some(i => i.kind === 'exercise' && i.q?.prompt)) fail(`${name}: exercícios errados não entraram nas revisões`);
+    if (!(saved?.mistakes?.topics?.['A1.1']?.n > 0)) fail(`${name}: respostas por tópico não registradas (${JSON.stringify(saved?.mistakes)})`);
   }
   if ((await hash()) !== '#study') fail(`${name}: Continuar após prova foi para ${await hash()}`);
   { const t2 = await mainText(); if (/em produção/i.test(t2) || !/Continuar/.test(t2)) fail(`${name}: Estudar após a prova não mostra a próxima lição`); }
@@ -499,6 +504,87 @@ await tap('#check-update-btn', 'APK: Procurar atualizações');
 await page.waitForTimeout(500);
 if (!(await page.$('#confirm-btn'))) fail('APK: botão manual não ofereceu a versão nova');
 else await tap('#cancel-btn', 'APK: Agora não (manual)');
+
+// ---------- 6. Revisões Pendentes, Seus Pontos Fracos, treino por tópico ----------
+console.log('Revisões e pontos fracos');
+await newPage();
+await seed({});
+await tap('#continue-lesson', 'revisões: Continuar');
+{
+  const cur = curriculum.domains.tech.core.A1.modules[0].lessons[0];
+  await doLessonExercises('revisões: lição 1.1 (tudo errado)', cur.exercises.length, () => false);
+  await tap('.lesson-complete #continue-btn', 'revisões: Continuar (Lição Concluída)');
+}
+// Everything due yesterday, as if a day had passed.
+await page.evaluate(() => {
+  const st = window.LexisEngine.state;
+  const srs = st.get('srs');
+  const d = new Date(); d.setDate(d.getDate() - 1);
+  const pad = n => String(n).padStart(2, '0');
+  const y = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  Object.values(srs.items).forEach(i => { i.due = y; });
+  st.set('srs', { ...srs, items: { ...srs.items } });
+});
+await goHash('#analytics', 'revisões: Estudar (via Progresso)');
+await goHash('#study', 'revisões: Estudar');
+if (!(await page.$('#study-reviews'))) fail('Estudar não mostra "Revisões pendentes"');
+if (!(await page.$('#study-weak'))) fail('Estudar não sugere o ponto fraco');
+if (shotsDir) await page.screenshot({ path: join(shotsDir, 'estudar-revisoes.png'), fullPage: true });
+await tap('#study-reviews', 'Revisões pendentes');
+if ((await hash()) !== '#reviews') fail(`Revisar foi para ${await hash()}`);
+if (!/Revisões Pendentes/.test(await mainText())) fail('tela de Revisões não abriu');
+if (shotsDir) await page.screenshot({ path: join(shotsDir, 'revisoes.png'), fullPage: true });
+const due0 = await page.evaluate(() => Object.keys(window.LexisEngine.state.get('srs').items).length);
+await tap('#rev-start', 'Revisar agora');
+let cards = 0; let exercises = 0;
+for (let i = 0; i < 60 && !frozen; i++) {
+  if (await page.$('#rev-again')) break;
+  if (await page.$('#rev-show')) {
+    if (shotsDir && cards === 0) await page.screenshot({ path: join(shotsDir, 'revisao-cartao.png') });
+    await tap('#rev-show', 'Mostrar resposta');
+    if (await page.isVisible('#rev-show')) fail('revisão: "Mostrar resposta" continua visível depois de tocar');
+    if (shotsDir && cards === 0) await page.screenshot({ path: join(shotsDir, 'revisao-cartao-verso.png') });
+    await tap(cards % 3 === 2 ? '#rev-no' : '#rev-yes', 'Lembrei / Não lembrei');
+    cards++;
+  } else if (await page.$('#exercise-content')) {
+    const r = await answer('#exercise-content', true);
+    if (r.error) { fail(`revisão: ${r.error}`); break; }
+    if (await page.$('#submit-exercise')) await tap('#submit-exercise', 'revisão: Verificar');
+    await tap('#next-exercise', 'revisão: Próximo');
+    exercises++;
+  } else { fail('revisão: nem cartão nem exercício na tela'); break; }
+}
+if (!(await page.$('#rev-again'))) fail('revisão não terminou');
+if (!cards || !exercises) fail(`revisão sem os dois tipos (cartões ${cards}, exercícios ${exercises})`);
+{
+  const saved = await page.evaluate(() => JSON.parse(JSON.stringify(window.LexisEngine.state.get('srs'))));
+  const items = Object.values(saved.items);
+  const moved = items.filter(i => i.box > 0).length;
+  const reset = items.filter(i => i.reps > 0 && i.box === 0).length;
+  if (!moved) fail('revisão: nenhum item subiu de intervalo');
+  if (!reset) fail('revisão: "Não lembrei" não voltou o item para o início');
+  const today = Object.keys(saved.log).sort().pop();
+  if (!(saved.log[today]?.n >= Math.min(20, due0))) fail(`revisão: log ${JSON.stringify(saved.log)}`);
+}
+await tap('#rev-again', 'Ver revisões');
+if (!/Retenção/.test(await mainText())) fail('resumo de revisões sem retenção');
+await goHash('#analytics', 'Progresso (pontos fracos)');
+await page.waitForSelector('.weak-topics', { timeout: 4000 }).catch(() => {});
+if (!/Seus Pontos Fracos/.test(await mainText())) fail('Progresso sem "Seus Pontos Fracos"');
+if (!(await page.$('.weak-train[data-topic="A1.1"]'))) fail('Pontos fracos não lista o tópico A1.1');
+if (shotsDir) { await page.waitForTimeout(800); await page.locator('.weak-topics').screenshot({ path: join(shotsDir, 'pontos-fracos.png') }); }
+await tap('.weak-train[data-topic="A1.1"]', 'Treinar ponto fraco');
+if ((await hash()) !== '#practice?topic=A1.1') fail(`Treinar foi para ${await hash()}`);
+await page.waitForSelector('#practice-exercise', { timeout: 4000 }).catch(() => {});
+if (!(await page.$('#practice-exercise'))) fail('treino por tópico sem exercícios');
+else {
+  const title = await mainText();
+  if (!/Verbo to be/.test(title)) fail('treino por tópico sem o nome do tópico');
+  await tap('#practice-exit', 'Sair do treino');
+  if ((await hash()) !== '#analytics') fail(`Sair do treino foi para ${await hash()}`);
+}
+await goHash('#reviews?recurring=1', 'Erros recorrentes');
+if (!/Erros recorrentes/.test(await mainText())) fail('tela de erros recorrentes não abriu');
 
 await browser.close();
 server.kill();

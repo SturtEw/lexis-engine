@@ -1,14 +1,16 @@
 /**
- * CEW English - Focused practice ("Treinar" in the Diagnóstico tab).
- * Picks exercises of one error category from the student's area, at the
- * current level first and then the levels below, and runs them with the
- * lesson exercise engine.
+ * CEW English - Focused practice ("Treinar" in the Progresso tab).
+ * Picks exercises of one error category (current level first, then the
+ * levels below) or of one grammar topic ("Seus Pontos Fracos": the module
+ * with that code) from the student's area, and runs them with the lesson
+ * exercise engine.
  */
 import { state } from '../core/state.js';
 import { Curriculum } from './curriculum.js';
 import { ExerciseEngine } from './exercise-engine.js';
 import { isValidQuestion, escapeHtml } from './question-kit.js';
 import { canonicalCategory, categoryLabel, categoryInfo } from './diagnostics.js';
+import { topicLabel, topicPosition } from '../services/topics.js';
 
 const SESSION_SIZE = 8;
 
@@ -37,10 +39,25 @@ export function practiceExercises(category, size = SESSION_SIZE) {
   return picked;
 }
 
-export async function renderPractice(container, category, onExit) {
+/** Exercises of one grammar topic (module code, e.g. "B1.1"). Exported for tests. */
+export function topicExercises(topic, size = SESSION_SIZE) {
+  const pos = topicPosition(topic);
+  if (!pos) return [];
+  const found = [];
+  Curriculum.getLevel(pos.level)?.modules?.forEach(m => m.lessons?.forEach(l => l.exercises?.forEach(ex => {
+    if ((ex.topic || m.code) === topic && isValidQuestion(ex) && ex.type !== 'write') found.push({ ...ex, topic });
+  })));
+  return shuffle(found).slice(0, size);
+}
+
+/** what: error category code, or { topic } for a grammar topic. */
+export async function renderPractice(container, what, onExit) {
   await Curriculum.load();
-  const exercises = practiceExercises(category);
-  const info = categoryInfo(category);
+  const topic = what && typeof what === 'object' ? what.topic : null;
+  const category = topic ? null : what;
+  const exercises = topic ? topicExercises(topic) : practiceExercises(category);
+  const info = topic ? { action: 'Exercícios do tópico em que você mais erra. Leia a explicação de cada resposta.' } : categoryInfo(category);
+  const title = topic ? topicLabel(topic) : categoryLabel(category);
   let index = 0;
   let correct = 0;
 
@@ -49,18 +66,18 @@ export async function renderPractice(container, category, onExit) {
       <div class="study-page practice-page">
         <div class="card" style="margin-bottom: var(--space-4);">
           <div class="card-body">
-            <h1 style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: var(--font-weight-bold); margin: 0 0 var(--space-1);">Treino: ${escapeHtml(categoryLabel(category))}</h1>
+            <h1 style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: var(--font-weight-bold); margin: 0 0 var(--space-1);">Treino: ${escapeHtml(title)}</h1>
             ${info ? `<p style="font-size: var(--text-sm); color: var(--color-muted-foreground); margin: 0;">${escapeHtml(info.action)}</p>` : ''}
           </div>
         </div>
         <div id="practice-area">${inner}</div>
-        <button class="btn btn-ghost btn-block" id="practice-exit" style="margin-top: var(--space-4);">Voltar ao Diagnóstico</button>
+        <button class="btn btn-ghost btn-block" id="practice-exit" style="margin-top: var(--space-4);">Voltar</button>
       </div>`;
     container.querySelector('#practice-exit').addEventListener('click', () => onExit?.());
   };
 
   if (!exercises.length) {
-    shell('<p class="empty-state-message">Ainda não há exercícios desta categoria no seu nível.</p>');
+    shell('<p class="empty-state-message">Ainda não há exercícios deste tema no seu nível.</p>');
     return;
   }
 

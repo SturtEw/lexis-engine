@@ -2118,3 +2118,46 @@
 @keyframes celebrate-pop { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes feedback-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 @keyframes feedback-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* Fase 2: Revisões Pendentes e Seus Pontos Fracos */
+.study-actions { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+.study-action {
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  text-decoration: none; color: inherit;
+}
+.study-action-icon { font-size: 1.5rem; flex-shrink: 0; }
+.study-action-text { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: var(--text-sm); color: var(--color-foreground); }
+.study-action-text small { color: var(--color-muted-foreground); font-size: var(--text-xs); }
+.study-action .btn { flex-shrink: 0; pointer-events: none; }
+
+.rev-grid { grid-template-columns: repeat(3, 1fr); }
+.rev-priority { margin: var(--space-3) 0; }
+.rev-priority .chip { cursor: default; }
+.rev-chip-alta { color: var(--color-error); font-weight: var(--font-weight-bold); }
+.rev-chip-media { color: var(--color-foreground); font-weight: var(--font-weight-bold); }
+.rev-chip-normal { color: var(--color-muted-foreground); }
+.rev-boxes .cefr-row { grid-template-columns: minmax(6.5rem, auto) 1fr 3rem; margin-bottom: var(--space-2); }
+.rev-box-label { font-size: var(--text-sm); grid-row: auto; }
+.reviews-page [hidden] { display: none !important; }
+.rev-counter { font-size: var(--text-sm); color: var(--color-muted-foreground); }
+.rev-card { margin-bottom: var(--space-4); text-align: center; }
+.rev-card-label { font-size: var(--text-sm); color: var(--color-muted-foreground); margin: 0 0 var(--space-3); }
+.rev-card-front { display: flex; align-items: center; justify-content: center; gap: var(--space-2); flex-wrap: wrap; }
+.rev-card-front strong { font-family: var(--font-heading); font-size: var(--text-2xl); color: var(--color-foreground); }
+.rev-card-back { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-border); animation: rev-flip 0.25s ease-out; }
+.rev-card-meaning { font-size: var(--text-lg); font-weight: var(--font-weight-bold); color: var(--color-primary); margin: 0 0 var(--space-2); }
+.rev-card-phonetic { font-family: var(--font-mono, monospace); color: var(--color-muted-foreground); margin: 0 0 var(--space-2); }
+.rev-card-example { font-style: italic; color: var(--color-foreground); margin: 0; }
+.rev-answer { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.rev-answer[hidden], .rev-card-back[hidden] { display: none; }
+@keyframes rev-flip { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rev-card-back { animation: none; } }
+
+.weak-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.weak-item { display: flex; align-items: center; gap: var(--space-3); }
+.weak-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--text-sm); color: var(--color-foreground); }
+.weak-info small { color: var(--color-muted-foreground); font-size: var(--text-xs); }
+.weak-info .progress { height: 6px; margin-top: 4px; }
+.weak-bar { background: var(--color-error); }
+.weak-train { flex-shrink: 0; }
+.rev-dash-card, .weak-topics { margin-bottom: var(--space-4); }
