@@ -59,7 +59,9 @@ export function renderWelcome(container) {
  */
 export async function welcomeGuard(to) {
   const done = state.get('onboardingComplete');
-  if (to.route === 'welcome' && done) return { redirect: 'study' };
+  // A student who already did the questions (or got them back from the cloud)
+  // never sees the login screen or the goal question again.
+  if ((to.route === 'welcome' || to.route === 'onboarding') && done) return { redirect: 'study' };
   if (!done && (to.route === 'onboarding' || to.route === 'placement')
       && !state.get('welcomeSeen') && !CloudSync.hasAccount()) {
     return { redirect: 'welcome' };

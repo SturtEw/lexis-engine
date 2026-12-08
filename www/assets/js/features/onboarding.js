@@ -13,6 +13,7 @@ import { defaultStats } from '../services/stats.js';
 import { defaultGamification } from '../services/gamification.js';
 import { defaultSrs } from '../services/srs.js';
 import { defaultMistakes } from '../services/mistakes.js';
+import { CloudSync } from '../core/cloud-sync.js';
 
 // Domain options
 const DOMAINS = [
@@ -96,7 +97,7 @@ export function renderOnboarding(container, params) {
         ${renderActions(currentStep)}
       </div>
 
-      <p class="onboarding-login">Já tem conta? <button type="button" class="btn-link" id="onboarding-login">Entrar e recuperar meu progresso</button></p>
+      ${CloudSync.hasAccount() ? '' : '<p class="onboarding-login">Já tem conta? <button type="button" class="btn-link" id="onboarding-login">Entrar e recuperar meu progresso</button></p>'}
     </div>
   `;
 
