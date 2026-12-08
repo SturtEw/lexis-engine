@@ -640,28 +640,56 @@ export default {
       core: {
         title: 'Diga o que existe sem usar "have"',
         context: 'Você descreve o que existe num ambiente, num estoque, numa equipe ou num documento.',
+        scene: scene(
+          'Primeiro dia do Júlio no escritório. A gerente, Kate, mostra o lugar e conta o que tem por lá.',
+          line('Kate', 'Welcome to the office! There is a kitchen on the left.', 'Bem-vindo ao escritório! Tem uma cozinha à esquerda.'),
+          line('Júlio', 'Great. Is there any coffee left in the kitchen?', 'Ótimo. Ainda tem café na cozinha?'),
+          line('Kate', 'Yes, there is. And there are two meeting rooms upstairs.', 'Tem, sim. E há duas salas de reunião no andar de cima.'),
+          line('Júlio', 'Is there a meeting today?', 'Tem reunião hoje?'),
+          line('Kate', "Yes. There is a meeting at 3 PM. We don't have much time, so let's go!", 'Sim. Há uma reunião às 3. Não temos muito tempo, então vamos!'),
+          line('Júlio', 'Are there many people on the team?', 'Tem muita gente no time?'),
+          line('Kate', 'There are twelve people. We have a new feature to launch, so there are several options for you.', 'São doze pessoas. Temos um recurso novo para lançar, então há várias opções para você.'),
+          line('Júlio', 'And can I print my documents?', 'E posso imprimir meus documentos?'),
+          line('Kate', 'Sorry, there is a problem with the printer today.', 'Desculpa, há um problema com a impressora hoje.')
+        ),
         contrast: 'Erro clássico de brasileiros: usar <strong>have</strong> para existência (<em>"Have many people here"</em>, tradução de "Tem muita gente aqui"). Em inglês, <em>have</em> precisa de um dono (<em>We have a new feature</em>). Para existência use <strong>There is</strong> (singular/incontável) e <strong>There are</strong> (plural). Quantidade: <strong>many</strong> com contáveis (many bugs), <strong>much</strong> com incontáveis (much time), <strong>a lot of</strong> com os dois.',
         chunks: [
           ch('There is a problem with...', 'Há um problema com...', 'There is a problem with the printer.', '/ðɛr ɪz ə ˈprɑbləm wɪð/'),
           ch('There are several options.', 'Existem várias opções.', 'There are several options on the menu.', '/ðɛr ɑr ˈsɛvrəl ˈɑpʃənz/'),
-          ch('Is there any update?', 'Há alguma atualização?', 'Is there any update on the order?', '/ɪz ðɛr ˈɛni ˈʌpˌdeɪt/'),
+          ch('Is there any coffee left?', 'Ainda tem café?', 'Is there any coffee left in the kitchen?', '/ɪz ðɛr ˈɛni ˈkɔfi lɛft/'),
           ch('We have a new feature.', 'Nós temos um novo recurso.', 'We have a new feature for you.', '/wi hæv ə nu ˈfitʃər/'),
           ch('A lot of / many / much', 'Muito(s)', "There isn't much time, but there are many ideas.", '/ə lɑt əv/ /ˈmɛni/ /mʌtʃ/'),
-          ch('Available / Out of stock', 'Disponível / Fora de estoque', 'This size is out of stock.', '/əˈveɪləbəl/ /aʊt əv stɑk/')
+          ch('Are there many people?', 'Tem muita gente?', 'Are there many people on the team?', '/ɑr ðɛr ˈmɛni ˈpipəl/')
         ],
-        exercises: [
-          cor('Have three bugs in this code.', 'Have', 'There are', 'PT', 'Existência no plural: There are. "Have" exige um dono.'),
-          mcq('Escolha: "___ any coffee left in the kitchen?"', ['Have', 'Is there', 'Are there'], 1, 'PT', 'Coffee é incontável: Is there any coffee?'),
-          fill('Complete: "There ___ two files in the folder."', 'are', 'SO', 'Plural (two files): there are.'),
-          mcq('Escolha: "We don\'t have ___ time."', ['many', 'much', 'a few'], 1, 'CO', '"Time" é incontável: much.'),
-          ord('Monte a frase: "Há uma reunião às 3."', 'There is a meeting at 3 PM.', 'PT', 'Existência no singular: There is.'),
-          lis('There are several options', 'PT', '"Existem várias opções" sem usar "have".')
-        ]
+        exercises: steps({
+          recognize: [
+            mcq('Júlio pergunta: "___ any coffee left in the kitchen?"', ['Have', 'Is there', 'Are there'], 1, 'PT', 'Coffee é incontável: Is there any coffee? "Tem café?" não vira "Have coffee?".'),
+            mcq('Kate diz: "We don\'t have ___ time."', ['many', 'much', 'a few'], 1, 'CO', '"Time" é incontável: much.')
+          ],
+          build: ord('Monte a fala de Kate: "Há uma reunião às 3."', 'There is a meeting at 3 PM.', 'PT', 'Existência no singular: There is.'),
+          gap: [
+            fill('Complete a fala de Kate: "And there ___ two meeting rooms upstairs."', 'are', 'SO', 'Plural (two meeting rooms): there are.'),
+            lis('There are several options for you', 'PT', '"Existem várias opções" sem usar "have".')
+          ],
+          fix: cor('Sorry, have a problem with the printer today.', 'have', 'there is', 'PT', '"Tem um problema" = There is a problem. "Have" exige um dono (we have, I have).', ["there's"]),
+          produce: wr('Desafio final: Júlio pergunta a você: "What is there in your office or your house?" Descreva 2 coisas em inglês com there is / there are.', [['there is', "there's", 'there are'], ['a', 'an', 'two', 'three', 'many', 'some', 'a lot of']], 8, 'There is a big kitchen and there are two meeting rooms.', 'PT', 'Existência = there is (singular) / there are (plural), nunca "have" sem dono.')
+        })
       },
       practice: {
         tech: {
           title: 'Revisando o backlog',
           context: 'Na reunião de planejamento, você diz o que existe no backlog e no código legado.',
+          scene: scene(
+            'Reunião de planejamento da sprint. Priya pergunta ao time o que existe no backlog e no código.',
+            line('Priya', 'OK, team. Are there any blockers today?', 'Ok, time. Há algum impedimento hoje?'),
+            line('Rafa', 'Yes. There is a bottleneck in the database.', 'Sim. Há um gargalo no banco de dados.'),
+            line('Priya', 'How many open tickets are there?', 'Quantos tickets abertos existem?'),
+            line('Ken', 'There are five open tickets for this sprint.', 'Há cinco tickets abertos para esta sprint.'),
+            line('Priya', 'And the old payment module?', 'E o módulo antigo de pagamento?'),
+            line('Rafa', "There is a lot of legacy code in this module, and there aren't many tests.", 'Há muito código legado nesse módulo, e não há muitos testes.'),
+            line('Ken', 'There is a bug in the login too.', 'Tem um bug no login também.'),
+            line('Priya', "OK. We have a new feature next week, so let's fix the bug first.", 'Ok. Temos um recurso novo semana que vem, então vamos corrigir o bug primeiro.')
+          ),
           chunks: [
             ch('There are five open tickets.', 'Há cinco tickets abertos.', 'There are five open tickets for this sprint.', '/ðɛr ɑr faɪv ˈoʊpən ˈtɪkɪts/'),
             ch('There is a bottleneck in...', 'Há um gargalo em...', 'There is a bottleneck in the database.', '/ðɛr ɪz ə ˈbɑtəlˌnɛk ɪn/'),
@@ -669,16 +697,31 @@ export default {
             ch('Are there any blockers?', 'Há algum impedimento?', 'Are there any blockers today?', '/ɑr ðɛr ˈɛni ˈblɑkərz/'),
             ch("There aren't many tests.", 'Não há muitos testes.', "There aren't many tests for this part.", '/ðɛr ɑrnt ˈmɛni tɛsts/')
           ],
-          exercises: [
-            mcq('Como dizer "Tem um bug no login"?', ['Have a bug in the login.', 'There is a bug in the login.', 'There are a bug in the login.'], 1, 'PT', 'Existência no singular: There is.'),
-            fill('Complete: "___ there any blockers today?"', 'Are', 'SO', '"Blockers" é plural: Are there...?'),
-            cor('Have a lot of legacy code here.', 'Have', 'There is', 'PT', 'Existência: There is a lot of legacy code (code é incontável).', ["There's"]),
-            lis('There is a bottleneck in the database', 'PT', '"Bottleneck" = gargalo.')
-          ]
+          exercises: steps({
+            recognize: mcq('Como Ken diz "Tem um bug no login também"?', ['Have a bug in the login too.', 'There is a bug in the login too.', 'There are a bug in the login too.'], 1, 'PT', 'Existência no singular: There is.'),
+            build: ord('Monte a fala de Ken: "Há cinco tickets abertos para esta sprint."', 'There are five open tickets for this sprint.', 'PT', 'Existência no plural: There are.'),
+            gap: [
+              fill('Complete a pergunta de Priya: "___ there any blockers today?"', 'Are', 'SO', '"Blockers" é plural: Are there...?'),
+              lis('There is a bottleneck in the database', 'PT', '"Bottleneck" = gargalo.')
+            ],
+            fix: cor('Have a lot of legacy code in this module.', 'Have', 'There is', 'PT', 'Existência: There is a lot of legacy code (code é incontável). "Tem muito código" não vira "Have".', ["There's"]),
+            produce: wr('Desafio final: Priya pergunta a você: "Are there any blockers today?" Responda em inglês com there is / there are.', [['there is', "there's", 'there are', "there aren't", "there isn't"], ['bug', 'blocker', 'blockers', 'problem', 'issue', 'tickets', 'tests', 'bottleneck']], 5, 'Yes, there is a bug in the payment service.', 'PT', 'Existência = there is / there are.')
+          })
         },
         business: {
           title: 'Status do estoque e da equipe',
           context: 'O diretor pergunta o que existe hoje em estoque, na equipe e na agenda.',
+          scene: scene(
+            'O diretor, Mr. Hayes, pede à Clara um resumo do que existe hoje na equipe, no orçamento e no estoque.',
+            line('Hayes', 'Clara, what is the status today?', 'Clara, qual é a situação hoje?'),
+            line('Clara', 'There are three new hires this month.', 'Há três contratações novas este mês.'),
+            line('Hayes', 'Good. Is there a budget for training?', 'Bom. Há orçamento para treinamento?'),
+            line('Clara', "Yes, there is. But there isn't much money left in the budget.", 'Há, sim. Mas não sobrou muito dinheiro no orçamento.'),
+            line('Hayes', 'And the stock?', 'E o estoque?'),
+            line('Clara', "We have enough stock for two weeks. There isn't much demand in January.", 'Temos estoque suficiente para duas semanas. Não há muita demanda em janeiro.'),
+            line('Hayes', 'Is there a follow-up meeting?', 'Há uma reunião de acompanhamento?'),
+            line('Clara', 'Yes. There is a follow-up meeting on Friday, at 3 PM.', 'Sim. Há uma reunião de acompanhamento na sexta, às 3.')
+          ),
           chunks: [
             ch('There are three new hires.', 'Há três contratações novas.', 'There are three new hires this month.', '/ðɛr ɑr θri nu haɪərz/'),
             ch('There is a follow-up meeting.', 'Há uma reunião de acompanhamento.', 'There is a follow-up meeting on Friday.', '/ðɛr ɪz ə ˈfɑloʊˌʌp ˈmitɪŋ/'),
@@ -686,33 +729,68 @@ export default {
             ch('Is there a budget for...?', 'Há orçamento para...?', 'Is there a budget for training?', '/ɪz ðɛr ə ˈbʌdʒɪt fɔr/'),
             ch("There isn't much demand.", 'Não há muita demanda.', "There isn't much demand in January.", '/ðɛr ˈɪzənt mʌtʃ dɪˈmænd/')
           ],
-          exercises: [
-            mcq('Escolha: "___ many items out of stock."', ['Have', 'There is', 'There are'], 2, 'PT', 'Plural: There are.'),
-            fill('Complete: "There isn\'t ___ money left in the budget." (muito)', 'much', 'CO', '"Money" é incontável: much.'),
-            cor('Have a meeting at 3 PM with the board.', 'Have', 'There is', 'PT', 'Existência: There is a meeting... (ou "We have a meeting", com dono).', ["There's", 'We have']),
-            lis('Is there a budget for training', 'PT', 'Pergunta de existência: Is there...?')
-          ]
+          exercises: steps({
+            recognize: mcq('Clara fala das contratações. Qual frase ela usa?', ['Have three new hires this month.', 'There is three new hires this month.', 'There are three new hires this month.'], 2, 'PT', 'Plural (three new hires): There are.'),
+            build: ord('Monte a fala de Clara: "Temos estoque suficiente para duas semanas."', 'We have enough stock for two weeks.', 'PT', 'Aqui "have" está certo: tem dono (we have).'),
+            gap: [
+              fill('Complete a fala de Clara: "But there isn\'t ___ money left in the budget." (muito)', 'much', 'CO', '"Money" é incontável: much.'),
+              lis('Is there a budget for training', 'PT', 'Pergunta de existência: Is there...?')
+            ],
+            fix: cor('Have a follow-up meeting on Friday, at 3 PM.', 'Have', 'There is', 'PT', 'Existência: There is a meeting... (ou "We have a meeting", com dono).', ["There's", 'We have']),
+            produce: wr('Desafio final: o diretor pergunta a você: "What is the status of your team?" Responda em inglês com 2 frases usando there is / there are ou we have.', [['there is', "there's", 'there are', 'we have'], ['new', 'meeting', 'budget', 'stock', 'people', 'hires', 'projects', 'clients']], 8, 'There are two new projects and we have a meeting on Monday.', 'PT', 'Existência = there is/are; posse com dono = we have.')
+          })
         },
         travel: {
           title: 'O que tem no hotel?',
           context: 'Você pergunta na recepção o que existe no hotel e no bairro.',
+          scene: scene(
+            'Na recepção do hotel, Paula pergunta o que tem no quarto, no hotel e no bairro.',
+            line('Paula', 'Hi! Is there wi-fi in the room?', 'Oi! Tem wi-fi no quarto?'),
+            line('Receptionist', 'Yes, there is. The password is on the card.', 'Tem, sim. A senha está no cartão.'),
+            line('Paula', 'Is there a pharmacy near here?', 'Tem farmácia aqui perto?'),
+            line('Receptionist', 'Yes, there is one on the corner.', 'Tem uma na esquina.'),
+            line('Paula', 'And is there a pool?', 'E tem piscina?'),
+            line('Receptionist', 'The hotel has a pool on the roof, and there is complimentary breakfast until 10.', 'O hotel tem piscina no terraço, e há café da manhã cortesia até as 10.'),
+            line('Paula', 'Is there a shuttle to the airport?', 'Tem traslado para o aeroporto?'),
+            line('Receptionist', 'Yes, there is a free shuttle to the airport every hour.', 'Sim, há um traslado gratuito para o aeroporto de hora em hora.'),
+            line('Paula', 'It is so busy here!', 'Está muito cheio aqui!'),
+            line('Receptionist', 'Yes, there are a lot of tourists in July.', 'Sim, há muitos turistas em julho.')
+          ),
           chunks: [
             ch('Is there a pharmacy near here?', 'Tem farmácia aqui perto?', 'Is there a pharmacy near here?', '/ɪz ðɛr ə ˈfɑrməsi nɪr hɪr/'),
             ch('There is complimentary breakfast.', 'Há café da manhã cortesia.', 'There is complimentary breakfast until 10.', '/ðɛr ɪz ˌkɑmpləˈmɛntəri ˈbrɛkfəst/'),
-            ch('Are there any rooms available?', 'Há quartos disponíveis?', 'Are there any rooms available tonight?', '/ɑr ðɛr ˈɛni rumz əˈveɪləbəl/'),
+            ch('Is there wi-fi in the room?', 'Tem wi-fi no quarto?', 'Is there wi-fi in the room?', '/ɪz ðɛr ˈwaɪˌfaɪ ɪn ðə rum/'),
             ch('There is a shuttle to the airport.', 'Há traslado para o aeroporto.', 'There is a free shuttle to the airport.', '/ðɛr ɪz ə ˈʃʌtəl tu ði ˈɛrˌpɔrt/'),
-            ch('The room has a balcony.', 'O quarto tem varanda.', 'The room has a balcony and a minibar.', '/ðə rum hæz ə ˈbælkəni/')
+            ch('The hotel has a pool.', 'O hotel tem piscina.', 'The hotel has a pool on the roof.', '/ðə hoʊˈtɛl hæz ə pul/')
           ],
-          exercises: [
-            mcq('Como perguntar "Tem wi-fi no quarto?"', ['Have wi-fi in the room?', 'Is there wi-fi in the room?', 'There is wi-fi in the room?'], 1, 'PT', 'Pergunta de existência: Is there...?'),
-            mcq('Qual frase usa "have" corretamente (com dono)?', ['Have a pool here.', 'The hotel has a pool.', 'Has a pool in the hotel.'], 1, 'PT', '"Have/has" precisa de um dono: the hotel has.'),
-            cor('Have a lot of tourists in July.', 'Have', 'There are', 'PT', 'Existência no plural: There are a lot of tourists.'),
-            lis('Is there a pharmacy near here', 'PT', '"Tem... aqui perto?" = Is there... near here?')
-          ]
+          exercises: steps({
+            recognize: [
+              mcq('Como Paula pergunta "Tem wi-fi no quarto?"', ['Have wi-fi in the room?', 'Is there wi-fi in the room?', 'There is wi-fi in the room?'], 1, 'PT', 'Pergunta de existência: Is there...?'),
+              mcq('Qual fala do recepcionista usa "have" corretamente (com dono)?', ['Have a pool on the roof.', 'The hotel has a pool on the roof.', 'Has a pool on the roof.'], 1, 'PT', '"Have/has" precisa de um dono: the hotel has.')
+            ],
+            build: ord('Monte a fala do recepcionista: "Há um traslado gratuito para o aeroporto."', 'There is a free shuttle to the airport.', 'PT', 'Existência no singular: There is.'),
+            gap: [
+              fill('Complete a fala do recepcionista: "Yes, there ___ a lot of tourists in July."', 'are', 'SO', '"Tourists" é plural: there are.'),
+              lis('Is there a pharmacy near here', 'PT', '"Tem... aqui perto?" = Is there... near here?')
+            ],
+            fix: cor('Have complimentary breakfast until 10.', 'Have', 'There is', 'PT', '"Tem café da manhã" = There is breakfast. Sem dono, "have" é tradução literal.', ["There's"]),
+            produce: wr('Desafio final: um amigo pergunta a você o que tem no seu hotel ideal. Responda em inglês com there is / there are.', [['there is', "there's", 'there are'], ['pool', 'breakfast', 'gym', 'wi-fi', 'shuttle', 'restaurant', 'bar', 'room', 'rooms', 'balcony', 'beach', 'pharmacy']], 6, 'There is a pool and there is free wi-fi in the rooms.', 'PT', 'Existência = there is / there are.')
+          })
         },
         academic: {
           title: 'Descrevendo o corpus da pesquisa',
           context: 'Você apresenta os dados do seu estudo: quantos participantes, quantos textos, o que falta.',
+          scene: scene(
+            'Na reunião do grupo de pesquisa, Lívia apresenta os dados do estudo dela para Dr. Evans.',
+            line('Dr. Evans', 'Lívia, tell us about your data.', 'Lívia, conte para nós sobre seus dados.'),
+            line('Lívia', 'There are 40 participants in the study.', 'Há 40 participantes no estudo.'),
+            line('Dr. Evans', 'How many participants are there in each school?', 'Quantos participantes há em cada escola?'),
+            line('Lívia', 'There are ten in each school. The study has two parts.', 'Há dez em cada escola. O estudo tem duas partes.'),
+            line('Dr. Evans', 'Is there much data on rural schools?', 'Há muitos dados sobre escolas rurais?'),
+            line('Lívia', 'No. There is little data on rural schools. There is a gap in the literature.', 'Não. Há poucos dados sobre escolas rurais. Há uma lacuna na literatura.'),
+            line('Dr. Evans', 'Are there any limitations?', 'Há limitações?'),
+            line('Lívia', 'Yes. There are few studies on this subject, so the sample is small.', 'Sim. Há poucos estudos sobre esse assunto, então a amostra é pequena.')
+          ),
           chunks: [
             ch('There are 40 participants.', 'Há 40 participantes.', 'There are 40 participants in the study.', '/ðɛr ɑr ˈfɔrti pɑrˈtɪsəpənts/'),
             ch('There is little data on...', 'Há poucos dados sobre...', 'There is little data on rural schools.', '/ðɛr ɪz ˈlɪtəl ˈdeɪtə ɑn/'),
@@ -720,16 +798,31 @@ export default {
             ch('Are there any limitations?', 'Há limitações?', 'Are there any limitations in the sample?', '/ɑr ðɛr ˈɛni ˌlɪməˈteɪʃənz/'),
             ch('The study has two parts.', 'O estudo tem duas partes.', 'The study has two parts and a pilot.', '/ðə ˈstʌdi hæz tu pɑrts/')
           ],
-          exercises: [
-            mcq('Escolha: "___ a gap in the literature on this topic."', ['Has', 'There is', 'There are'], 1, 'PT', 'Existência no singular: There is.'),
-            fill('Complete: "How ___ participants are there?"', 'many', 'CO', '"Participants" é contável: many.'),
-            cor('Have few studies on this subject.', 'Have', 'There are', 'PT', 'Existência no plural: There are few studies.'),
-            lis('There are forty participants in the study', 'PT', 'Existência no plural.')
-          ]
+          exercises: steps({
+            recognize: mcq('Lívia diz: "___ a gap in the literature." Qual forma ela usa?', ['Has', 'There is', 'There are'], 1, 'PT', 'Existência no singular: There is.'),
+            build: ord('Monte a fala de Lívia: "Há dez em cada escola."', 'There are ten in each school.', 'PT', 'Existência no plural: There are.'),
+            gap: [
+              fill('Complete a pergunta de Dr. Evans: "How ___ participants are there in each school?"', 'many', 'CO', '"Participants" é contável: many.'),
+              lis('There are forty participants in the study', 'PT', 'Existência no plural.')
+            ],
+            fix: cor('Yes. Have few studies on this subject.', 'Have', 'There are', 'PT', 'Existência no plural: There are few studies. "Tem poucos estudos" não vira "Have".'),
+            produce: wr('Desafio final: Dr. Evans pergunta a você: "Are there any limitations in your study?" Responda em inglês com there is / there are.', [['there is', "there's", 'there are', "there isn't", "there aren't"], ['data', 'studies', 'participants', 'limitation', 'limitations', 'time', 'gap', 'sample']], 6, 'Yes, there is little data and there are only ten participants.', 'PT', 'Existência = there is (incontável/singular) / there are (plural).')
+          })
         },
         pop: {
           title: 'Compras e rolês',
           context: 'Você está num shopping nos EUA e conversa com um vendedor e com amigos.',
+          scene: scene(
+            'Bia e Max passeiam num shopping nos Estados Unidos. Bia quer comprar uma jaqueta.',
+            line('Bia', 'Wow, there are a lot of people at the mall today!', 'Nossa, tem muita gente no shopping hoje!'),
+            line('Max', 'Yes! And there is a great pizza place near here.', 'Pois é! E tem uma pizzaria ótima aqui perto.'),
+            line('Bia', 'Wait, I like this jacket. Excuse me, is there a smaller size in black?', 'Espera, gostei dessa jaqueta. Com licença, tem um tamanho menor em preto?'),
+            line('Clerk', "Sorry, it's out of stock.", 'Desculpe, está esgotado.'),
+            line('Bia', 'Do you have this in blue?', 'Vocês têm essa em azul?'),
+            line('Clerk', 'Yes, we do. Here you go.', 'Temos, sim. Aqui está.'),
+            line('Max', 'Look, there is a new game in the store!', 'Olha, tem um jogo novo na loja!'),
+            line('Bia', "Later! There is a food court. Let's grab a bite.", 'Depois! Tem uma praça de alimentação. Vamos comer alguma coisa.')
+          ),
           chunks: [
             ch('Is there a smaller size?', 'Tem um tamanho menor?', 'Is there a smaller size in black?', '/ɪz ðɛr ə ˈsmɔlər saɪz/'),
             ch("It's out of stock.", 'Está esgotado.', "Sorry, it's out of stock.", '/ɪts aʊt əv stɑk/'),
@@ -737,12 +830,16 @@ export default {
             ch("Let's grab a bite.", 'Vamos comer alguma coisa.', "There is a food court. Let's grab a bite.", '/lɛts ɡræb ə baɪt/'),
             ch('Do you have this in blue?', 'Vocês têm isso em azul?', 'Do you have this in blue?', '/du ju hæv ðɪs ɪn blu/')
           ],
-          exercises: [
-            mcq('Como dizer "Tem muita gente aqui"?', ['Have many people here.', 'There are a lot of people here.', 'There is a lot of people here.'], 1, 'PT', '"People" é plural: There are.'),
-            fill('Complete: "There ___ a great pizza place near here."', 'is', 'SO', 'Singular: there is.', ["'s"]),
-            cor('Have a new game in the store.', 'Have', 'There is', 'PT', 'Existência: There is a new game...', ["There's"]),
-            lis('There are a lot of people here', 'PT', 'Sem "have" para existência.')
-          ]
+          exercises: steps({
+            recognize: mcq('Como Bia diz "Tem muita gente no shopping hoje"?', ['Have many people at the mall today.', 'There are a lot of people at the mall today.', 'There is a lot of people at the mall today.'], 1, 'PT', '"People" é plural: There are.'),
+            build: ord('Monte a pergunta de Bia: "Tem um tamanho menor em preto?"', 'Is there a smaller size in black?', 'PT', 'Pergunta de existência: Is there...?'),
+            gap: [
+              fill('Complete a fala de Max: "And there ___ a great pizza place near here."', 'is', 'SO', 'Singular: there is.', ["'s"]),
+              lis('Do you have this in blue', 'PT', 'Aqui "have" está certo: a loja (you) é a dona.')
+            ],
+            fix: cor('Look, have a new game in the store!', 'have', 'there is', 'PT', '"Tem um jogo novo" = There is a new game. "Have" sem dono é tradução literal.', ["there's"]),
+            produce: wr('Desafio final: Max pergunta a você: "What is there in your favorite mall?" Responda em inglês com there is / there are.', [['there is', "there's", 'there are'], ['store', 'stores', 'food', 'cinema', 'court', 'shop', 'shops', 'restaurant', 'games', 'people']], 6, 'There is a big cinema and there are a lot of stores.', 'PT', 'Existência = there is / there are.')
+          })
         }
       }
     },

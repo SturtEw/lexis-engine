@@ -113,7 +113,16 @@ export default [
   },
   {
     title: 'Leitura: a tiny apartment in Tokyo',
-    context: '<strong>Leia o texto:</strong><br><em>Lucas is a designer from Porto Alegre. Now he lives in Tokyo. His apartment is very small: there is one room, there is a mini kitchen and there is a tiny bathroom. There isn\'t a sofa, but there are two big windows. "There are many good restaurants near my building," he says, "so I don\'t cook much."</em>',
+    context: '<strong>Leia o texto:</strong> Lucas, designer de Porto Alegre, mostra o apartamento pequeno onde mora em Tóquio.',
+    scene: scene(
+      'Leia o texto sobre o apartamento de Lucas, um designer gaúcho que mora em Tóquio. Depois, ele responde a um amigo por vídeo.',
+      line('Text', 'Lucas is a designer from Porto Alegre. Now he lives in Tokyo.', 'Lucas é designer, de Porto Alegre. Agora ele mora em Tóquio.'),
+      line('Text', 'His apartment is very small: there is one room, there is a mini kitchen and there is a tiny bathroom.', 'O apartamento dele é muito pequeno: tem um cômodo, uma minicozinha e um banheiro minúsculo.'),
+      line('Text', "There isn't a sofa, but there are two big windows.", 'Não tem sofá, mas tem duas janelas grandes.'),
+      line('Lucas', '"There are many good restaurants near my building, so I don\'t cook much."', '"Tem muitos restaurantes bons perto do meu prédio, então não cozinho muito."'),
+      line('Friend', 'Is there a park near your building?', 'Tem um parque perto do seu prédio?'),
+      line('Lucas', 'Yes, there is a small park near my building.', 'Sim, tem um parque pequeno perto do meu prédio.')
+    ),
     contrast: '<strong>Nota cultural:</strong> brasileiros costumam dizer <em>"Tem um restaurante aqui perto"</em> e traduzem como <em>"Have a restaurant near here"</em>. Em inglês, existência é <strong>there is / there are</strong>: <em>"There is a restaurant near here."</em>',
     chunks: [
       ch('There is one room.', 'Tem (existe) um cômodo.', 'There is one room in my apartment.', '/ðɛr ɪz wʌn rum/'),
@@ -121,13 +130,19 @@ export default [
       ch('There are many...', 'Tem muitos...', 'There are many restaurants near here.', '/ðɛr ɑr ˈmɛni/'),
       ch('near my building', 'perto do meu prédio', 'There is a park near my building.', '/nɪr maɪ ˈbɪldɪŋ/')
     ],
-    exercises: [
-      mcq('What is NOT in Lucas\'s apartment?', ['a mini kitchen', 'a sofa', 'two windows', 'a bathroom'], 1, 'PT', '"There isn\'t a sofa."'),
-      mcq('Why doesn\'t Lucas cook much?', ['He doesn\'t have a kitchen.', 'There are many good restaurants near his building.', 'He works at night.', 'He doesn\'t like Japanese food.'], 1, 'PT', 'Ele explica com "There are many good restaurants near my building".'),
-      fill('Complete: "There ___ two big windows."', 'are', 'PT', 'Plural (two windows) = there are.'),
-      lis('There are many good restaurants near my building.', 'PT', 'Ouça "there are" ligado: /ðɛrɑr/.'),
-      wr('Discussão: descreva sua casa ou seu bairro em 2 frases com there is / there are.', [['there is', 'there\'s', 'there are', 'there isn\'t', 'there aren\'t']], 8, 'There is a small park near my house. There are two supermarkets on my street.', 'PT', 'Existência = there is / there are, nunca "have".')
-    ]
+    exercises: steps({
+      recognize: [
+        tr(mcq('What is NOT in Lucas\'s apartment?', ['a mini kitchen', 'a sofa', 'two windows', 'a bathroom'], 1, 'PT', '"There isn\'t a sofa."'), 'O que NÃO tem no apartamento do Lucas?'),
+        tr(mcq('Why doesn\'t Lucas cook much?', ['He doesn\'t have a kitchen.', 'There are many good restaurants near his building.', 'He works at night.', 'He doesn\'t like Japanese food.'], 1, 'PT', 'Ele explica com "There are many good restaurants near my building".'), 'Por que o Lucas não cozinha muito?')
+      ],
+      build: ord('Monte a frase do texto: "Não tem sofá, mas tem duas janelas grandes."', 'There isn\'t a sofa, but there are two big windows.', 'PT', 'Negativa de existência: there isn\'t. Plural: there are.'),
+      gap: [
+        fill('Complete a resposta de Lucas: "Yes, there ___ a small park near my building."', 'is', 'PT', 'Singular (a small park) = there is.', ['\'s']),
+        lis('There are many good restaurants near my building.', 'PT', 'Ouça "there are" ligado: /ðɛrɑr/.')
+      ],
+      fix: cor('Have a tiny bathroom and a mini kitchen.', 'Have', 'There is', 'PT', '"Tem um banheiro" = There is a bathroom. "Have" sem dono é tradução literal.', ['There\'s']),
+      produce: wr('Discussão: o amigo do Lucas pergunta a você: "What is there in your neighbourhood?" Descreva sua casa ou seu bairro em 2 frases com there is / there are.', [['there is', 'there\'s', 'there are', 'there isn\'t', 'there aren\'t']], 8, 'There is a small park near my house. There are two supermarkets on my street.', 'PT', 'Existência = there is / there are, nunca "have".')
+    })
   },
   {
     title: 'Leitura: live from the street festival',
