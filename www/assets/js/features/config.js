@@ -95,6 +95,14 @@ export function renderConfig(container, params) {
           <button type="submit" class="btn btn-primary btn-block">Salvar Alterações</button>
         </form>
 
+        <div class="config-placement">
+          <div>
+            <strong>Teste de nivelamento</strong>
+            <p class="config-option-hint">${profile.placement ? `Último resultado: ${profile.placement.level} (${profile.placement.score}/100) em ${profile.placement.date.split('-').reverse().join('/')}.` : 'Descubra seu nível em 15 a 20 questões.'} Refazer não apaga XP nem histórico e nunca rebaixa seu nível.</p>
+          </div>
+          <a class="btn btn-outline btn-sm" href="#placement" id="config-placement">${profile.placement ? 'Refazer' : 'Fazer'}</a>
+        </div>
+
         <div class="config-warning" id="profile-warning" style="display: none;">
           <svg class="config-warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>Alterar área ou modo reiniciará seu progresso no nível atual (módulo e lição voltam ao início). XP e histórico são mantidos. Deseja continuar?</span>

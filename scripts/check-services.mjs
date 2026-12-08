@@ -15,6 +15,8 @@ import { GOALS, inferGoal, goalById } from '../www/assets/js/services/profile.js
 import { defaultSrs, addItems, review, recordMistake, chunkItem, exerciseItem, questionId, cleanQuestion, sessionQueue, priorityOf, recurringItems, retention, srsSummary, INTERVALS, MAX_BOX, MAX_EXERCISE_ITEMS } from '../www/assets/js/services/srs.js';
 import { applyAnswer, weakTopics, defaultMistakes } from '../www/assets/js/services/mistakes.js';
 import { TOPICS, topicLabel, topicPosition } from '../www/assets/js/services/topics.js';
+import * as Placement from '../www/assets/js/services/placement.js';
+import { chapterStates, nextChapter, completeChapter, storyProgress, defaultStory } from '../www/assets/js/services/story.js';
 import { saveLessonProgress, getLessonResume, clearLessonResume, resumeKey, MAX_RESUME_ENTRIES, RESUME_MAX_AGE_MS } from '../www/assets/js/services/lesson-resume.js';
 
 let passed = 0;
@@ -230,7 +232,7 @@ test('weekly goal and weeks met', () => {
 test('achievement catalog is well formed', () => {
   const ids = new Set();
   const rarities = new Set(['common', 'rare', 'epic', 'legendary']);
-  const cats = new Set(['vocab', 'grammar', 'listening', 'habit', 'levels']);
+  const cats = new Set(['vocab', 'grammar', 'listening', 'habit', 'practice', 'levels']);
   ACHIEVEMENTS.forEach(a => {
     assert.ok(!ids.has(a.id), `id repetido ${a.id}`);
     ids.add(a.id);
@@ -380,6 +382,99 @@ test('stats: flashcard review counts XP and time, not exercises', () => {
   assert.equal(s.answers, 0);
   assert.equal(s.studySeconds, 4);
   assert.equal(s.daily[localDay(new Date(t0))].xp, 10);
+});
+
+// ---------- placement (Fase 3) ----------
+function simulatePlacement(trueTheta, seed) {
+  let s = seed;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const answers = [];
+  while (!Placement.shouldStop(answers)) {
+    const L = Placement.nextLevelIndex(answers);
+    answers.push({ levelIndex: L, correct: rnd() < 1 / (1 + Math.exp(-(trueTheta - (L + 0.5)))) });
+  }
+  return Placement.placementResult(answers);
+}
+
+test('placement: 15 to 20 questions, starts at A2, adapts', () => {
+  assert.equal(Placement.nextLevelIndex([]), 1, 'first question A2');
+  assert.ok(Placement.nextLevelIndex([{ levelIndex: 1, correct: true }, { levelIndex: 2, correct: true }]) >= 2);
+  assert.equal(Placement.nextLevelIndex([{ levelIndex: 1, correct: false }, { levelIndex: 0, correct: false }]), 0);
+  assert.equal(Placement.shouldStop(Array(14).fill({ levelIndex: 2, correct: true })), false);
+  assert.equal(Placement.shouldStop(Array(20).fill({ levelIndex: 5, correct: true })), true);
+  for (const t of [0.3, 1.5, 2.5, 3.5, 4.5, 5.6]) {
+    for (const seed of [3, 11, 29]) {
+      const r = simulatePlacement(t, seed);
+      assert.ok(r.answered >= 15 && r.answered <= 20, `answered ${r.answered}`);
+      assert.ok(Math.abs(r.levelIndex - Math.floor(t)) <= 1, `ability ${t} placed at ${r.level}`);
+    }
+  }
+});
+
+test('placement: all right is C2, all wrong is A1, scores 0..100 per band', () => {
+  const right = Placement.placementResult(Array.from({ length: 20 }, (_, i) => ({ levelIndex: Math.min(5, 1 + (i >> 1)), correct: true })));
+  assert.equal(right.level, 'C2');
+  assert.equal(right.score, 100);
+  const wrong = Placement.placementResult(Array.from({ length: 15 }, () => ({ levelIndex: 0, correct: false })));
+  assert.equal(wrong.level, 'A1');
+  assert.equal(wrong.bands.length, 6);
+  wrong.bands.forEach((b, i) => {
+    assert.ok(b.score >= 0 && b.score <= 100);
+    if (i) assert.ok(b.score <= wrong.bands[i - 1].score, 'harder bands score lower');
+  });
+  assert.equal(wrong.bands[0].asked, 15);
+});
+
+test('placement: a retake never moves the student down', () => {
+  const low = { level: 'A2', levelIndex: 1 };
+  const high = { level: 'C1', levelIndex: 4 };
+  assert.deepEqual(Placement.placementDecision(low, { currentLevel: 'A1', fresh: true }), { action: 'place', level: 'A2' });
+  assert.equal(Placement.placementDecision(low, { currentLevel: 'B1' }).action, 'keep');
+  assert.equal(Placement.placementDecision(low, { currentLevel: 'B1' }).level, 'B1');
+  assert.deepEqual(Placement.placementDecision(high, { currentLevel: 'B1' }), { action: 'offer', level: 'C1', current: 'B1' });
+});
+
+// ---------- Story Mode (Fase 3) ----------
+test('story: chapters open by level, one after the other', () => {
+  const story = { chapters: [
+    { id: 'a', level: 'A1' }, { id: 'b', level: 'A1' }, { id: 'c', level: 'A2' }, { id: 'd', level: 'A2' }, { id: 'e', level: 'B1' }
+  ] };
+  const st = (p, lv) => chapterStates(story, p, lv).map(c => c.status).join(',');
+  assert.equal(st(defaultStory(), 'A1'), 'open,locked,locked,locked,locked');
+  assert.equal(st({ done: { a: '2026-12-08' } }, 'A1'), 'done,open,locked,locked,locked');
+  assert.equal(st(defaultStory(), 'A2'), 'open,open,open,locked,locked', 'lower levels open, current level in order');
+  assert.equal(chapterStates(story, defaultStory(), 'A1')[4].reason, 'Libera no nível B1');
+  assert.equal(nextChapter(story, { done: { a: 1, b: 1 } }, 'A2').id, 'c');
+  assert.equal(nextChapter(story, { done: { a: 1, b: 1 } }, 'A1'), null);
+  let p = completeChapter(defaultStory(), 'a', '2026-12-08');
+  p = completeChapter(p, 'a', '2026-12-09');
+  assert.equal(p.done.a, '2026-12-08', 'first completion date kept');
+  assert.deepEqual(storyProgress(story, p), { done: 1, total: 5, pct: 20 });
+});
+
+test('story: stories.json has 12 chapters A1-B2 with topics and vocabulary', () => {
+  const data = JSON.parse(readFileSync(new URL('../www/assets/data/stories.json', import.meta.url), 'utf8'));
+  const chapters = data.stories[0].chapters;
+  assert.equal(chapters.length, 12);
+  assert.deepEqual([...new Set(chapters.map(c => c.level))], ['A1', 'A2', 'B1', 'B2']);
+  chapters.forEach(c => {
+    assert.ok(TOPICS[c.topic], `${c.id}: topic ${c.topic}`);
+    c.challenge.forEach(q => assert.equal(q.topic, c.topic));
+    assert.ok(c.vocab.length >= 3);
+  });
+  // Story events give XP for the day and an achievement.
+  const s = applyEvent(defaultStats(), { type: 'story-chapter', id: 'london-1', xp: 50, at: t0 });
+  assert.equal(s.daily[localDay(new Date(t0))].xp, 50);
+  assert.equal(s.answers, 0);
+  const ach = evaluateAchievements({ stats: defaultStats(), storyDone: 1, reviewsDone: 100 });
+  assert.ok(ach.find(a => a.id === 'story-1').unlocked);
+  assert.ok(ach.find(a => a.id === 'reviews-100').unlocked);
+});
+
+test('migration keeps Story Mode progress and adds it when missing', () => {
+  assert.deepEqual(migrate(v1).story, defaultStory());
+  const m = migrate({ ...migrate(v1), story: { done: { 'london-1': '2026-12-08' } }, _version: 3 });
+  assert.equal(m.story.done['london-1'], '2026-12-08');
 });
 
 // ---------- profile ----------

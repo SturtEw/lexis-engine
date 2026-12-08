@@ -1,10 +1,30 @@
 /**
- * Lexis Engine - Bottom Navigation Tabs
- * Fixed bottom bar with 4 main tabs
+ * CEW English - Bottom navigation tabs
+ * Fixed bottom bar with 5 tabs: Estudar, Praticar, Provas, Progresso, Perfil.
  */
 
 import { router } from '../core/router.js';
 import { state } from '../core/state.js';
+import { localDay } from '../core/dates.js';
+
+/** Tab highlighted for each route (screens inside a tab keep it lit). */
+const TAB_FOR_ROUTE = {
+  study: 'study',
+  'practice-hub': 'practice-hub',
+  reviews: 'practice-hub',
+  story: 'practice-hub',
+  practice: 'practice-hub',
+  listening: 'practice-hub',
+  conversation: 'practice-hub',
+  exams: 'exams',
+  analytics: 'analytics',
+  achievements: 'analytics',
+  config: 'config'
+};
+
+export function tabFor(route) {
+  return TAB_FOR_ROUTE[route] || 'study';
+}
 
 let tabbar = null;
 let tabItems = null;
@@ -39,14 +59,7 @@ export function initTabs() {
 }
 
 function updateActiveTab(route) {
-  const tabMap = {
-    study: 'study',
-    exams: 'exams',
-    analytics: 'analytics',
-    config: 'config'
-  };
-
-  const activeTab = tabMap[route] || 'study';
+  const activeTab = tabFor(route);
 
   tabItems.forEach(item => {
     const isActive = item.dataset.tab === activeTab;
@@ -70,6 +83,15 @@ function updateBadges() {
     } else {
       examBadge.hidden = true;
     }
+  }
+
+  // Praticar badge: reviews due today
+  const practiceBadge = document.getElementById('practice-badge');
+  if (practiceBadge) {
+    const today = localDay();
+    const due = Object.values(state.get('srs')?.items || {}).filter(i => i.due <= today).length;
+    practiceBadge.textContent = due > 99 ? '99+' : String(due);
+    practiceBadge.hidden = !due;
   }
 
   // Insight badge - show if new weakness detected

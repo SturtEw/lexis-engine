@@ -15,7 +15,7 @@ import { renderConfig } from './features/config.js';
 import { renderLesson } from './features/lesson-engine.js';
 import { renderExam } from './features/exam.js';
 import { renderPlacement } from './features/placement.js';
-import { initTabs } from './ui/tabs.js';
+import { initTabs, tabFor } from './ui/tabs.js';
 import { showToast } from './ui/components.js';
 import { initAutoUpdateCheck } from './features/updater.js';
 import { CloudSync } from './core/cloud-sync.js';
@@ -23,6 +23,8 @@ import { applyA11y } from './core/a11y.js';
 import { initLearning } from './services/learning.js';
 import { renderAchievements } from './pages/achievements.js';
 import { renderReviews } from './pages/reviews.js';
+import { renderStory } from './pages/story.js';
+import { renderPracticeHub } from './pages/practice-hub.js';
 import { renderWelcome, welcomeGuard } from './features/welcome.js';
 import { initBackNav } from './core/back-nav.js';
 
@@ -160,10 +162,16 @@ function renderRoute(route, params) {
     case 'reviews':
       renderReviews(main, params);
       break;
+    case 'story':
+      renderStory(main, params);
+      break;
+    case 'practice-hub':
+      renderPracticeHub(main, params);
+      break;
     case 'practice':
       // #practice?topic=B1.1 (weak topic) or #practice?category=CAT_... (diagnostics)
       import('./features/practice.js').then(({ renderPractice }) =>
-        renderPractice(main, params.topic ? { topic: params.topic } : params.category, () => { location.hash = params.from === 'study' ? '#study' : '#analytics'; }));
+        renderPractice(main, params.topic ? { topic: params.topic } : params.category, () => { location.hash = { study: '#study', hub: '#practice-hub' }[params.from] || '#analytics'; }));
       break;
     default:
       // Redirect to onboarding if not complete, otherwise study
@@ -177,17 +185,7 @@ function renderRoute(route, params) {
 
 function updateActiveTab(route) {
   const tabItems = document.querySelectorAll('.tab-item');
-  const tabMap = {
-    achievements: 'analytics',
-    reviews: 'study',
-    practice: 'analytics',
-    study: 'study',
-    exams: 'exams',
-    analytics: 'analytics',
-    config: 'config'
-  };
-
-  const activeTab = tabMap[route] || 'study';
+  const activeTab = tabFor(route);
 
   tabItems.forEach(item => {
     const isActive = item.dataset.tab === activeTab;
