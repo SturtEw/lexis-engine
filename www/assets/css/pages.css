@@ -2161,3 +2161,65 @@
 .weak-bar { background: var(--color-error); }
 .weak-train { flex-shrink: 0; }
 .rev-dash-card, .weak-topics { margin-bottom: var(--space-4); }
+
+/* Fase 3: nivelamento */
+.placement-count { font-size: var(--text-sm); color: var(--color-muted-foreground); text-align: center; margin-top: var(--space-2); }
+.placement-footer { display: flex; justify-content: space-between; gap: var(--space-3); }
+.placement-result { text-align: center; padding: var(--space-6) var(--space-4); }
+.placement-emoji { font-size: 56px; margin-bottom: var(--space-2); }
+.placement-level { font-family: var(--font-heading); font-size: var(--text-3xl); font-weight: var(--font-weight-bold); color: var(--color-primary); margin: 0; }
+.placement-level-name { font-size: var(--text-lg); color: var(--color-muted-foreground); margin: 0 0 var(--space-2); }
+.placement-score { font-size: var(--text-sm); color: var(--color-foreground); margin: 0 0 var(--space-4); }
+.placement-bands { text-align: left; margin: 0 auto var(--space-2); max-width: 420px; }
+.placement-track, .placement-bottleneck, .placement-decision { font-size: var(--text-sm); color: var(--color-foreground); max-width: 420px; margin: var(--space-3) auto; }
+.placement-bottleneck { color: var(--color-muted-foreground); }
+.placement-actions { display: flex; gap: var(--space-3); justify-content: center; flex-wrap: wrap; margin: var(--space-4) 0 var(--space-2); }
+.config-placement { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; margin-bottom: var(--space-4); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.config-placement strong { color: var(--color-foreground); }
+.config-placement .btn { flex-shrink: 0; }
+
+/* Fase 3: aba Praticar e Story Mode */
+.hub-grid { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+.hub-card { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); text-decoration: none; color: inherit; }
+.hub-card.hub-accent { border-color: var(--color-primary); }
+.hub-icon { font-size: 1.75rem; flex-shrink: 0; }
+.hub-text { display: flex; flex-direction: column; flex: 1; min-width: 0; color: var(--color-foreground); }
+.hub-text small { color: var(--color-muted-foreground); font-size: var(--text-xs); }
+.hub-card .btn { flex-shrink: 0; pointer-events: none; }
+.hub-link { justify-self: end; font-size: var(--text-sm); color: var(--color-primary); }
+
+.story-kicker { font-size: var(--text-sm); color: var(--color-muted-foreground); margin: var(--space-2) 0 0; }
+.story-steps { display: flex; gap: var(--space-2); list-style: none; padding: 0; margin: var(--space-3) 0 0; font-size: var(--text-xs); }
+.story-steps li { flex: 1; text-align: center; padding: var(--space-1) 0; border-bottom: 3px solid var(--color-border); color: var(--color-muted-foreground); }
+.story-steps li.done { border-color: var(--color-success); }
+.story-steps li.current { border-color: var(--color-primary); color: var(--color-foreground); font-weight: var(--font-weight-bold); }
+.story-level { margin-top: var(--space-4); }
+.story-chapters { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.story-chapter { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); text-decoration: none; color: inherit; }
+.story-chapter.locked { opacity: 0.6; }
+.story-chapter.done { border-color: var(--color-success); }
+.story-chapter-n { width: 2rem; height: 2rem; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--color-muted); color: var(--color-foreground); font-weight: var(--font-weight-bold); }
+.story-chapter.done .story-chapter-n { background: var(--color-success); color: #fff; }
+.story-chapter.open .story-chapter-n { background: var(--color-primary); color: var(--color-on-primary); }
+.story-chapter-text { display: flex; flex-direction: column; min-width: 0; color: var(--color-foreground); font-size: var(--text-sm); }
+.story-chapter-text small { color: var(--color-muted-foreground); font-size: var(--text-xs); }
+.story-summary { color: var(--color-muted-foreground); font-size: var(--text-sm); }
+.story-scene-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
+.story-scene { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: grid; gap: var(--space-3); }
+.story-line { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "who who" "bubble play"; gap: 2px var(--space-2); align-items: center; }
+.story-who { grid-area: who; font-size: var(--text-xs); font-weight: var(--font-weight-bold); color: var(--color-muted-foreground); }
+.story-bubble { grid-area: bubble; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-2) var(--space-3); }
+.story-bubble p { margin: 0; color: var(--color-foreground); }
+.story-bubble .story-pt { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--color-muted-foreground); }
+.story-line .speaker-btn { grid-area: play; }
+.story-line.me .story-bubble { background: var(--color-muted); }
+.story-line.playing .story-bubble { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary); }
+.story-page [hidden] { display: none !important; }
+.story-grammar { margin-bottom: var(--space-4); }
+.story-grammar p { color: var(--color-foreground); margin: 0; }
+.story-vocab { list-style: none; padding: 0; margin: 0 0 var(--space-3); display: grid; gap: var(--space-2); }
+.story-vocab-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+.story-vocab-item div { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-sm); color: var(--color-foreground); }
+.story-vocab-item em { color: var(--color-muted-foreground); font-size: var(--text-xs); }
+.story-wait { text-align: center; }
+@media (prefers-reduced-motion: reduce) { .story-line.playing .story-bubble { box-shadow: none; } }

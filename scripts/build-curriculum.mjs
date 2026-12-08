@@ -17,7 +17,7 @@
  * Usage: node scripts/build-curriculum.mjs          write the JSON
  *        node scripts/build-curriculum.mjs --check  exit 1 if the JSON is out of date
  */
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -89,18 +89,49 @@ export async function buildCurriculum() {
   return out;
 }
 
+/**
+ * Story Mode (content/stories/*.mjs) -> stories.json. Each challenge question
+ * gets the chapter's grammar topic (module code), like lesson exercises.
+ */
+export async function buildStories() {
+  const dir = join(root, 'content/stories');
+  const files = existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.mjs')).sort() : [];
+  const stories = [];
+  for (const f of files) {
+    const story = (await import(pathToFileURL(join(dir, f)))).default;
+    const ids = new Set();
+    story.chapters.forEach(c => {
+      if (ids.has(c.id)) throw new Error(`stories/${f}: capítulo repetido ${c.id}`);
+      ids.add(c.id);
+    });
+    stories.push({
+      ...story,
+      chapters: story.chapters.map(c => ({ ...c, challenge: c.challenge.map(q => ({ ...q, topic: c.topic })) }))
+    });
+  }
+  return { version: 1, stories };
+}
+
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
-  const target = join(root, 'www/assets/data/curriculum.json');
-  const json = JSON.stringify(await buildCurriculum()) + '\n';
-  if (process.argv.includes('--check')) {
-    if (readFileSync(target, 'utf8') !== json) {
-      console.error('curriculum.json está desatualizado: rode node scripts/build-curriculum.mjs');
-      process.exit(1);
+  const outputs = [
+    ['curriculum.json', await buildCurriculum()],
+    ['stories.json', await buildStories()]
+  ];
+  let stale = false;
+  for (const [name, data] of outputs) {
+    const target = join(root, 'www/assets/data', name);
+    const json = JSON.stringify(data) + '\n';
+    if (process.argv.includes('--check')) {
+      if (!existsSync(target) || readFileSync(target, 'utf8') !== json) {
+        console.error(`${name} está desatualizado: rode node scripts/build-curriculum.mjs`);
+        stale = true;
+      }
+    } else {
+      writeFileSync(target, json);
+      console.log(`${name} gerado (${(json.length / 1024).toFixed(0)} KB).`);
     }
-    console.log('curriculum.json em dia com content/levels.');
-  } else {
-    writeFileSync(target, json);
-    console.log(`curriculum.json gerado (${(json.length / 1024).toFixed(0)} KB).`);
   }
+  if (stale) process.exit(1);
+  if (process.argv.includes('--check')) console.log('curriculum.json e stories.json em dia com content/.');
 }

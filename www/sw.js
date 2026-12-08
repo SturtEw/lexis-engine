@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexis-engine-v23';
+const CACHE_NAME = 'lexis-engine-v24';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -25,11 +25,16 @@ const STATIC_ASSETS = [
   './assets/js/services/srs.js',
   './assets/js/services/mistakes.js',
   './assets/js/services/topics.js',
+  './assets/js/services/placement.js',
+  './assets/js/services/story.js',
+  './assets/js/core/content.js',
   './assets/js/pages/dashboard.js',
   './assets/js/pages/achievements.js',
   './assets/js/components/achievement-card.js',
   './assets/js/components/review-cards.js',
   './assets/js/pages/reviews.js',
+  './assets/js/pages/story.js',
+  './assets/js/pages/practice-hub.js',
   './assets/js/features/account.js',
   './assets/js/features/analytics.js',
   './assets/js/features/config.js',
@@ -51,6 +56,7 @@ const STATIC_ASSETS = [
   './assets/js/ui/components.js',
   './assets/js/ui/tabs.js',
   './assets/data/curriculum.json',
+  './assets/data/stories.json',
   './assets/icons/icon-192.svg',
   './assets/icons/icon-512.svg',
   './assets/css/fonts.css',

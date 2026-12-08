@@ -34,6 +34,8 @@ const curriculum = JSON.parse(readFileSync(join(root, 'assets/data/curriculum.js
 
 const known = [];
 Object.values(QUESTION_BANK).forEach(list => known.push(...list));
+const storiesData = JSON.parse(readFileSync(join(root, 'assets/data/stories.json'), 'utf8'));
+storiesData.stories.forEach(st => st.chapters.forEach(c => known.push(...c.challenge)));
 const tracks = [];
 for (const [domainId, domain] of Object.entries(curriculum.domains)) {
   for (const [mode, levels] of Object.entries(domain)) {
@@ -217,14 +219,21 @@ async function doExam(name, wantRight = () => true) {
 }
 
 async function doPlacement(name, wantRight) {
-  for (let i = 0; i < 10 && !frozen; i++) {
-    const ok = await page.waitForSelector('#placement-options', { timeout: 3000 }).then(() => true).catch(() => false);
-    if (!ok) { fail(`${name}: questão ${i + 1} não apareceu`); return null; }
+  let i = 0;
+  for (; i < 21 && !frozen; i++) {
+    const which = await Promise.race([
+      page.waitForSelector('#placement-options', { timeout: 3000 }).then(() => 'q'),
+      page.waitForSelector('#start-learning', { timeout: 3000 }).then(() => 'end')
+    ]).catch(() => null);
+    if (which === 'end') break;
+    if (!which) { fail(`${name}: questão ${i + 1} não apareceu`); return null; }
     const r = await answer('#placement-options', wantRight(i));
     if (r.error) { fail(`${name} q${i + 1}: ${r.error}`); return null; }
     if (!(await tap('#placement-next', `${name} q${i + 1}`))) return null;
   }
   await page.waitForSelector('#start-learning', { timeout: 3000 }).catch(() => fail(`${name}: sem resultado`));
+  if (i < 15 || i > 20) fail(`${name}: o teste teve ${i} questões (esperado 15 a 20)`);
+  if (!(await page.$('.placement-bands'))) fail(`${name}: resultado sem pontuação por faixa`);
   return (await page.textContent('.placement-page h2').catch(() => '?')).trim();
 }
 
@@ -362,7 +371,7 @@ else {
 console.log('Abas, provas, tema, backup, reset');
 await newPage();
 await seed({});
-for (const tab of ['exams', 'analytics', 'config', 'study']) {
+for (const tab of ['practice-hub', 'exams', 'analytics', 'config', 'study']) {
   await tap(`[data-tab="${tab}"]`, `aba ${tab}`);
   if ((await hash()) !== `#${tab}`) fail(`aba ${tab}: rota ${await hash()}`);
   if (!(await mainText()).trim()) fail(`aba ${tab}: tela vazia`);
@@ -488,6 +497,35 @@ if (await alive('voltar da lição') && (await hash()) !== '#study') fail(`volta
 await goHash('#lesson/A1/0/2', 'lição bloqueada');
 if (!frozen && (await hash()) !== '#lesson/A1/0/0') fail(`lição bloqueada foi para ${await hash()}`);
 
+// ---------- 4b. Retake placement: never moves down, keeps XP, offers up ----------
+console.log('Refazer nivelamento (sem rebaixar)');
+await newPage();
+await seed({ level: 'B1', module: 1, lesson: 0, xp: 1234, _version: 3,
+  stats: { answers: 40, correct: 30, lessonsDone: { 'A1|0|0': '2026-12-01' } }, gamification: { xpEarned: 1234, bestStreak: 3, achievements: {} } });
+await goHash('#config', 'Perfil');
+await tap('#config-placement', 'Perfil: Refazer nivelamento');
+{
+  const lvl = await doPlacement('refazer (tudo errado)', () => false);
+  const st = await page.evaluate(() => ({ level: window.LexisEngine.state.get('level'), xp: window.LexisEngine.state.get('gamification').xpEarned }));
+  if (lvl !== 'A1') fail(`refazer tudo errado: resultado ${lvl}`);
+  if (st.level !== 'B1') fail(`refazer tudo errado rebaixou para ${st.level}`);
+  if (st.xp !== 1234) fail(`refazer apagou XP (${st.xp})`);
+  if (shotsDir) await page.screenshot({ path: join(shotsDir, 'nivelamento-refazer.png'), fullPage: true });
+  await tap('#retake-test', 'refazer de novo');
+  const up = await doPlacement('refazer (tudo certo)', () => true);
+  if (up !== 'C2') fail(`refazer tudo certo: resultado ${up}`);
+  if (shotsDir) await page.screenshot({ path: join(shotsDir, 'nivelamento-resultado.png'), fullPage: true });
+  if (!(await page.$('#accept-level'))) fail('refazer tudo certo não ofereceu subir de nível');
+  else {
+    await tap('#accept-level', 'Ir para o nível novo');
+    const st2 = await page.evaluate(() => ({ level: window.LexisEngine.state.get('level'), xp: window.LexisEngine.state.get('gamification').xpEarned, credit: window.LexisEngine.state.get('stats').levelCredit }));
+    if (st2.level !== 'C2') fail(`aceitar nível novo: nível ${st2.level}`);
+    if (st2.xp !== 1234) fail(`aceitar nível novo apagou XP (${st2.xp})`);
+    if (st2.credit?.C1 !== 'placement') fail(`níveis abaixo não marcados como dominados: ${JSON.stringify(st2.credit)}`);
+    if ((await hash()) !== '#study') fail(`aceitar nível novo foi para ${await hash()}`);
+  }
+}
+
 // ---------- 5. Update check inside a (fake) APK ----------
 console.log('Atualização dentro do APK (simulado)');
 await newPage({ native: true });
@@ -585,6 +623,63 @@ else {
 }
 await goHash('#reviews?recurring=1', 'Erros recorrentes');
 if (!/Erros recorrentes/.test(await mainText())) fail('tela de erros recorrentes não abriu');
+
+// ---------- 7. Praticar e Story Mode ----------
+console.log('Praticar e Story Mode');
+await newPage();
+await seed({});
+await tap('[data-tab="practice-hub"]', 'aba Praticar');
+if ((await hash()) !== '#practice-hub') fail(`aba Praticar: rota ${await hash()}`);
+await page.waitForSelector('#hub-story', { timeout: 4000 }).catch(() => fail('Praticar sem o card do Story Mode'));
+if (!(await page.$('#hub-reviews'))) fail('Praticar sem o card de revisões');
+if (shotsDir) await page.screenshot({ path: join(shotsDir, 'praticar.png'), fullPage: true });
+await tap('#hub-story', 'Story Mode: Começar');
+if ((await hash()) !== '#story?id=london-1') fail(`Story Mode abriu ${await hash()}`);
+await page.waitForSelector('.story-line', { timeout: 4000 }).catch(() => fail('capítulo sem cena'));
+await tap('#story-translate', 'Mostrar tradução');
+if (!(await page.isVisible('.story-pt'))) fail('tradução da cena não apareceu');
+await tap('#story-play-all', 'Ouvir a cena');
+await page.waitForTimeout(600);
+const spoken = await page.evaluate(() => window.__spoken.length);
+if (spoken < 3) fail(`"Ouvir a cena" falou só ${spoken} frases`);
+if (shotsDir) { await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300); } if (shotsDir) await page.screenshot({ path: join(shotsDir, 'story-cena.png'), fullPage: true });
+await tap('#story-next', 'cena: Continuar');
+if (!(await page.$('.story-grammar'))) fail('capítulo sem gramática');
+if (shotsDir) await page.screenshot({ path: join(shotsDir, 'story-vocabulario.png'), fullPage: true });
+await tap('#story-next', 'Fazer o desafio');
+await doLessonExercises('Story Mode desafio', storiesData.stories[0].chapters[0].challenge.length, (i) => i !== 1);
+await page.waitForSelector('#story-next-chapter', { timeout: 4000 }).catch(() => fail('capítulo não terminou'));
+{
+  const st = await page.evaluate(() => ({ story: window.LexisEngine.state.get('story'), srs: window.LexisEngine.state.get('srs'), gam: window.LexisEngine.state.get('gamification') }));
+  if (!st.story?.done?.['london-1']) fail(`capítulo não salvo: ${JSON.stringify(st.story)}`);
+  const vocab = Object.values(st.srs?.items || {}).filter(i => i.kind === 'chunk' && i.topic === 'A1.1');
+  if (vocab.length < 3) fail(`vocabulário do capítulo não foi para as revisões (${vocab.length})`);
+  if (!st.gam?.achievements?.['story-1']) fail('conquista "Era uma vez" não desbloqueou');
+  if (!(st.gam?.xpEarned >= 50)) fail(`XP do capítulo não somou (${st.gam?.xpEarned})`);
+}
+if (shotsDir) await page.screenshot({ path: join(shotsDir, 'story-fim.png') });
+await tap('#story-next-chapter', 'Próximo capítulo');
+if ((await hash()) !== '#story?id=london-2') fail(`próximo capítulo abriu ${await hash()}`);
+await goHash('#story', 'lista de capítulos');
+await page.waitForSelector('.story-chapter', { timeout: 4000 }).catch(() => {});
+{
+  const states = await page.$$eval('.story-chapter', els => els.map(e => e.classList.contains('locked') ? 'L' : e.classList.contains('done') ? 'D' : 'O').join(''));
+  if (states !== 'DOLLLLLLLLLL') fail(`estados dos capítulos no A1: ${states}`);
+  if (shotsDir) await page.screenshot({ path: join(shotsDir, 'story-capitulos.png'), fullPage: true });
+}
+// A locked chapter by link falls back to the list.
+await goHash('#story?id=london-7', 'capítulo bloqueado por link');
+if (await page.$('.story-line')) fail('capítulo bloqueado abriu pelo link');
+const active = await page.$eval('.tab-item.active', el => el.dataset.tab).catch(() => null);
+if (active !== 'practice-hub') fail(`aba ativa no Story Mode: ${active}`);
+// Five tabs fit with the largest font.
+await page.evaluate(() => { document.documentElement.dataset.fontSize = 'xlarge'; });
+await page.waitForTimeout(200);
+{
+  const overflow = await page.$$eval('.tab-label', els => els.some(e => e.scrollWidth > e.clientWidth + 1));
+  if (overflow) fail('rótulos das 5 abas cortados com fonte grande');
+  if (shotsDir) await page.screenshot({ path: join(shotsDir, 'abas-fonte-grande.png') });
+}
 
 await browser.close();
 server.kill();

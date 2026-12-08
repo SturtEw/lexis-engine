@@ -39,7 +39,7 @@ export function renderExams(container, params) {
             </div>
             <div style="flex: 1;">
               <h3 style="font-family: var(--font-heading); font-size: var(--text-lg); font-weight: var(--font-weight-bold); color: var(--color-foreground); margin: 0 0 var(--space-1);">Teste de Nivelamento Adaptativo</h3>
-              <p style="font-size: var(--text-sm); color: var(--color-muted-foreground); margin: 0;">10 questões que se adaptam ao seu nível. Ideal para quem já sabe inglês e quer pular níveis.</p>
+              <p style="font-size: var(--text-sm); color: var(--color-muted-foreground); margin: 0;">De 15 a 20 questões que se adaptam às suas respostas. Mostra sua pontuação por faixa e pode liberar níveis acima; nunca rebaixa o seu.</p>
             </div>
             <button class="btn btn-primary" id="start-placement">Iniciar</button>
           </div>

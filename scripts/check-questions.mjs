@@ -15,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'www');
 const kit = await import(pathToFileURL(join(root, 'assets/js/features/question-kit.js')));
 const { QUESTION_BANK } = await import(pathToFileURL(join(root, 'assets/js/features/question-bank.js')));
 const { CATEGORY_CODES } = await import(pathToFileURL(join(root, 'assets/js/features/diagnostics.js')));
-const { buildCurriculum, DOMAINS } = await import(pathToFileURL(join(root, '..', 'scripts/build-curriculum.mjs')));
+const { buildCurriculum, buildStories, DOMAINS } = await import(pathToFileURL(join(root, '..', 'scripts/build-curriculum.mjs')));
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const problems = [];
@@ -75,6 +75,23 @@ for (const [domainId, domain] of Object.entries(curriculum.domains || {})) {
     }
   }
 }
+
+// Story Mode: every challenge question works, chapters are complete and the
+// JSON is built from content/stories.
+const storiesFile = join(root, 'assets/data/stories.json');
+const stories = JSON.parse(readFileSync(storiesFile, 'utf8'));
+if (JSON.stringify(await buildStories()) !== JSON.stringify(stories)) {
+  problems.push('stories.json desatualizado: rode node scripts/build-curriculum.mjs');
+}
+stories.stories.forEach(story => story.chapters.forEach(c => {
+  const where = `história ${story.id} capítulo ${c.id}`;
+  if (!LEVELS.includes(c.level)) problems.push(`${where}: nível ${c.level}`);
+  if (!c.title || !c.summary || !c.grammar?.title || !c.grammar?.note) problems.push(`${where}: falta título, resumo ou gramática`);
+  if ((c.scene || []).length < 4 || c.scene.some(l => l.length !== 3 || l.some(x => typeof x !== 'string' || !x.trim()))) problems.push(`${where}: cena precisa de 4+ falas [quem, inglês, português]`);
+  if ((c.vocab || []).length < 2 || c.vocab.some(v => !v.phrase || !v.meaning)) problems.push(`${where}: vocabulário incompleto`);
+  if ((c.challenge || []).length < 3) problems.push(`${where}: desafio com menos de 3 questões`);
+  c.challenge?.forEach((q, i) => check(q, `${where} questão ${i + 1}`));
+}));
 
 // Curriculum must be built from content/levels and cover every area x level.
 const built = await buildCurriculum();

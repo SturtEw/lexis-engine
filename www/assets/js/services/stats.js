@@ -77,6 +77,9 @@ export function applyEvent(stats, ev) {
   }
   if (ev.type !== 'placement' && !(ev.type === 'answer' && ev.source === 'exam')) s.lastActiveAt = at;
 
+  // Flashcards, story chapters and other non-exercise events still count XP for the day.
+  if (ev.type !== 'answer' && ev.xp > 0) dayEntry(s, day).xp += ev.xp;
+
   switch (ev.type) {
     case 'answer': {
       s.answers += 1;
@@ -96,11 +99,6 @@ export function applyEvent(stats, ev) {
         s.run = 0;
       }
       s.byType[t] = bt;
-      break;
-    }
-    case 'review': {
-      // Flashcard of the reviews screen: study day and XP, not an exercise.
-      if (ev.xp > 0) dayEntry(s, day).xp += ev.xp;
       break;
     }
     case 'lesson-complete':
