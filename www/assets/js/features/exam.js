@@ -8,7 +8,12 @@ import { Curriculum } from './curriculum.js';
 import { Progression } from './progression.js';
 import { emitLearned } from '../core/events.js';
 import { cleanQuestion } from '../services/srs.js';
+import { translationFor } from './translation-lookup.js';
+import { translationToggleHTML, bindTranslationToggles } from './exercise-engine.js';
 import { router } from '../core/router.js';
+import { showToast } from '../ui/components.js';
+import { state } from '../core/state.js';
+import { Storage } from '../core/storage.js';
 import { bankQuestions } from './question-bank.js';
 import { applyQuestionPrefs, renderQuestion, bindQuestion, isCorrect, isValidQuestion, questionTitle, formatExpected, formatGiven, escapeHtml } from './question-kit.js';
 
@@ -22,19 +27,55 @@ let currentQuestionIndex = 0;
 let userAnswers = [];
 let examStartTime = 0;
 let timerInterval = null;
+const RESUME_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Exam in progress, saved at every answer (state.examResume): closing the app
+ * mid-exam keeps the questions, the answers and the time.
+ */
+function saveExamProgress({ now = false } = {}) {
+  if (!examData?.questions?.length) return;
+  state.set('examResume', {
+    level: examData.level,
+    passScore: examData.passScore,
+    questions: JSON.parse(JSON.stringify(examData.questions)),
+    answers: JSON.parse(JSON.stringify(userAnswers.map(a => (a === undefined ? null : a)))),
+    index: currentQuestionIndex,
+    elapsed: Math.round((Date.now() - examStartTime) / 1000),
+    savedAt: Date.now()
+  });
+  if (now) Storage.saveNow(state.snapshot());
+}
+
+function savedExam(level) {
+  const r = state.get('examResume');
+  if (!r || r.level !== level || !Array.isArray(r.questions) || !r.questions.length) return null;
+  if (!Array.isArray(r.answers) || Date.now() - (r.savedAt || 0) > RESUME_MAX_AGE_MS) return null;
+  if (!r.questions.every(isValidQuestion)) return null;
+  return r;
+}
 
 export async function renderExam(container, params) {
   const { level } = params;
   examContainer = container;
 
   await Curriculum.load();
-  examData = buildExam(level);
-
-  currentQuestionIndex = 0;
-  userAnswers = [];
-  examStartTime = Date.now();
+  const resume = savedExam(level);
+  if (resume) {
+    examData = { level, passScore: resume.passScore, questions: resume.questions };
+    userAnswers = resume.answers.map(a => (a === null ? undefined : a));
+    currentQuestionIndex = Math.min(Math.max(0, resume.index | 0), resume.questions.length - 1);
+    examStartTime = Date.now() - (resume.elapsed || 0) * 1000;
+  } else {
+    examData = buildExam(level);
+    currentQuestionIndex = 0;
+    userAnswers = [];
+    examStartTime = Date.now();
+  }
 
   renderExamView();
+  if (resume) showToast(`Prova retomada na questão ${currentQuestionIndex + 1}. Suas respostas foram salvas.`, 'info');
+  else saveExamProgress({ now: true });
 }
 
 function shuffle(list) {
@@ -96,6 +137,7 @@ function renderExamView() {
   const question = applyQuestionPrefs(examData.questions[currentQuestionIndex]);
   const isLast = currentQuestionIndex === total - 1;
   const progress = ((currentQuestionIndex + 1) / total) * 100;
+  const pt = translationFor(examData.questions[currentQuestionIndex]);
 
   // Whole view is rebuilt for each question, so no listener is attached twice.
   examContainer.innerHTML = `
@@ -113,6 +155,7 @@ function renderExamView() {
       <div class="exam-body">
         <article class="exam-question" data-question-type="${question.type}">
           <h2 id="question-prompt" class="exam-question-prompt">${escapeHtml(questionTitle(question))}</h2>
+          ${pt ? translationToggleHTML(pt, 'exam-tr') : ''}
           <div class="qk-area" id="exam-options">
             ${renderQuestion(question)}
           </div>
@@ -133,14 +176,17 @@ function renderExamView() {
   `;
 
   startTimer();
+  bindTranslationToggles(examContainer);
 
   bindQuestion(examContainer.querySelector('#exam-options'), question, (answer) => {
     userAnswers[currentQuestionIndex] = answer;
+    saveExamProgress();
   }, userAnswers[currentQuestionIndex]);
 
   examContainer.querySelector('#prev-question').addEventListener('click', () => {
     if (currentQuestionIndex > 0) {
       currentQuestionIndex--;
+      saveExamProgress({ now: true });
       renderExamView();
     }
   });
@@ -148,6 +194,7 @@ function renderExamView() {
   examContainer.querySelector('#next-question').addEventListener('click', () => {
     if (!isLast) {
       currentQuestionIndex++;
+      saveExamProgress({ now: true });
       renderExamView();
     } else {
       finishExam();
@@ -173,6 +220,7 @@ function startTimer() {
 
 function finishExam() {
   clearInterval(timerInterval);
+  state.set('examResume', null);
 
   let correctCount = 0;
   const results = examData.questions.map((q, i) => {

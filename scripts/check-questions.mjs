@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
+import { isPortuguese } from './translations.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'www');
 const kit = await import(pathToFileURL(join(root, 'assets/js/features/question-kit.js')));
@@ -179,6 +180,30 @@ for (const file of ['placement.js', 'exam.js', 'exercise-engine.js', 'practice.j
 
 console.log(`Questões verificadas: ${total} ${JSON.stringify(counts)}`);
 console.log(`Lições em passos (com Contexto Real em diálogo): ${stepLessons}`);
+
+// "🌐 Ver tradução" everywhere: in the step levels, an exercise whose prompt
+// is in English needs a translation (tr), so Treino, Revisões and the exam
+// show it too.
+let withTranslation = 0;
+let englishPrompts = 0;
+for (const [domainId, domain] of Object.entries(curriculum.domains || {})) {
+  for (const level of STEP_LEVELS) {
+    const data = domain.core?.[level];
+    if (!data) continue;
+    const all = [
+      ...(data.modules || []).flatMap(m => (m.lessons || []).flatMap((l, li) => (l.exercises || []).map((ex, ei) => [ex, `${m.code} lição ${li + 1} exercício ${ei + 1}`]))),
+      ...(data.exam?.questions || []).map((ex, ei) => [ex, `prova questão ${ei + 1}`])
+    ];
+    for (const [ex, where] of all) {
+      if (ex.type === 'write') continue;
+      if (ex.tr) { withTranslation++; continue; }
+      if (isPortuguese(String(ex.prompt || ''))) continue;
+      englishPrompts++;
+      problems.push(`${domainId}/${level} ${where}: enunciado em inglês sem tradução ("${ex.prompt}")`);
+    }
+  }
+}
+console.log(`Exercícios com tradução nos níveis em passos: ${withTranslation}${englishPrompts ? ` (faltam ${englishPrompts})` : ''}`);
 if (problems.length) {
   console.error(`\n${problems.length} problema(s):\n- ${problems.join('\n- ')}`);
   process.exit(1);

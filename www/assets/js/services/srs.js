@@ -34,7 +34,7 @@ export function hash(text) {
   return h.toString(36);
 }
 
-const QUESTION_KEYS = ['type', 'prompt', 'audioText', 'options', 'answer', 'accept', 'errorIndex', 'span', 'keywords', 'minWords', 'category', 'explanation', 'topic'];
+const QUESTION_KEYS = ['type', 'prompt', 'audioText', 'options', 'answer', 'accept', 'errorIndex', 'span', 'keywords', 'minWords', 'category', 'explanation', 'topic', 'tr'];
 
 /** Plain copy of a question, without the engine's private fields. */
 export function cleanQuestion(q) {

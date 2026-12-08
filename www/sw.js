@@ -41,6 +41,7 @@ const STATIC_ASSETS = [
   './assets/js/features/exam.js',
   './assets/js/features/exams.js',
   './assets/js/features/exercise-engine.js',
+  './assets/js/features/translation-lookup.js',
   './assets/js/features/lesson-engine.js',
   './assets/js/features/onboarding.js',
   './assets/js/features/placement.js',
