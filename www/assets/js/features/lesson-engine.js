@@ -12,6 +12,7 @@ import { TTS } from './tts.js';
 import { showToast } from '../ui/components.js';
 import { emitLearned } from '../core/events.js';
 import { levelInfo } from '../services/gamification.js';
+import { saveLessonProgress, getLessonResume, clearLessonResume } from '../services/lesson-resume.js';
 
 let currentLessonData = null;
 let currentExerciseIndex = 0;
@@ -49,10 +50,11 @@ export async function renderLesson(container, params) {
   lessonCompleted = false;
   emitLearned({ type: 'lesson-start', level, module: moduleIdx, lesson: lessonIdx });
 
-  renderLessonView(container);
+  const resume = getLessonResume(state, level, moduleIdx, lessonIdx, currentLessonData.exercises?.length || 0);
+  renderLessonView(container, resume);
 }
 
-function renderLessonView(container) {
+function renderLessonView(container, resume = null) {
   const { title, context, contrast, chunks, exercises } = currentLessonData;
   const level = state.get('level');
   const moduleIdx = state.get('module');
@@ -141,9 +143,10 @@ function renderLessonView(container) {
   // Initialize chunks (TTS buttons)
   initChunkButtons();
 
-  // Start first exercise
+  // Start first exercise, or ask where to start when the lesson was left halfway
   if (currentLessonData.exercises && currentLessonData.exercises.length > 0) {
-    loadExercise(0);
+    if (resume) showResumePrompt(resume);
+    else loadExercise(0);
   } else {
     showLessonComplete();
   }
@@ -223,6 +226,53 @@ function initChunkButtons() {
   });
 }
 
+/** The lesson was left halfway: continue from there or start over. */
+function showResumePrompt(resume) {
+  const container = document.getElementById('exercise-container');
+  const total = currentLessonData.exercises.length;
+  const done = resume.index;
+  container.innerHTML = `
+    <div class="card resume-card" role="region" aria-labelledby="resume-title">
+      <div class="card-body">
+        <h3 class="resume-title" id="resume-title">Você parou no exercício ${done + 1} de ${total}</h3>
+        <p class="resume-text">Seu progresso nesta lição foi salvo. ${done === 1 ? 'Você já fez 1 exercício.' : `Você já fez ${done} exercícios.`}</p>
+        <div class="progress resume-progress" aria-hidden="true"><div class="progress-bar" style="width: ${Math.round((done / total) * 100)}%"></div></div>
+        <div class="resume-actions">
+          <button type="button" class="btn btn-primary btn-block" id="resume-continue">Continuar de onde parei</button>
+          <button type="button" class="btn btn-secondary btn-block" id="resume-restart">Recomeçar do início</button>
+        </div>
+      </div>
+    </div>
+  `;
+  container.querySelector('#resume-continue').addEventListener('click', () => {
+    loadExercise(done);
+    scrollToExercises('smooth');
+  });
+  container.querySelector('#resume-restart').addEventListener('click', () => {
+    clearLessonResume(state, state.get('level'), state.get('module'), state.get('lesson'));
+    loadExercise(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  // Show the choice right away instead of the top of the lesson.
+  requestAnimationFrame(() => scrollToExercises('auto'));
+}
+
+/** Scrolls the window (only it: scrollIntoView also moved the sticky header). */
+function scrollToExercises(behavior) {
+  const section = document.getElementById('exercises-title');
+  if (!section) return;
+  const header = document.querySelector('.app-header')?.offsetHeight || 0;
+  const top = section.getBoundingClientRect().top + window.scrollY - header - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior });
+}
+
+/** Where the open lesson stands now (used by the back button message). */
+export function currentLessonPosition() {
+  if (!currentLessonData || lessonCompleted) return null;
+  const total = currentLessonData.exercises?.length || 0;
+  return { index: currentExerciseIndex, total };
+}
+
 function loadExercise(index) {
   const exercise = currentLessonData.exercises[index];
   const container = document.getElementById('exercise-container');
@@ -242,6 +292,15 @@ function loadExercise(index) {
 function handleExerciseComplete(correct) {
   const exercises = currentLessonData.exercises;
 
+  // Autosave: the next exercise is where the student comes back to.
+  saveLessonProgress(state, {
+    level: state.get('level'),
+    module: state.get('module'),
+    lesson: state.get('lesson'),
+    index: currentExerciseIndex + 1,
+    total: exercises.length
+  });
+
   if (currentExerciseIndex + 1 < exercises.length) {
     loadExercise(currentExerciseIndex + 1);
   } else {
@@ -253,6 +312,7 @@ function showLessonComplete() {
   const container = document.getElementById('exercise-container');
   if (!lessonCompleted) {
     lessonCompleted = true;
+    clearLessonResume(state, state.get('level'), state.get('module'), state.get('lesson'));
     emitLearned({
       type: 'lesson-complete',
       level: state.get('level'),

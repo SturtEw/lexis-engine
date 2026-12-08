@@ -147,6 +147,12 @@ export function renderAccountSection(container) {
   draw(CloudSync.info());
 }
 
+/** Tela de entrada (welcome.js): o mesmo formulário, direto na página. */
+export function mountLoginForm(container, prefix, onDone) {
+  container.innerHTML = formHtml(prefix);
+  bindForm(container, prefix, onDone);
+}
+
 /** Onboarding: "Já tenho conta" abre o login num modal. */
 export function openLoginModal() {
   const modal = createModal({
