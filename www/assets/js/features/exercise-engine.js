@@ -19,11 +19,30 @@ export class ExerciseEngine {
    * options.source: 'lesson' (default), 'practice' or 'review', for the
    * learning journal. options.extra: fields added to its answer event
    * (reviewId, requeue).
+   * options.sheet: feedback in a bottom sheet with a big CONTINUAR (lesson steps).
+   * options.firstTry: false for a question brought back after a mistake (retry XP).
+   * options.label: small title above the prompt (default "Exercício").
+   * options.wrongNote: extra line in the error feedback.
    */
   static renderExercise(exerciseData, container, onComplete, options = {}) {
-    currentExercise = { ...exerciseData, onComplete, _source: options.source || 'lesson', _extra: options.extra || {}, _question: cleanQuestion(exerciseData) };
+    currentExercise = { ...exerciseData, onComplete, _source: options.source || 'lesson', _extra: options.extra || {}, _question: cleanQuestion(exerciseData), _wrongNote: options.wrongNote || '' };
     exerciseStartTime = Date.now();
-    isFirstTry = true;
+    isFirstTry = options.firstTry !== false;
+    const sheet = !!options.sheet;
+    const translation = exerciseData.tr ? translationToggleHTML(exerciseData.tr, 'ex-tr') : '';
+    const feedbackHTML = sheet
+      ? `<div class="lesson-sheet" id="lesson-sheet" aria-live="polite">
+          <div class="lesson-sheet-inner">
+            <div class="exercise-feedback-container" id="exercise-feedback"></div>
+            <div class="exercise-navigation" id="exercise-nav" style="display: none;">
+              <button class="btn btn-block btn-lg sheet-continue" id="next-exercise">CONTINUAR</button>
+            </div>
+          </div>
+        </div>`
+      : `<div class="exercise-feedback-container" id="exercise-feedback"></div>
+        <div class="exercise-navigation" id="exercise-nav" style="display: none;">
+          <button class="btn btn-primary btn-block btn-lg" id="next-exercise">Próximo</button>
+        </div>`;
 
     const q = applyQuestionPrefs(currentExercise);
     currentExercise._qtype = q.type; // "listen" becomes "order" when listening is skipped
@@ -33,19 +52,18 @@ export class ExerciseEngine {
     container.innerHTML = `
       <div class="exercise-block" data-exercise-type="${escapeHtml(q.type)}">
         <div class="exercise-progress">
-          <span>Exercício</span>
+          <span>${escapeHtml(options.label || 'Exercício')}</span>
         </div>
         <p class="exercise-prompt">${escapeHtml(valid ? questionTitle(q) : (q.prompt || ''))}</p>
+        ${translation}
         <div class="exercise-content qk-area" id="exercise-content">
           ${renderQuestion(q)}
         </div>
         ${valid && !autoCheck ? '<button class="btn btn-primary btn-block" id="submit-exercise" style="margin-top: var(--space-3);" disabled>Verificar</button>' : ''}
-        <div class="exercise-feedback-container" id="exercise-feedback"></div>
-        <div class="exercise-navigation" id="exercise-nav" style="display: none;">
-          <button class="btn btn-primary btn-block btn-lg" id="next-exercise">Próximo</button>
-        </div>
+        ${feedbackHTML}
       </div>
     `;
+    bindTranslationToggles(container);
 
     const content = container.querySelector('#exercise-content');
     const feedbackContainer = container.querySelector('#exercise-feedback');
@@ -55,6 +73,7 @@ export class ExerciseEngine {
       // Bad data must never block the lesson: let the student skip it.
       console.warn('Exercício inválido:', validateQuestion(q), q);
       navContainer.style.display = 'block';
+      container.querySelector('.lesson-sheet')?.classList.add('open');
       container.querySelector('#next-exercise').addEventListener('click', () => onComplete?.(true), { once: true });
       return;
     }
@@ -121,6 +140,7 @@ export class ExerciseEngine {
             <p class="exercise-feedback-title">Não foi dessa vez</p>
             <p class="exercise-feedback-message"><strong>Resposta:</strong> ${escapeHtml(formatExpected(currentExercise))}</p>
             <p class="exercise-feedback-message">${escapeHtml(currentExercise.explanation || '')}</p>
+            ${currentExercise._wrongNote ? `<p class="exercise-feedback-note">${escapeHtml(currentExercise._wrongNote)}</p>` : ''}
           </div>
         </div>
       `;
@@ -128,16 +148,48 @@ export class ExerciseEngine {
     }
 
     navContainer.style.display = 'block';
+    const sheet = feedbackContainer.closest('.lesson-sheet');
+    if (sheet) {
+      sheet.classList.add('open', correct ? 'is-success' : 'is-error');
+      document.body.classList.add('sheet-open');
+      requestAnimationFrame(() => document.getElementById('next-exercise')?.focus({ preventScroll: true }));
+    }
 
     const nextBtn = document.getElementById('next-exercise');
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
+        document.body.classList.remove('sheet-open');
         if (currentExercise.onComplete) {
           currentExercise.onComplete(correct);
         }
       }, { once: true });
     }
   }
+}
+
+/**
+ * "🌐 Ver tradução" / "🙈 Ocultar tradução": PT-BR under an English text.
+ * Pure help: no XP change. Bind with bindTranslationToggles(root).
+ */
+export function translationToggleHTML(pt, id) {
+  return `<div class="tr-wrap">
+      <button type="button" class="tr-toggle" aria-expanded="false" aria-controls="${id}">🌐 Ver tradução</button>
+      <p class="tr-text" id="${id}" lang="pt-BR" hidden>${escapeHtml(pt)}</p>
+    </div>`;
+}
+
+export function bindTranslationToggles(root) {
+  root.querySelectorAll('.tr-toggle').forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? '🙈 Ocultar tradução' : '🌐 Ver tradução';
+      const ids = (btn.getAttribute('aria-controls') || '').split(' ').filter(Boolean);
+      ids.forEach(id => { const el = document.getElementById(id); if (el) el.hidden = !open; });
+    });
+  });
 }
 
 export default ExerciseEngine;

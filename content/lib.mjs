@@ -63,3 +63,25 @@ export const wr = (prompt, keywords, minWords, model, c, explanation) =>
 
 /** Chunk: [phrase, meaning, example, phonetic] */
 export const ch = (phrase, meaning, example, phonetic) => ({ phrase, meaning, example, ...(phonetic ? { phonetic } : {}) });
+
+/**
+ * Lição em passos (formato v2, "Contexto Real" + escada de 5 exercícios).
+ *
+ * line(speaker, en, pt): uma fala do diálogo do Contexto Real, com tradução natural.
+ * scene(setting, ...lines): setting = situação em PT-BR (uma frase), lines = falas.
+ * steps({ recognize, build, gap, fix, produce }): os exercícios na ordem da escada:
+ *   recognize = reconhecimento rápido (mcq), build = banco de palavras (ord),
+ *   gap = lacuna dentro do diálogo (fill), fix = erro de tradução literal (cor),
+ *   produce = desafio final (ord PT->EN ou wr). Cada um pode ser um ou vários.
+ * Todos devem sair do diálogo da cena: check-questions confere.
+ * tr(ex, pt): tradução PT-BR do enunciado em inglês (botão "Ver tradução").
+ */
+export const line = (speaker, en, pt) => ({ speaker, en, pt });
+export const scene = (setting, ...lines) => ({ setting, lines });
+export const STAGES = ['recognize', 'build', 'gap', 'fix', 'produce'];
+export const steps = (s) => {
+  const missing = STAGES.filter(k => !s[k]);
+  if (missing.length) throw new Error(`steps: faltam etapas ${missing.join(', ')}`);
+  return STAGES.flatMap(k => [].concat(s[k]).map(ex => ({ ...ex, stage: k })));
+};
+export const tr = (ex, pt) => ({ ...ex, tr: pt });

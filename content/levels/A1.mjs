@@ -1,40 +1,69 @@
-import { mcq, fill, ord, cor, lis, wr, ch } from '../lib.mjs';
+import { mcq, fill, ord, cor, lis, wr, ch, line, scene, steps } from '../lib.mjs';
 
 export default {
   level: 'A1',
   title: 'Iniciante: sobrevivência e estrutura nuclear',
   modules: [
     // ───────────────────────── A1.1 ─────────────────────────
+    // Formato v2 (lição em passos): cada lição tem um diálogo de Contexto Real
+    // com tradução, e todos os exercícios saem desse diálogo.
     {
       code: 'A1.1',
       title: 'Identidade, funções e o verbo to be',
       recap: 'Lembre: em inglês o sujeito nunca some (<strong>I am</strong>, <strong>It is</strong>) e profissão no singular leva <strong>a/an</strong>: <em>I am <strong>a</strong> developer</em>, <em>She is <strong>an</strong> analyst</em>.',
       core: {
         title: 'Apresente-se sem tradução literal',
-        context: 'Primeiro contato profissional ou de viagem: você diz seu nome, sua função, de onde é e como está agora.',
-        contrast: 'Em português temos <strong>ser</strong> e <strong>estar</strong> e podemos omitir o sujeito (<em>"Sou brasileiro"</em>). Em inglês o sujeito <strong>nunca</strong> é omitido (<em>I am Brazilian</em>; "Am Brazilian" é erro grave) e um só verbo, <strong>to be</strong>, cobre estado permanente e temporário. Profissão no singular exige artigo: <em>I am <strong>a</strong> developer</em>, <em>She is <strong>an</strong> architect</em>. Idade também usa <strong>be</strong>, não <em>have</em>: <em>I am 28 years old</em>.',
+        context: 'Primeiro contato num evento internacional: você diz seu nome, de onde é, sua profissão, sua idade e como está.',
+        scene: scene(
+          'Num evento internacional, a brasileira Ana conhece o Tom. Os dois se apresentam: nome, origem, profissão, idade e como estão.',
+          line('Tom', "Hi! I'm Tom. Nice to meet you.", 'Oi! Eu sou o Tom. Prazer em te conhecer.'),
+          line('Ana', 'Nice to meet you, Tom. My name is Ana.', 'Prazer, Tom. Meu nome é Ana.'),
+          line('Tom', 'Where are you from, Ana?', 'De onde você é, Ana?'),
+          line('Ana', "I'm from Brazil. I'm based in São Paulo.", 'Sou do Brasil. Moro em São Paulo.'),
+          line('Tom', 'What do you do?', 'O que você faz?'),
+          line('Ana', 'I work as an architect. It is a great job.', 'Trabalho como arquiteta. É um ótimo trabalho.'),
+          line('Tom', "Cool! I am a developer. I am 28 years old and I'm new here.", 'Legal! Sou desenvolvedor. Tenho 28 anos e sou novo aqui.'),
+          line('Ana', 'Me too! Are you ready for the first talk?', 'Eu também! Você está pronto para a primeira palestra?'),
+          line('Tom', "Yes, I'm ready. Let's go!", 'Sim, estou pronto. Vamos!')
+        ),
+        contrast: 'Em português temos <strong>ser</strong> e <strong>estar</strong> e podemos omitir o sujeito (<em>"Sou brasileiro"</em>, <em>"É um ótimo trabalho"</em>). Em inglês o sujeito <strong>nunca</strong> é omitido (<em>I am Brazilian</em>, <em>It is a great job</em>) e um só verbo, <strong>to be</strong>, cobre estado permanente e temporário (<em>I am a developer</em>, <em>I am ready</em>). Profissão no singular exige artigo: <em>I am <strong>a</strong> developer</em>, <em>I work as <strong>an</strong> architect</em>. Idade também usa <strong>be</strong>, não <em>have</em>: <em>I am 28 years old</em>.',
         chunks: [
-          ch("I'm based in...", 'Estou baseado em / Moro em...', "I'm based in São Paulo.", '/aɪm beɪst ɪn/'),
-          ch('I work as a/an...', 'Eu trabalho como...', 'I work as an engineer.', '/aɪ wɜrk æz ə/ /ən/'),
           ch('Nice to meet you.', 'Prazer em conhecer você.', "Nice to meet you, I'm Ana.", '/naɪs tə mit ju/'),
           ch('Where are you from?', 'De onde você é?', "Where are you from? I'm from Brazil.", '/wɛr ɑr ju frʌm/'),
-          ch("I'm responsible for...", 'Sou responsável por...', "I'm responsible for the reports.", '/aɪm rɪˈspɑnsəbəl fɔr/'),
-          ch('Are you ready?', 'Você está pronto?', 'Are you ready? Let\'s start.', '/ɑr ju ˈrɛdi/'),
-          ch("It's a pleasure.", 'É um prazer.', "It's a pleasure to work with you.", '/ɪts ə ˈplɛʒər/')
+          ch("I'm based in...", 'Estou baseado em / Moro em...', "I'm based in São Paulo.", '/aɪm beɪst ɪn/'),
+          ch('What do you do?', 'O que você faz? (profissão)', 'What do you do? I work as an architect.', '/wʌt du ju du/'),
+          ch('I work as a/an...', 'Eu trabalho como...', 'I work as an engineer.', '/aɪ wɜrk æz ə/ /ən/'),
+          ch("I'm new here.", 'Sou novo aqui.', "I'm new here. Nice to meet you all.", '/aɪm nu hɪr/'),
+          ch('Are you ready?', 'Você está pronto?', "Are you ready? Let's start.", '/ɑr ju ˈrɛdi/')
         ],
-        exercises: [
-          mcq('Como dizer corretamente "Ele é gerente de projetos"?', ['He is project manager.', 'He is a project manager.', 'Is a project manager.'], 1, 'PT', 'Profissão no singular leva artigo (a/an) e o sujeito "He" não pode sumir.'),
-          fill('Complete: "Hi, my name ___ Lucas."', 'is', 'SO', '"My name" é terceira pessoa do singular: "is".'),
-          fill('Complete: "I ___ based in São Paulo."', 'am', 'SO', 'Com "I" o verbo to be é "am" (contraído: I\'m).', ["'m"]),
-          cor('Is very important for my work.', 'Is', 'It is', 'PT', 'Frase sem sujeito não existe em inglês: use o pronome neutro "It" (It is / It\'s).', ["It's"]),
-          mcq('Como dizer "Tenho 28 anos"?', ['I have 28 years.', 'I am 28 years old.', 'I have 28 years old.'], 1, 'PT', 'Idade usa o verbo to be: "I am 28 (years old)". "Have" para idade é tradução literal.'),
-          ord('Monte a frase: "Ela é arquiteta."', 'She is an architect.', 'PT', '"Architect" começa com som de vogal, então o artigo é "an".')
-        ]
+        exercises: steps({
+          recognize: [
+            mcq('No diálogo, como Ana diz a profissão dela?', ['I work as architect.', 'I work as an architect.', 'Work as an architect.'], 1, 'PT', 'Profissão no singular leva artigo, e "architect" começa com som de vogal: "an architect". O sujeito "I" não pode sumir.'),
+            mcq('Tom diz a idade dele. Qual frase está certa?', ['I have 28 years.', 'I am 28 years old.', 'I have 28 years old.'], 1, 'PT', 'Idade usa o verbo to be: "I am 28 years old". "Have" para idade é tradução literal de "tenho".')
+          ],
+          build: ord('Monte a resposta de Ana: "Sou do Brasil. Moro em São Paulo."', "I'm from Brazil. I'm based in São Paulo.", 'PT', '"Sou de" = I\'m from. "Moro em" (cidade-base) = I\'m based in. Cada frase tem o seu "I\'m".'),
+          gap: [
+            fill('Complete a fala de Ana: "Nice to meet you, Tom. My name ___ Ana."', 'is', 'SO', '"My name" é terceira pessoa do singular: "is".'),
+            fill('Complete a fala de Tom: "Cool! I ___ a developer."', 'am', 'SO', 'Com "I" o verbo to be é "am" (contraído: I\'m).', ["'m"])
+          ],
+          fix: cor('I work as an architect. Is a great job.', 'Is', 'It is', 'PT', 'Em português dizemos "É um ótimo trabalho" sem sujeito. Em inglês o sujeito é obrigatório: "It is a great job".', ["It's"]),
+          produce: wr('Desafio final: é a sua vez de responder ao Tom. Em inglês, diga seu nome, de onde você é e o que você faz.', [["i'm", 'i am', 'my name'], ['from'], ['a', 'an']], 8, "My name is Carlos. I'm from Brazil and I am a developer.", 'PT', 'Sujeito sempre presente (I\'m / My name is), "from" para origem e "a/an" antes da profissão.')
+        })
       },
       practice: {
         tech: {
           title: 'Primeiro daily stand-up no time',
           context: 'É seu primeiro dia numa empresa de software com time internacional. No daily stand-up, você se apresenta: nome, função e onde trabalha.',
+          scene: scene(
+            'Primeiro daily stand-up de Rafa num time internacional de software. A líder, Priya, pede que ele se apresente.',
+            line('Priya', 'Good morning, everyone. We have a new person on the team today.', 'Bom dia, pessoal. Temos uma pessoa nova no time hoje.'),
+            line('Rafa', "Hi, I'm Rafa. I'm new here. I'm a backend developer.", 'Oi, eu sou o Rafa. Sou novo aqui. Sou desenvolvedor back-end.'),
+            line('Priya', 'Welcome, Rafa! Are you on the platform team?', 'Bem-vindo, Rafa! Você está no time de plataforma?'),
+            line('Rafa', "Yes, I'm on the platform team with Ana. I work remotely from Recife.", 'Sim, estou no time de plataforma com a Ana. Trabalho remotamente, de Recife.'),
+            line('Ken', "Nice to meet you, Rafa. I'm Ken. I am an engineer on the QA team.", 'Prazer, Rafa. Eu sou o Ken. Sou engenheiro no time de QA.'),
+            line('Rafa', "Nice to meet you, Ken. What's your role on the project?", 'Prazer, Ken. Qual é a sua função no projeto?'),
+            line('Ken', 'I test the APIs. We are a small team, but we are fast.', 'Eu testo as APIs. Somos um time pequeno, mas somos rápidos.')
+          ),
           chunks: [
             ch("I'm a backend developer.", 'Sou desenvolvedor back-end.', "Hi, I'm Rafa. I'm a backend developer.", '/aɪm ə ˈbækˌɛnd dɪˈvɛləpər/'),
             ch("I'm on the platform team.", 'Estou no time de plataforma.', "I'm on the platform team with Ana.", '/aɪm ɑn ðə ˈplætfɔrm tim/'),
@@ -42,33 +71,62 @@ export default {
             ch("I'm new here.", 'Sou novo aqui.', "I'm new here. Nice to meet you all.", '/aɪm nu hɪr/'),
             ch("What's your role?", 'Qual é a sua função?', "What's your role on the team?", '/wʌts jɔr roʊl/')
           ],
-          exercises: [
-            mcq('Escolha: "I am ___ engineer on the QA team."', ['a', 'an', 'the'], 1, 'PT', '"Engineer" começa com som de vogal: "an engineer".'),
-            fill('Complete: "We ___ on the mobile team."', 'are', 'SO', 'Com "we" o verbo to be é "are".', ["'re"]),
-            cor('I am a engineer at a startup.', 'a', 'an', 'PT', 'Antes de som de vogal o artigo é "an": an engineer.'),
-            lis('I am a software developer', 'PT', 'Repare no artigo "a" antes da profissão.')
-          ]
+          exercises: steps({
+            recognize: mcq('Ken se apresenta: "I am ___ engineer on the QA team." Qual artigo ele usa?', ['a', 'an', 'the'], 1, 'PT', '"Engineer" começa com som de vogal: "an engineer".'),
+            build: ord('Monte a fala de Rafa: "Sou novo aqui. Sou desenvolvedor back-end."', "I'm new here. I'm a backend developer.", 'PT', 'Cada frase tem sujeito e verbo (I\'m) e a profissão leva "a".'),
+            gap: [
+              fill('Complete a fala de Ken: "We ___ a small team, but we are fast."', 'are', 'SO', 'Com "we" o verbo to be é "are".', ["'re"]),
+              lis('I work remotely from Recife', 'PT', '"Trabalho remotamente" = I work remotely. Repare que o "I" aparece.')
+            ],
+            fix: cor('Am new here and I work remotely from Recife.', 'Am', "I'm", 'PT', 'Em português o sujeito some ("Sou novo aqui"); em inglês não: "I\'m new here".', ['I am']),
+            produce: wr('Desafio final: Priya pergunta a você: "What\'s your role on the team?" Responda em inglês com seu nome e sua função.', [["i'm", 'i am'], ['a', 'an'], ['developer', 'engineer', 'designer', 'analyst', 'tester', 'manager', 'lead', '-er', '-or', '-ist']], 6, "I'm Rafa. I'm a backend developer on the platform team.", 'PT', 'I\'m + a/an + função. Ex.: "I\'m an engineer on the QA team."')
+          })
         },
         business: {
           title: 'Apresentação na reunião de kickoff',
           context: 'Reunião de abertura de projeto com um cliente estrangeiro. Cada pessoa diz nome, cargo e empresa.',
+          scene: scene(
+            'Reunião de kickoff com a cliente Laura, de Londres. Marcos, da Nova, apresenta o time brasileiro.',
+            line('Laura', "Good morning. I'm Laura, the project sponsor. Who's the point of contact?", 'Bom dia. Eu sou a Laura, patrocinadora do projeto. Quem é o ponto de contato?'),
+            line('Marcos', "Good morning, Laura. I'm Marcos. I'm the sales manager at Nova.", 'Bom dia, Laura. Eu sou o Marcos. Sou o gerente de vendas da Nova.'),
+            line('Marcos', "I'm the point of contact for this account. Here is my card.", 'Sou o ponto de contato desta conta. Aqui está meu cartão.'),
+            line('Laura', 'Thank you. And who is she?', 'Obrigada. E quem é ela?'),
+            line('Marcos', 'She is Júlia. She is a consultant, and she works in finance.', 'Essa é a Júlia. Ela é consultora e trabalha na área financeira.'),
+            line('Júlia', 'Nice to meet you, Laura. Mr. Silva is our CFO. He is in the Rio office.', 'Prazer, Laura. O Sr. Silva é nosso diretor financeiro. Ele está no escritório do Rio.'),
+            line('Laura', 'Great. We are ready to start.', 'Ótimo. Estamos prontos para começar.')
+          ),
           chunks: [
             ch("I'm the sales manager.", 'Sou o gerente de vendas.', "I'm the sales manager at Nova.", '/aɪm ðə seɪlz ˈmænɪdʒər/'),
             ch('I work in finance.', 'Trabalho na área financeira.', 'I work in finance, in the Rio office.', '/aɪ wɜrk ɪn ˈfaɪnæns/'),
             ch("I'm the point of contact.", 'Sou o ponto de contato.', "I'm the point of contact for this account.", '/aɪm ðə pɔɪnt əv ˈkɑntækt/'),
             ch('Here is my card.', 'Aqui está meu cartão.', 'Here is my card, with my email.', '/hɪr ɪz maɪ kɑrd/'),
-            ch("Who's the stakeholder?", 'Quem é a parte interessada?', "Who's the main stakeholder here?", '/huz ðə ˈsteɪkˌhoʊldər/')
+            ch("Who's the point of contact?", 'Quem é o ponto de contato?', "Who's the point of contact for this project?", '/huz ðə pɔɪnt əv ˈkɑntækt/')
           ],
-          exercises: [
-            mcq('Como dizer "Ela é consultora"?', ['She is consultant.', 'She is a consultant.', 'Is a consultant.'], 1, 'PT', 'Profissão no singular leva artigo: "a consultant".'),
-            fill('Complete: "Mr. Silva ___ our CFO."', 'is', 'SO', 'Terceira pessoa do singular: "is".'),
-            cor('She are the project sponsor.', 'are', 'is', 'SO', 'Com "she" o verbo to be é "is".'),
-            lis('I am the account manager', 'PT', 'Cargo único na empresa costuma vir com "the".')
-          ]
+          exercises: steps({
+            recognize: mcq('Como Marcos apresenta a Júlia?', ['She is consultant.', 'She is a consultant.', 'Is a consultant.'], 1, 'PT', 'Profissão no singular leva artigo ("a consultant") e o sujeito "She" não some.'),
+            build: ord('Monte a fala de Marcos: "Sou o ponto de contato desta conta."', "I'm the point of contact for this account.", 'SO', 'Sujeito + be + cargo. Cargo único na empresa costuma vir com "the".'),
+            gap: [
+              fill('Complete a fala de Júlia: "Mr. Silva ___ our CFO."', 'is', 'SO', 'Terceira pessoa do singular (he): "is".'),
+              lis('I am the sales manager at Nova', 'PT', 'Cargo único na empresa vem com "the": the sales manager.')
+            ],
+            fix: cor('She are a consultant, and she works in finance.', 'are', 'is', 'SO', 'Com "she" o verbo to be é "is". Em português "ela é" e "eles são" mudam pouco no ouvido; em inglês a concordância é obrigatória.'),
+            produce: wr('Desafio final: Laura pergunta a você: "And what do you do?" Responda em inglês com seu cargo e sua área.', [["i'm", 'i am'], ['a', 'an', 'the'], ['work in', 'manager', 'analyst', 'consultant', 'director', 'assistant', '-er', '-or', '-ist']], 6, "I'm the project manager. I work in operations.", 'PT', 'I\'m + a/an/the + cargo; "I work in..." para a área.')
+          })
         },
         travel: {
           title: 'Check-in e primeiro contato',
           context: 'Você chega ao balcão do hotel em Londres e precisa se identificar e dizer de onde vem.',
+          scene: scene(
+            'Paula chega ao balcão de um hotel em Londres depois de um voo longo e faz o check-in.',
+            line('Receptionist', 'Good evening. Welcome to the Park Hotel. How can I help you?', 'Boa noite. Bem-vinda ao Park Hotel. Como posso ajudar?'),
+            line('Paula', 'Hi! I have a reservation for two nights. My name is Paula Costa.', 'Oi! Tenho uma reserva para duas noites. Meu nome é Paula Costa.'),
+            line('Receptionist', 'Thank you, Ms. Costa. Where are you from?', 'Obrigado, Sra. Costa. De onde a senhora é?'),
+            line('Paula', "I'm from Brazil, from Curitiba. Here is my passport.", 'Sou do Brasil, de Curitiba. Aqui está meu passaporte.'),
+            line('Receptionist', 'Are you here for work?', 'Está aqui a trabalho?'),
+            line('Paula', "No, I'm here on vacation. We are here for a week.", 'Não, estou aqui de férias. Vamos ficar uma semana.'),
+            line('Receptionist', "Perfect. It's a long trip from Brazil. Are you tired?", 'Perfeito. É uma viagem longa do Brasil. Está cansada?'),
+            line('Paula', "I'm tired, but happy!", 'Estou cansada, mas feliz!')
+          ),
           chunks: [
             ch('I have a reservation.', 'Tenho uma reserva.', 'Hi, I have a reservation for two nights.', '/aɪ hæv ə ˌrɛzərˈveɪʃən/'),
             ch('My name is...', 'Meu nome é...', 'My name is Paula Costa.', '/maɪ neɪm ɪz/'),
@@ -76,46 +134,78 @@ export default {
             ch("I'm here on vacation.", 'Estou aqui de férias.', "I'm here on vacation for a week.", '/aɪm hɪr ɑn veɪˈkeɪʃən/'),
             ch('Here is my passport.', 'Aqui está meu passaporte.', 'Here is my passport and my voucher.', '/hɪr ɪz maɪ ˈpæspɔrt/')
           ],
-          exercises: [
-            mcq('No check-in, como dizer "Estou cansado, mas feliz"?', ['Am tired, but happy.', "I'm tired, but happy.", 'I have tired, but happy.'], 1, 'PT', 'Estado temporário também usa to be, e o sujeito "I" é obrigatório.'),
-            fill('Complete: "We ___ from Brazil."', 'are', 'SO', 'Com "we": "are".', ["'re"]),
-            cor('I am here on vacation and is very hot.', 'is', "it's", 'PT', 'Falta o sujeito: "it is" (it\'s) very hot.', ['it is']),
-            lis('We are here on vacation', 'PT', '"Estar de férias" = be on vacation.')
-          ]
+          exercises: steps({
+            recognize: mcq('No fim do check-in, como Paula diz "Estou cansada, mas feliz"?', ['Am tired, but happy.', "I'm tired, but happy.", 'I have tired, but happy.'], 1, 'PT', 'Estado temporário também usa to be, e o sujeito "I" é obrigatório.'),
+            build: ord('Monte a fala de Paula: "Sou do Brasil, de Curitiba. Aqui está meu passaporte."', "I'm from Brazil, from Curitiba. Here is my passport.", 'PT', '"Sou de" = I\'m from. "Aqui está" = Here is.'),
+            gap: [
+              fill('Complete a fala de Paula: "No, I\'m here on vacation. We ___ here for a week."', 'are', 'SO', 'Com "we": "are".', ["'re"]),
+              lis('I have a reservation for two nights', 'PT', '"Tenho uma reserva" = I have a reservation. Aqui "have" está certo: é posse, não idade nem estado.')
+            ],
+            fix: cor("I'm here on vacation and is a long trip.", 'is', "it's", 'PT', 'Falta o sujeito: "it is" (it\'s) a long trip. Em português dizemos "é uma viagem longa" sem sujeito.', ['it is']),
+            produce: wr('Desafio final: o recepcionista pergunta a você: "Where are you from, and are you here for work?" Responda em inglês.', [["i'm", 'i am'], ['from'], ['vacation', 'work', 'holiday', 'business', 'conference']], 8, "I'm from Brazil. I'm here on vacation for a week.", 'PT', 'I\'m from + lugar; I\'m here on vacation / for work.')
+          })
         },
         academic: {
           title: 'Apresentação em seminário internacional',
           context: 'Primeiro encontro de um grupo de pesquisa internacional. Você diz seu nome, universidade e área.',
+          scene: scene(
+            'Primeira reunião on-line de um grupo de pesquisa internacional. A coordenadora, Dr. Evans, pede que cada um se apresente.',
+            line('Dr. Evans', "Welcome, everyone. Please say your name, your university and your field.", 'Bem-vindos, pessoal. Por favor, digam seu nome, sua universidade e sua área.'),
+            line('Lívia', "Hi, I'm Lívia. I'm a PhD student at USP.", 'Oi, eu sou a Lívia. Sou aluna de doutorado na USP.'),
+            line('Lívia', 'My field is applied linguistics. My advisor is Professor Lima.', 'Minha área é linguística aplicada. Meu orientador é o professor Lima.'),
+            line('Dr. Evans', 'Thank you, Lívia. What is your research about?', 'Obrigada, Lívia. Sobre o que é sua pesquisa?'),
+            line('Lívia', 'It is about English in Brazilian schools. It is a new project.', 'É sobre o inglês nas escolas brasileiras. É um projeto novo.'),
+            line('Omar', "Nice to meet you, Lívia. I'm Omar. I am a researcher at Leeds.", 'Prazer, Lívia. Eu sou o Omar. Sou pesquisador em Leeds.'),
+            line('Omar', 'My research is about water quality.', 'Minha pesquisa é sobre qualidade da água.')
+          ),
           chunks: [
             ch("I'm a PhD student.", 'Sou aluno de doutorado.', "I'm a PhD student at USP.", '/aɪm ə ˌpiˌeɪtʃˈdi ˈstudənt/'),
-            ch('My field is...', 'Minha área é...', 'My field is biology.', '/maɪ fild ɪz/'),
-            ch("I'm a researcher at...", 'Sou pesquisador na...', "I'm a researcher at Unicamp.", '/aɪm ə ˈrisɜrtʃər æt/'),
+            ch('My field is...', 'Minha área é...', 'My field is applied linguistics.', '/maɪ fild ɪz/'),
+            ch("I'm a researcher at...", 'Sou pesquisador na...', "I'm a researcher at Leeds.", '/aɪm ə ˈrisɜrtʃər æt/'),
             ch('My advisor is...', 'Meu orientador é...', 'My advisor is Professor Lima.', '/maɪ ədˈvaɪzər ɪz/'),
             ch('What is your research about?', 'Sobre o que é sua pesquisa?', 'What is your research about? It is about climate.', '/wʌt ɪz jɔr ˈrisɜrtʃ əˈbaʊt/')
           ],
-          exercises: [
-            mcq('Como dizer "Sou pesquisadora"?', ['I am researcher.', 'I am a researcher.', 'Am a researcher.'], 1, 'PT', 'Profissão leva artigo "a/an" e o sujeito não some.'),
-            fill('Complete: "My research ___ about water quality."', 'is', 'SO', '"My research" = it: "is".'),
-            cor('Is a new methodology.', 'Is', 'It is', 'PT', 'Sujeito obrigatório: "It is a new methodology."', ["It's"]),
-            lis('My field is applied linguistics', 'PT', '"Minha área" = my field.')
-          ]
+          exercises: steps({
+            recognize: mcq('Como Omar diz "Sou pesquisador em Leeds"?', ['I am researcher at Leeds.', 'I am a researcher at Leeds.', 'Am a researcher at Leeds.'], 1, 'PT', 'Profissão leva artigo "a/an" e o sujeito não some.'),
+            build: ord('Monte a fala de Lívia: "Minha área é linguística aplicada."', 'My field is applied linguistics.', 'SO', '"Minha área" = my field; "applied" vem antes de "linguistics" (adjetivo antes do substantivo).'),
+            gap: [
+              fill('Complete a fala de Omar: "My research ___ about water quality."', 'is', 'SO', '"My research" = it: "is".'),
+              lis("I'm a PhD student at USP", 'PT', 'Ouça o artigo "a" antes de "PhD student".')
+            ],
+            fix: cor('It is about English in Brazilian schools. Is a new project.', 'Is', 'It is', 'PT', 'Sujeito obrigatório: "It is a new project". Em português, "É um projeto novo" não tem sujeito.', ["It's"]),
+            produce: wr('Desafio final: Dr. Evans pergunta a você: "What is your research about?" Responda em inglês com sua área e o tema.', [['my field', 'my research', "i'm", 'i am'], ['is', "it's", 'about']], 8, 'My field is education. My research is about online learning.', 'PT', 'My field is... / My research is about... Sempre com sujeito.')
+          })
         },
         pop: {
           title: 'Fazendo amigos online',
           context: 'Você entra num servidor de Discord de fãs de uma série e se apresenta para o grupo.',
+          scene: scene(
+            'Bia entra num servidor de Discord de fãs da série Dark e se apresenta no canal de boas-vindas.',
+            line('Max', 'Hey, welcome to the server! Who are you?', 'Ei, bem-vinda ao servidor! Quem é você?'),
+            line('Bia', "Hi! I'm Bia. I'm a student and I'm 19.", 'Oi! Eu sou a Bia. Sou estudante e tenho 19 anos.'),
+            line('Bia', "I'm a huge fan of this show. My favorite show is Dark!", 'Sou muito fã desta série. Minha série favorita é Dark!'),
+            line('Max', "Cool! I'm Max, from Berlin. I'm into games too.", 'Legal! Eu sou o Max, de Berlim. Também curto games.'),
+            line('Bia', "I'm from Brazil. What about you, Kim?", 'Sou do Brasil. E você, Kim?'),
+            line('Kim', "Sorry, I'm late! I'm from Seoul.", 'Desculpa, estou atrasada! Sou de Seul.'),
+            line('Max', 'No worries!', 'Sem problemas!')
+          ),
           chunks: [
             ch("I'm a huge fan.", 'Sou muito fã.', "I'm a huge fan of this show.", '/aɪm ə hjudʒ fæn/'),
             ch("I'm into games.", 'Curto games.', "I'm into games and anime.", '/aɪm ˈɪntu ɡeɪmz/'),
             ch('What about you?', 'E você?', "I'm from Brazil. What about you?", '/wʌt əˈbaʊt ju/'),
-            ch("I'm a student.", 'Sou estudante.', "I'm a student, I'm 19.", '/aɪm ə ˈstudənt/'),
+            ch("I'm a student.", 'Sou estudante.', "I'm a student and I'm 19.", '/aɪm ə ˈstudənt/'),
             ch('No worries!', 'Sem problemas!', "Sorry, I'm late! No worries!", '/noʊ ˈwɜriz/')
           ],
-          exercises: [
-            mcq('Como dizer "Tenho 19 anos"?', ['I have 19 years.', "I'm 19.", 'I have 19.'], 1, 'PT', 'Idade usa "be": I\'m 19 (years old).'),
-            fill('Complete: "My favorite show ___ Dark."', 'is', 'SO', 'Singular: "is".'),
-            cor('I have 20 years old.', 'have', 'am', 'PT', 'Idade com "be": I am 20 years old.', ["'m"]),
-            lis('I am a huge fan of this show', 'PT', '"Sou muito fã" = I am a huge fan.')
-          ]
+          exercises: steps({
+            recognize: mcq('Como Bia diz "Tenho 19 anos"?', ['I have 19 years.', "I'm 19.", 'I have 19.'], 1, 'PT', 'Idade usa "be": I\'m 19 (years old).'),
+            build: ord('Monte a fala de Max: "Sou o Max, de Berlim. Também curto games."', "I'm Max, from Berlin. I'm into games too.", 'PT', '"Curtir" algo = be into something. O "too" (também) vai no fim.'),
+            gap: [
+              fill('Complete a fala de Bia: "My favorite show ___ Dark!"', 'is', 'SO', 'Singular: "is".'),
+              lis("I'm a huge fan of this show", 'PT', '"Sou muito fã" = I\'m a huge fan.')
+            ],
+            fix: cor("I'm a student and I have 19 years.", 'have', 'am', 'PT', 'Idade com "be": I am 19 (years old). "Have 19 years" é tradução literal de "tenho 19 anos".', ["'m"]),
+            produce: wr('Desafio final: Max pergunta a você: "Who are you?" Apresente-se em inglês: nome, idade e uma coisa que você curte.', [["i'm", 'i am', 'my name'], ['into', 'fan', 'like', 'love']], 8, "I'm Carlos. I'm 30 and I'm into music.", 'PT', 'Idade com "be" (I\'m 30) e "I\'m into..." para dizer do que você gosta.')
+          })
         }
       }
     },

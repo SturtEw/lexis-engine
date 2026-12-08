@@ -2,26 +2,44 @@
 // Original texts in the style of short daily news lessons: read, learn the
 // words, listen, answer and discuss. The cultural note shows a Brazilian
 // using English in a real situation.
-import { mcq, fill, ord, lis, wr, ch } from '../lib.mjs';
+import { mcq, fill, ord, cor, lis, wr, ch, line, scene, steps, tr } from '../lib.mjs';
 
 export default [
   {
+    // Formato v2: o texto vira o Contexto Real (com tradução) e todos os
+    // exercícios saem dele.
     title: 'Leitura: a new face at the café',
-    context: '<strong>Leia o texto:</strong><br><em>Marina is 24. She is from Recife, in Brazil. She is a student in Dublin, and she is a barista at a small café. "I am not very confident in English," she says, "but my customers are friendly." Her favourite customer is Tom. He is a bus driver, and his order is always the same: a black coffee and a smile.</em>',
-    contrast: '<strong>Nota cultural:</strong> muitos brasileiros trabalham em cafés na Irlanda enquanto estudam inglês. No primeiro dia, a pergunta mais comum é <em>"Where are you from?"</em>. Responda com frase completa e um detalhe: <em>"I\'m from Recife, in the northeast of Brazil."</em> Isso abre a conversa em vez de encerrá-la.',
+    context: '<strong>Leia o texto:</strong> Marina, uma brasileira que estuda e trabalha num café em Dublin.',
+    scene: scene(
+      'Leia o texto sobre Marina, uma brasileira que estuda e trabalha num café em Dublin. Depois, ouça a conversa dela com um cliente.',
+      line('Text', 'Marina is 24. She is from Recife, in Brazil.', 'Marina tem 24 anos. Ela é de Recife, no Brasil.'),
+      line('Text', 'She is a student in Dublin, and she is a barista at a small café.', 'Ela é estudante em Dublin e é barista num café pequeno.'),
+      line('Marina', '"I am not very confident in English, but my customers are friendly."', '"Não tenho muita confiança no meu inglês, mas meus clientes são simpáticos."'),
+      line('Text', 'Her favourite customer is Tom. He is a bus driver.', 'O cliente favorito dela é o Tom. Ele é motorista de ônibus.'),
+      line('Text', 'His order is always the same: a black coffee and a smile.', 'O pedido dele é sempre o mesmo: um café preto e um sorriso.'),
+      line('Tom', 'Morning, Marina! Where are you from, by the way?', 'Bom dia, Marina! Aliás, de onde você é?'),
+      line('Marina', "I'm from Recife, in the northeast of Brazil.", 'Sou de Recife, no nordeste do Brasil.')
+    ),
+    contrast: '<strong>Nota cultural:</strong> muitos brasileiros trabalham em cafés na Irlanda enquanto estudam inglês. No primeiro dia, a pergunta mais comum é <em>"Where are you from?"</em>. Responda com frase completa e um detalhe: <em>"I\'m from Recife, in the northeast of Brazil."</em> Isso abre a conversa em vez de encerrá-la. E lembre: idade em inglês usa <strong>be</strong> (<em>Marina is 24</em>), não <em>have</em>.',
     chunks: [
       ch('I\'m from...', 'Eu sou de...', 'I\'m from Recife, in Brazil.', '/aɪm frʌm/'),
       ch('She is a student.', 'Ela é estudante.', 'Marina is a student in Dublin.', '/ʃi ɪz ə ˈstudənt/'),
       ch('friendly', 'simpático, amigável', 'My customers are friendly.', '/ˈfrɛndli/'),
       ch('the same', 'o mesmo', 'His order is always the same.', '/ðə seɪm/')
     ],
-    exercises: [
-      mcq('Where is Marina from?', ['Dublin', 'Recife', 'London', 'São Paulo'], 1, 'PT', 'O texto diz: "She is from Recife, in Brazil."'),
-      mcq('What is Tom\'s job?', ['He is a barista.', 'He is a student.', 'He is a bus driver.', 'He is a teacher.'], 2, 'PT', '"He is a bus driver." Profissão em inglês leva "a": a bus driver.'),
-      fill('Complete: "My customers ___ friendly."', 'are', 'PT', 'Customers = plural, então are.'),
-      lis('She is a student in Dublin.', 'PT', 'Ouça o "is" fraco: /ʃiz/.'),
-      wr('Discussão: apresente-se em 2 frases (nome, cidade e trabalho ou estudo).', [['i\'m', 'i am', 'my name'], ['from'], ['student', 'work', 'job', '-er', '-or', '-ist']], 8, 'I\'m Carlos. I\'m from Curitiba and I am a developer.', 'PT', 'Use I\'m + from + profissão com "a/an".')
-    ]
+    exercises: steps({
+      recognize: [
+        tr(mcq('Where is Marina from?', ['Dublin', 'Recife', 'London', 'São Paulo'], 1, 'PT', 'O texto diz: "She is from Recife, in Brazil."'), 'De onde a Marina é?'),
+        tr(mcq('What is Tom\'s job?', ['He is a barista.', 'He is a student.', 'He is a bus driver.', 'He is a teacher.'], 2, 'PT', '"He is a bus driver." Profissão em inglês leva "a": a bus driver.'), 'Qual é o trabalho do Tom?')
+      ],
+      build: ord('Monte a frase do texto: "O pedido dele é sempre o mesmo."', 'His order is always the same.', 'SO', '"Always" vem depois do verbo to be: is always.'),
+      gap: [
+        fill('Complete a fala de Marina: "My customers ___ friendly."', 'are', 'PT', 'Customers = plural, então are.'),
+        lis('She is a student in Dublin.', 'PT', 'Ouça o "is" fraco: /ʃiz/.')
+      ],
+      fix: cor('Marina has 24 years and she is from Recife.', 'has', 'is', 'PT', 'Idade usa be: "Marina is 24". "Has 24 years" é tradução literal de "tem 24 anos".'),
+      produce: wr('Discussão: Tom pergunta a você: "Where are you from?" Apresente-se em 2 frases (nome, cidade e trabalho ou estudo).', [['i\'m', 'i am', 'my name'], ['from'], ['student', 'work', 'job', '-er', '-or', '-ist']], 8, 'I\'m Carlos. I\'m from Curitiba and I am a developer.', 'PT', 'Use I\'m + from + profissão com "a/an".')
+    })
   },
   {
     title: 'Leitura: a day in the life of a night nurse',

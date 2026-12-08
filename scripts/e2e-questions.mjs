@@ -187,6 +187,8 @@ for (const [label, pattern] of [['tudo certo', () => true], ['tudo errado', () =
 for (const l of lessons) {
   console.log(`Lição ${l.domainId}/${l.mode}/${l.level} ${l.mi + 1}.${l.li + 1} "${l.title}" (${l.count} exercícios)`);
   await boot({ level: l.level, module: l.mi, lesson: l.li, user: { name: 'Teste', domainId: l.domainId, interactionMode: l.mode } }, `lesson/${l.level}/${l.mi}/${l.li}`);
+  // Step 1 is the Contexto Real: "Começar prática" opens the exercises.
+  await page.waitForSelector('#start-practice', { timeout: 3000 }).then(() => page.click('#start-practice')).catch(() => fail(`lição ${l.title}: sem "Começar prática"`));
   for (let i = 0; i < l.count; i++) {
     await page.waitForSelector('#exercise-content', { timeout: 3000 }).catch(() => {});
     await assertNoUnsupported(`lição ${l.title} ex${i + 1}`);

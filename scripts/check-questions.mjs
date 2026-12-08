@@ -101,6 +101,47 @@ for (const domainId of Object.keys(DOMAINS)) {
   }
 }
 
+// Lessons in the step format (scene): dialogue with translation, the full
+// ladder of stages, and every exercise taken from the scene (Contexto Real).
+const STAGES = ['recognize', 'build', 'gap', 'fix', 'produce'];
+const STOP = new Set('this that with from your have here there what when where which they them their about very also into just like will would could should been were does doesn'.split(' '));
+const contentWords = (text) => String(text || '').toLowerCase().replace(/<[^>]+>/g, ' ').match(/[a-z']{4,}/g)?.filter(w => !STOP.has(w)) || [];
+function englishOf(ex) {
+  switch (ex.type) {
+    case 'mcq': return ex.options?.[ex.answer];
+    case 'order': return (ex.answer || []).join(' ');
+    case 'fill': return (ex.prompt.match(/"([^"]+)"/) || [])[1] || '';
+    case 'correct': return ex.prompt;
+    case 'listen': return ex.audioText || ex.answer;
+    default: return ''; // write: the student's own answer
+  }
+}
+let stepLessons = 0;
+for (const [domainId, domain] of Object.entries(curriculum.domains || {})) {
+  for (const [level, data] of Object.entries(domain.core || {})) {
+    data.modules?.forEach((m, mi) => m.lessons?.forEach((l, li) => {
+      if (!l.scene) return;
+      stepLessons++;
+      const where = `${domainId}/${level} ${m.code} lição ${li + 1} (${l.title})`;
+      const lines = l.scene.lines || [];
+      if (!l.scene.setting) problems.push(`${where}: cena sem situação (setting)`);
+      if (lines.length < 4) problems.push(`${where}: diálogo com menos de 4 falas`);
+      lines.forEach((ln, i) => { if (!ln.speaker || !ln.en || !ln.pt) problems.push(`${where}: fala ${i + 1} sem quem fala, inglês ou tradução`); });
+      const missing = STAGES.filter(st => !l.exercises.some(e => e.stage === st));
+      if (missing.length) problems.push(`${where}: faltam etapas ${missing.join(', ')}`);
+      const sceneWords = new Set(contentWords(lines.map(x => x.en).join(' ')));
+      l.exercises.forEach((ex, ei) => {
+        const en = englishOf(ex);
+        if (!en) return;
+        const words = contentWords(en);
+        if (words.length && !words.some(w => sceneWords.has(w))) {
+          problems.push(`${where} exercício ${ei + 1}: não sai do diálogo do Contexto Real ("${en}")`);
+        }
+      });
+    }));
+  }
+}
+
 // Every area needs its own practice lesson in each module (not a copy of another area's).
 for (const level of LEVELS) {
   for (let mi = 0; mi < 5; mi++) {
@@ -130,6 +171,7 @@ for (const file of ['placement.js', 'exam.js', 'exercise-engine.js', 'practice.j
 }
 
 console.log(`Questões verificadas: ${total} ${JSON.stringify(counts)}`);
+console.log(`Lições em passos (com Contexto Real em diálogo): ${stepLessons}`);
 if (problems.length) {
   console.error(`\n${problems.length} problema(s):\n- ${problems.join('\n- ')}`);
   process.exit(1);
