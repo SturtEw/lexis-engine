@@ -131,7 +131,7 @@ async function seed(s) {
   await page.evaluate((s) => {
     localStorage.clear();
     localStorage.setItem('lexis:v1', JSON.stringify({
-      _version: 1, onboardingComplete: true, theme: 'light',
+      _version: 1, onboardingComplete: true, welcomeSeen: true, theme: 'light',
       user: { name: 'Teste', domain: 'tech', domainId: 'tech', interactionMode: 'speaking' },
       level: 'A1', module: 0, lesson: 0, ...s
     }));
@@ -547,6 +547,17 @@ if (!(await page.$('#goals-grid'))) fail('voltar na etapa 2 não voltou para a p
 await page.waitForTimeout(400);
 await page.reload(); await page.waitForTimeout(400);
 if ((await hash()) !== '#onboarding') fail(`login pulado volta a aparecer ao reabrir (rota ${await hash()})`);
+
+// Someone who already studies without an account (site or app): login once, then study.
+await seed({ welcomeSeen: false });
+if ((await hash()) !== '#welcome') fail(`aluno sem conta não viu a tela de login (rota ${await hash()})`);
+await goHash('#analytics', 'aba antes de escolher no login');
+if ((await hash()) !== '#welcome') fail(`aba abriu sem passar pelo login (${await hash()})`);
+await tap('#welcome-skip', 'aluno antigo: Continuar sem conta');
+if ((await hash()) !== '#study') fail(`aluno antigo: Continuar sem conta foi para ${await hash()}`);
+await page.waitForTimeout(400);
+await page.reload(); await page.waitForTimeout(400);
+if ((await hash()) !== '#study') fail(`login volta a aparecer depois de escolher (rota ${await hash()})`);
 
 // Back arrow on every tab and screen
 await seed({});

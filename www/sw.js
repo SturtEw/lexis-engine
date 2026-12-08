@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexis-engine-v27';
+const CACHE_NAME = 'lexis-engine-v28';
 const STATIC_ASSETS = [
   './',
   './index.html',
