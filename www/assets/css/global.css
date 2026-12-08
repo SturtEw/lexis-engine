@@ -507,3 +507,19 @@ textarea::placeholder {
     max-width: 1024px;
   }
 }
+/* ===== BOTÃO VOLTAR (topo) ===== */
+.app-header-start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.app-back {
+  margin-left: calc(-1 * var(--space-2));
+  color: var(--color-foreground);
+}
+
+.app-back[hidden] {
+  display: none;
+}

@@ -222,6 +222,11 @@ export const CloudSync = {
 
   info: getInfo,
 
+  /** Signed in now, or on this device before (the Firebase session comes back async). */
+  hasAccount() {
+    return !!(currentUser || readMeta().uid);
+  },
+
   onChange(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);

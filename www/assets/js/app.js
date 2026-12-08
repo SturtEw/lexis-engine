@@ -23,6 +23,11 @@ import { applyA11y } from './core/a11y.js';
 import { initLearning } from './services/learning.js';
 import { renderAchievements } from './pages/achievements.js';
 import { renderReviews } from './pages/reviews.js';
+import { renderWelcome, welcomeGuard } from './features/welcome.js';
+import { initBackNav } from './core/back-nav.js';
+
+// Login screen before the first questions (onboarding and placement)
+router.addGuard(welcomeGuard);
 
 // Global error handler
 window.addEventListener('error', (e) => {
@@ -59,6 +64,9 @@ async function initApp() {
 
     // 4. Initialize tabs
     initTabs();
+
+    // 4a. Back arrow in the header + Android back button
+    initBackNav();
 
     // 4b. Header theme toggle (light <-> dark)
     const themeToggle = document.getElementById('theme-toggle');
@@ -109,7 +117,7 @@ function renderRoute(route, params) {
   const tabbar = document.getElementById('tabbar');
 
   // Hide tabbar for onboarding, lesson, exam, placement
-  const hideTabs = [router.constructor.ROUTES?.ONBOARDING || 'onboarding', 'lesson', 'exam', 'placement'].includes(route);
+  const hideTabs = ['onboarding', 'welcome', 'lesson', 'exam', 'placement'].includes(route);
   tabbar.hidden = hideTabs;
 
   // Update active tab
@@ -119,6 +127,9 @@ function renderRoute(route, params) {
 
   // Render appropriate view
   switch (route) {
+    case 'welcome':
+      renderWelcome(main, params);
+      break;
     case 'onboarding':
       renderOnboarding(main, params);
       break;
