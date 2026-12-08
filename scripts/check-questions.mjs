@@ -116,11 +116,16 @@ function englishOf(ex) {
     default: return ''; // write: the student's own answer
   }
 }
+// Levels already rewritten in the step format: every lesson needs its scene.
+const STEP_LEVELS = ['A1'];
 let stepLessons = 0;
 for (const [domainId, domain] of Object.entries(curriculum.domains || {})) {
   for (const [level, data] of Object.entries(domain.core || {})) {
     data.modules?.forEach((m, mi) => m.lessons?.forEach((l, li) => {
-      if (!l.scene) return;
+      if (!l.scene) {
+        if (STEP_LEVELS.includes(level)) problems.push(`${domainId}/${level} ${m.code} lição ${li + 1} (${l.title}): sem Contexto Real em diálogo (scene), e o nível já está no formato em passos`);
+        return;
+      }
       stepLessons++;
       const where = `${domainId}/${level} ${m.code} lição ${li + 1} (${l.title})`;
       const lines = l.scene.lines || [];
@@ -134,7 +139,9 @@ for (const [domainId, domain] of Object.entries(curriculum.domains || {})) {
         const en = englishOf(ex);
         if (!en) return;
         const words = contentWords(en);
-        if (words.length && !words.some(w => sceneWords.has(w))) {
+        // An mcq may also tie to the scene through its prompt ("Léo diz: ...").
+        const extra = ex.type === 'mcq' ? contentWords(ex.prompt) : [];
+        if (words.length && ![...words, ...extra].some(w => sceneWords.has(w))) {
           problems.push(`${where} exercício ${ei + 1}: não sai do diálogo do Contexto Real ("${en}")`);
         }
       });
