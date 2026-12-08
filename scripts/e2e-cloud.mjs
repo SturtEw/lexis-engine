@@ -119,21 +119,20 @@ anon.status === 403 ? ok('sem login: leitura negada') : fail(`sem login: status 
 // ---------- Aparelho B: app novo, entra e recupera ----------
 console.log('Aparelho B: app recém-instalado entra na conta');
 const B = await device('B', null);
-await B.page.waitForSelector('#onboarding-login');
-await B.page.click('#onboarding-login');
-await B.page.waitForSelector('#login-modal-form');
+// The login screen comes first on a new install (before the goal question).
+await B.page.waitForSelector('#welcome-form');
 if (shots) await B.page.screenshot({ path: join(shots, 'inicio-entrar.png') });
-await B.page.fill('#login-modal-email', EMAIL);
-await B.page.fill('#login-modal-password', 'senha-errada');
-await B.page.click('#login-modal-form [data-action="signin"]');
-await B.page.waitForFunction(() => !document.querySelector('#login-modal-error').hidden, null, { timeout: 8000 }).catch(() => {});
-const wrong = await B.page.textContent('#login-modal-error');
+await B.page.fill('#welcome-email', EMAIL);
+await B.page.fill('#welcome-password', 'senha-errada');
+await B.page.click('#welcome-form [data-action="signin"]');
+await B.page.waitForFunction(() => !document.querySelector('#welcome-error').hidden, null, { timeout: 8000 }).catch(() => {});
+const wrong = await B.page.textContent('#welcome-error');
 /incorretos/.test(wrong) ? ok('senha errada: mensagem clara') : fail(`senha errada: "${wrong}"`);
 
-await B.page.fill('#login-modal-password', PASS);
+await B.page.fill('#welcome-password', PASS);
 await Promise.all([
   B.page.waitForNavigation({ timeout: 10000 }).catch(() => fail('não recarregou com o progresso')),
-  B.page.click('#login-modal-form [data-action="signin"]')
+  B.page.click('#welcome-form [data-action="signin"]')
 ]);
 await B.page.waitForTimeout(1500);
 const restored = await B.page.evaluate(() => JSON.parse(localStorage.getItem('lexis:v1')));
@@ -146,6 +145,15 @@ restored?.srs?.items?.['c:teste']?.box === 2 && restored?.mistakes?.topics?.['B1
   ? ok('revisões e pontos fracos (v3) recuperados') : fail(`v3 não veio da nuvem: ${JSON.stringify({ srs: restored?.srs, mistakes: restored?.mistakes })}`);
 const hash = await B.page.evaluate(() => location.hash);
 hash === '#study' ? ok('abriu na tela de estudo') : fail(`abriu em ${hash}`);
+(await B.page.$('#goals-grid')) ? fail('conta recuperada mostra a pergunta de objetivo de novo') : ok('não pergunta o objetivo de novo');
+// Even if the app reopens on #onboarding (slow reload on the phone), it goes to study.
+await B.page.evaluate(() => { location.hash = '#onboarding'; });
+await B.page.waitForTimeout(500);
+(await B.page.evaluate(() => location.hash)) === '#study' && !(await B.page.$('#goals-grid'))
+  ? ok('#onboarding com progresso vai para Estudar') : fail(`#onboarding com progresso ficou em ${await B.page.evaluate(() => location.hash)}`);
+await B.page.evaluate(() => { location.hash = '#welcome'; });
+await B.page.waitForTimeout(500);
+(await B.page.evaluate(() => location.hash)) === '#study' ? ok('#welcome com progresso vai para Estudar') : fail('tela de login aparece para quem já tem progresso');
 await B.page.waitForTimeout(1500);
 const reloads = await B.page.evaluate(() => performance.getEntriesByType('navigation')[0].type);
 ok(`sem recarga em loop (${reloads})`);
