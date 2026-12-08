@@ -217,7 +217,18 @@ export default {
       core: {
         title: 'Descreva sua rotina',
         context: 'Você conta a um colega estrangeiro como é seu dia a dia de trabalho, estudo ou lazer.',
-        contrast: 'O <strong>Present Simple</strong> não descreve o que acontece agora (isso é o Present Continuous): ele serve para <strong>fatos, hábitos e rotinas</strong>. Armadilha da 3ª pessoa (he, she, it): o verbo ganha <strong>-s/-es</strong> na afirmativa (<em>The system runs</em>), mas <strong>perde</strong> o -s na negativa e na pergunta, porque o auxiliar <strong>does/doesn\'t</strong> já carrega a marca (<em>Does the system run?</em>). E atenção ao falso cognato: <strong>attend</strong> = participar/frequentar, não "atender".',
+        scene: scene(
+          'Na copa do escritório, a canadense Mia pergunta ao Léo como é a rotina dele.',
+          line('Mia', 'So, Léo, what does a normal day look like for you?', 'Então, Léo, como é um dia normal pra você?'),
+          line('Léo', 'I check my emails first thing in the morning.', 'Eu checo meus e-mails logo cedo.'),
+          line('Léo', 'Then I attend two meetings a day, on weekdays.', 'Depois participo de duas reuniões por dia, nos dias de semana.'),
+          line('Mia', 'Does your manager attend the meetings too?', 'Sua gerente também participa das reuniões?'),
+          line('Léo', "No, she doesn't. She reviews the reports every Friday.", 'Não. Ela revisa os relatórios toda sexta.'),
+          line('Mia', 'And when do you take a break?', 'E quando você faz uma pausa?'),
+          line('Léo', 'I usually take a break at 3, and I wrap up the day at 6.', 'Normalmente faço uma pausa às 3 e encerro o dia às 6.'),
+          line('Léo', "My colleague Rui works on Saturdays, but I don't.", 'Meu colega Rui trabalha aos sábados, mas eu não.')
+        ),
+        contrast: 'O <strong>Present Simple</strong> não descreve o que acontece agora (isso é o Present Continuous): ele serve para <strong>fatos, hábitos e rotinas</strong>. Armadilha da 3ª pessoa (he, she, it): o verbo ganha <strong>-s/-es</strong> na afirmativa (<em>She reviews</em>), mas <strong>perde</strong> o -s na negativa e na pergunta, porque o auxiliar <strong>does/doesn\'t</strong> já carrega a marca (<em>Does she review?</em>). E atenção ao falso cognato: <strong>attend</strong> = participar/frequentar; <em>assist</em> = ajudar.',
         chunks: [
           ch('Every day / On weekdays', 'Todos os dias / Nos dias de semana', 'I study English every day.', '/ˈɛvri deɪ/ /ɑn ˈwikˌdeɪz/'),
           ch('First thing in the morning', 'Logo cedo, pela manhã', 'I check my messages first thing in the morning.', '/fɜrst θɪŋ ɪn ðə ˈmɔrnɪŋ/'),
@@ -227,19 +238,35 @@ export default {
           ch('Take a break', 'Fazer uma pausa', "Let's take a break at 3.", '/teɪk ə breɪk/'),
           ch('Wrap up the day', 'Encerrar o dia', 'I wrap up the day at 6 PM.', '/ræp ʌp ðə deɪ/')
         ],
-        exercises: [
-          fill('Complete com o verbo "review": "My manager ___ the reports every Friday."', 'reviews', 'TA', '3ª pessoa do singular na afirmativa: verbo + s.'),
-          fill('Complete com "not / work": "He ___ on Saturdays."', "doesn't work", 'SO', 'Negativa na 3ª pessoa: doesn\'t + verbo sem -s.', ['does not work']),
-          mcq('Qual frase significa "Eu participo de duas reuniões por dia"?', ['I attend two meetings a day.', 'I assist two meetings a day.', 'I answer two meetings a day.'], 0, 'FF', '"Attend" = participar/frequentar. "Assist" = ajudar.'),
-          ord('Monte a frase: "Eu geralmente checo meus e-mails às 9h."', 'I usually check my emails at 9 AM.', 'SO', 'Advérbio de frequência (usually) vem antes do verbo principal.'),
-          cor('Does she works on Mondays?', 'works', 'work', 'SO', 'Com "does" o verbo volta à forma base: Does she work?'),
-          mcq('Escolha: "Water ___ at 100 degrees Celsius."', ['boil', 'boils', 'is boiling'], 1, 'TA', 'Fato geral, sujeito singular: Present Simple com -s.')
-        ]
+        exercises: steps({
+          recognize: [
+            mcq('Léo diz: "I check my emails first thing in the morning." Quando ele checa os e-mails?', ['Logo cedo, pela manhã', 'Na primeira reunião do dia', 'Só às sextas-feiras'], 0, 'CO', '"First thing in the morning" = logo cedo, antes de tudo.'),
+            mcq('Como Mia pergunta se a gerente também participa das reuniões?', ['Does your manager attends the meetings too?', 'Does your manager attend the meetings too?', 'Your manager attend the meetings too?'], 1, 'SO', 'Pergunta na 3ª pessoa: Does + sujeito + verbo SEM -s (attend).')
+          ],
+          build: ord('Monte a fala de Léo: "Normalmente faço uma pausa às 3."', 'I usually take a break at 3.', 'SO', 'Advérbio de frequência (usually) vem antes do verbo principal. "Fazer uma pausa" = take a break.'),
+          gap: [
+            fill('Complete a fala de Léo: "She ___ the reports every Friday." (verbo review)', 'reviews', 'TA', '3ª pessoa do singular na afirmativa: verbo + s.'),
+            fill('Complete a resposta de Léo: "No, she ___." (resposta curta negativa)', "doesn't", 'SO', 'Resposta curta na 3ª pessoa: No, she doesn\'t.', ['does not'])
+          ],
+          fix: cor('Then I assist two meetings a day, on weekdays.', 'assist', 'attend', 'FF', '"Participar de reunião" = attend a meeting. "Assist" parece "assistir", mas significa ajudar.'),
+          produce: wr('Desafio final: Mia pergunta a você: "What does a normal day look like for you?" Responda em inglês com 2 hábitos e horários.', [['i'], ['every', 'usually', 'at', 'on', 'always', 'first thing']], 8, 'I check my emails at 8. I usually take a break at 3.', 'TA', 'Hábitos = Present Simple (I check, I take) com horário (at 8) ou frequência (usually).')
+        })
       },
       practice: {
         tech: {
           title: 'Como funciona o seu pipeline',
           context: 'Um novo colega pergunta como é a rotina do time: deploys, revisões de código e plantões.',
+          scene: scene(
+            'Sam acabou de entrar no time e pergunta ao Bruno como funciona a rotina de deploy.',
+            line('Sam', 'How does the team deploy? Every day?', 'Como o time faz deploy? Todo dia?'),
+            line('Bruno', 'No. We deploy on Thursdays, never on Fridays.', 'Não. Fazemos deploy às quintas, nunca às sextas.'),
+            line('Sam', 'Does the pipeline run tests?', 'O pipeline roda testes?'),
+            line('Bruno', 'Yes. The pipeline runs tests on every commit. It usually takes ten minutes.', 'Sim. O pipeline roda testes em cada commit. Normalmente leva dez minutos.'),
+            line('Sam', 'And what do you do after lunch?', 'E o que você faz depois do almoço?'),
+            line('Bruno', "I review pull requests. I'm on call this week, so I keep my phone on.", 'Reviso pull requests. Estou de plantão esta semana, então deixo o celular ligado.'),
+            line('Sam', 'Does the build fail a lot?', 'O build falha muito?'),
+            line('Bruno', "No, it doesn't fail very often.", 'Não, não falha com muita frequência.')
+          ),
           chunks: [
             ch('We deploy on Thursdays.', 'Fazemos deploy às quintas.', 'We deploy on Thursdays, never on Fridays.', '/wi dɪˈplɔɪ ɑn ˈθɜrzˌdeɪz/'),
             ch('The pipeline runs tests.', 'O pipeline roda testes.', 'The pipeline runs tests on every commit.', '/ðə ˈpaɪpˌlaɪn rʌnz tɛsts/'),
@@ -247,16 +274,31 @@ export default {
             ch("I'm on call this week.", 'Estou de plantão esta semana.', "I'm on call this week, so I keep my phone on.", '/aɪm ɑn kɔl ðɪs wik/'),
             ch('It usually takes ten minutes.', 'Normalmente leva dez minutos.', 'The build usually takes ten minutes.', '/ɪt ˈjuʒuəli teɪks tɛn ˈmɪnəts/')
           ],
-          exercises: [
-            fill('Complete com "run": "The CI server ___ all tests every night."', 'runs', 'TA', 'Sujeito singular (the server): runs.'),
-            mcq('Escolha: "___ the app support dark mode?"', ['Do', 'Does', 'Is'], 1, 'SO', '"The app" = it: pergunta com "Does".'),
-            cor("The build don't fail very often.", "don't", "doesn't", 'SO', '"The build" = it: doesn\'t.', ['does not']),
-            lis('We deploy every Thursday morning', 'TA', 'Rotina = Present Simple.')
-          ]
+          exercises: steps({
+            recognize: mcq('Sam pergunta: "___ the pipeline run tests?" Qual auxiliar ele usa?', ['Do', 'Does', 'Is'], 1, 'SO', '"The pipeline" = it: Does + verbo base (run).'),
+            build: ord('Monte a fala de Bruno: "Fazemos deploy às quintas, nunca às sextas."', 'We deploy on Thursdays, never on Fridays.', 'TA', 'Rotina do time = Present Simple. Dias da semana com "on".'),
+            gap: [
+              fill('Complete a fala de Bruno: "The pipeline ___ tests on every commit." (verbo run)', 'runs', 'TA', 'Sujeito singular (the pipeline): runs.'),
+              lis('It usually takes ten minutes', 'TA', '"Leva dez minutos" = it takes ten minutes. O sujeito "it" é obrigatório.')
+            ],
+            fix: cor("No, it don't fail very often.", "don't", "doesn't", 'SO', '"It" pede doesn\'t. Em português "não falha" não tem auxiliar, por isso o do/does sai errado.', ['does not']),
+            produce: wr('Desafio final: Sam pergunta a você: "What do you do after lunch?" Responda em inglês com uma rotina do seu trabalho.', [['i', 'we'], ['review', 'check', 'test', 'deploy', 'write', 'fix', 'work', 'attend', 'have', 'usually', 'every']], 6, 'I review pull requests after lunch. We deploy on Thursdays.', 'TA', 'Rotina = Present Simple: I review, we deploy, the pipeline runs.')
+          })
         },
         business: {
           title: 'A semana típica do gestor',
           context: 'Em um almoço de networking, você descreve como é a semana da sua equipe.',
+          scene: scene(
+            'Num almoço de networking, Peter pergunta à Clara como é a semana da equipe dela.',
+            line('Peter', 'So, Clara, what does your team do every week?', 'Então, Clara, o que sua equipe faz toda semana?'),
+            line('Clara', 'We have a weekly meeting on Mondays. Our team meets every morning for 15 minutes too.', 'Temos uma reunião semanal às segundas. Nossa equipe também se reúne toda manhã por 15 minutos.'),
+            line('Peter', 'Who handles the clients?', 'Quem cuida dos clientes?'),
+            line('Clara', 'Luana does. She handles the key clients, and I follow up by email after each call.', 'A Luana. Ela cuida dos clientes principais, e eu faço o acompanhamento por e-mail depois de cada ligação.'),
+            line('Peter', 'When does the sales report go out?', 'Quando sai o relatório de vendas?'),
+            line('Clara', 'The report goes out on Fridays. The director approves all budgets.', 'O relatório sai às sextas. O diretor aprova todos os orçamentos.'),
+            line('Peter', 'Does your CFO travel a lot?', 'Seu diretor financeiro viaja muito?'),
+            line('Clara', 'Yes, he travels to New York every month.', 'Sim, ele viaja para Nova York todo mês.')
+          ),
           chunks: [
             ch('We have a weekly meeting.', 'Temos uma reunião semanal.', 'We have a weekly meeting on Mondays.', '/wi hæv ə ˈwikli ˈmitɪŋ/'),
             ch('She handles the clients.', 'Ela cuida dos clientes.', 'She handles the key clients.', '/ʃi ˈhændəlz ðə ˈklaɪənts/'),
@@ -264,16 +306,31 @@ export default {
             ch('The report goes out on Fridays.', 'O relatório sai às sextas.', 'The sales report goes out on Fridays.', '/ðə rɪˈpɔrt ɡoʊz aʊt ɑn ˈfraɪˌdeɪz/'),
             ch('Our team meets every morning.', 'Nossa equipe se reúne toda manhã.', 'Our team meets every morning for 15 minutes.', '/ˈaʊər tim mits ˈɛvri ˈmɔrnɪŋ/')
           ],
-          exercises: [
-            fill('Complete com "approve": "The director ___ all budgets."', 'approves', 'TA', 'Sujeito singular: approves.'),
-            mcq('Qual frase significa "Ela participa da conferência todo ano"?', ['She attends the conference every year.', 'She assists the conference every year.', 'She attends to the conference every year.'], 0, 'FF', '"Attend" = participar. "Attend to" = cuidar de.'),
-            cor('Our CFO travel to New York every month.', 'travel', 'travels', 'TA', 'Sujeito singular: travels.'),
-            lis('She handles the key accounts', 'TA', 'Rotina na 3ª pessoa: handles.')
-          ]
+          exercises: steps({
+            recognize: mcq('Como Peter pergunta quando sai o relatório?', ['When does the sales report goes out?', 'When does the sales report go out?', 'When the sales report goes out?'], 1, 'SO', 'Com "does" o verbo fica na forma base: go out.'),
+            build: ord('Monte a fala de Clara: "Faço o acompanhamento por e-mail depois de cada ligação."', 'I follow up by email after each call.', 'CO', '"Fazer o acompanhamento" = follow up.'),
+            gap: [
+              fill('Complete a fala de Clara: "The director ___ all budgets." (verbo approve)', 'approves', 'TA', 'Sujeito singular (the director): approves.'),
+              lis('She handles the key clients', 'TA', 'Rotina na 3ª pessoa: handles.')
+            ],
+            fix: cor('We make a weekly meeting on Mondays.', 'make', 'have', 'CO', '"Fazer reunião" em inglês é have a meeting. "Make a meeting" é tradução literal do "fazer".'),
+            produce: wr('Desafio final: Peter pergunta a você: "What does your team do every week?" Responda em inglês com 2 rotinas.', [['we', 'our team', 'i'], ['every', 'weekly', 'on', 'usually']], 8, 'We have a weekly meeting on Mondays. I follow up by email every day.', 'TA', 'Rotina = Present Simple. "Fazer reunião" = have a meeting.')
+          })
         },
         travel: {
           title: 'Horários do hotel e da cidade',
           context: 'Você pergunta e explica horários: café da manhã, museus, transporte.',
+          scene: scene(
+            'Na recepção do hotel em Londres, Paula pergunta os horários do café, da piscina, do ônibus e do museu.',
+            line('Paula', 'Excuse me, what time does breakfast start?', 'Com licença, que horas começa o café da manhã?'),
+            line('Receptionist', 'Breakfast starts at 7 and ends at 10.', 'O café começa às 7 e termina às 10.'),
+            line('Paula', 'And what time is check-out?', 'E que horas é o check-out?'),
+            line('Receptionist', 'Check-out is at noon. The pool closes at 10 PM.', 'O check-out é ao meio-dia. A piscina fecha às 10 da noite.'),
+            line('Paula', 'Does the airport bus leave from here?', 'O ônibus do aeroporto sai daqui?'),
+            line('Receptionist', 'Yes, the bus leaves every hour, from the front door.', 'Sim, o ônibus sai de hora em hora, da porta da frente.'),
+            line('Paula', 'Great. Is the museum open on Mondays?', 'Ótimo. O museu abre às segundas?'),
+            line('Receptionist', 'No, it closes on Mondays. It opens at 9 on weekdays.', 'Não, fecha às segundas. Abre às 9 nos dias de semana.')
+          ),
           chunks: [
             ch('Breakfast starts at 7.', 'O café começa às 7.', 'Breakfast starts at 7 and ends at 10.', '/ˈbrɛkfəst stɑrts æt ˈsɛvən/'),
             ch('The museum opens at 9.', 'O museu abre às 9.', 'The museum opens at 9 on weekdays.', '/ðə mjuˈziəm ˈoʊpənz æt naɪn/'),
@@ -281,16 +338,31 @@ export default {
             ch('Check-out is at noon.', 'O check-out é ao meio-dia.', 'Check-out is at noon, check-in at 2.', '/ˈtʃɛkˌaʊt ɪz æt nun/'),
             ch('It closes on Mondays.', 'Fecha às segundas.', 'The restaurant closes on Mondays.', '/ɪt ˈkloʊzɪz ɑn ˈmʌnˌdeɪz/')
           ],
-          exercises: [
-            fill('Complete com "close": "The pool ___ at 10 PM."', 'closes', 'TA', 'Sujeito singular: closes.'),
-            mcq('Escolha: "What time ___ the train leave?"', ['do', 'does', 'is'], 1, 'SO', 'Pergunta na 3ª pessoa: does + verbo base.'),
-            cor('The shuttle leave every 30 minutes.', 'leave', 'leaves', 'TA', '"The shuttle" = it: leaves.'),
-            lis('The bus leaves every hour', 'TA', 'Horário fixo = Present Simple.')
-          ]
+          exercises: steps({
+            recognize: mcq('Como Paula pergunta "Que horas começa o café da manhã?"', ['What time breakfast starts?', 'What time does breakfast start?', 'What time does breakfast starts?'], 1, 'SO', 'Pergunta na 3ª pessoa: does + verbo base (start).'),
+            build: ord('Monte a fala do recepcionista: "O ônibus sai de hora em hora, da porta da frente."', 'The bus leaves every hour, from the front door.', 'TA', 'Horário fixo = Present Simple: the bus leaves.'),
+            gap: [
+              fill('Complete a fala do recepcionista: "The pool ___ at 10 PM." (verbo close)', 'closes', 'TA', 'Sujeito singular (the pool): closes.'),
+              lis('Breakfast starts at 7 and ends at 10', 'TA', 'Horário fixo = Present Simple com -s.')
+            ],
+            fix: cor('No, it closes in Mondays.', 'in', 'on', 'CO', 'Dias da semana usam "on": on Mondays. O "na segunda" do português leva ao "in".'),
+            produce: wr('Desafio final: um hóspede pergunta a você: "What time does breakfast start?" Responda em inglês com o horário de início e de fim.', [['starts', 'start', 'begins'], ['at'], ['ends', 'finishes', 'until']], 6, 'Breakfast starts at 7 and ends at 10.', 'TA', 'Horários fixos: starts at / ends at.')
+          })
         },
         academic: {
           title: 'A rotina do laboratório',
           context: 'Você explica a um pesquisador visitante como o grupo trabalha durante a semana.',
+          scene: scene(
+            'Ines, pesquisadora visitante de Lisboa, pergunta ao Lucas como funciona a semana do laboratório.',
+            line('Ines', 'How does the group work during the week?', 'Como o grupo trabalha durante a semana?'),
+            line('Lucas', 'We meet every Tuesday. Our research group meets in room 4.', 'Nos reunimos toda terça. Nosso grupo de pesquisa se reúne na sala 4.'),
+            line('Ines', 'And what do you do every day?', 'E o que você faz todo dia?'),
+            line('Lucas', 'I collect data in the morning and write in the afternoon.', 'Coleto dados de manhã e escrevo à tarde.'),
+            line('Ines', 'Who reviews your drafts?', 'Quem revisa seus rascunhos?'),
+            line('Lucas', "My advisor reviews the drafts on Fridays. Dr. Costa supervises three master's students.", 'Meu orientador revisa os rascunhos às sextas. O Dr. Costa orienta três alunos de mestrado.'),
+            line('Ines', 'Do you attend lectures too?', 'Você também assiste a aulas?'),
+            line('Lucas', 'Yes, I attend lectures twice a week. The lab closes at 8 PM.', 'Sim, assisto a aulas duas vezes por semana. O laboratório fecha às 8 da noite.')
+          ),
           chunks: [
             ch('We meet every Tuesday.', 'Nos reunimos toda terça.', 'Our research group meets every Tuesday.', '/wi mit ˈɛvri ˈtuzˌdeɪ/'),
             ch('I collect data in the morning.', 'Coleto dados de manhã.', 'I collect data in the morning and write in the afternoon.', '/aɪ kəˈlɛkt ˈdeɪtə ɪn ðə ˈmɔrnɪŋ/'),
@@ -298,29 +370,48 @@ export default {
             ch('I attend lectures.', 'Assisto/frequento aulas.', 'I attend lectures twice a week.', '/aɪ əˈtɛnd ˈlɛktʃərz/'),
             ch('The lab closes at 8.', 'O laboratório fecha às 8.', 'The lab closes at 8 PM.', '/ðə læb ˈkloʊzɪz æt eɪt/')
           ],
-          exercises: [
-            fill('Complete com "supervise": "Dr. Costa ___ three master\'s students."', 'supervises', 'TA', 'Sujeito singular: supervises.'),
-            mcq('Qual frase significa "Eu frequento um seminário às quartas"?', ['I attend a seminar on Wednesdays.', 'I assist a seminar on Wednesdays.', 'I watch a seminar in Wednesdays.'], 0, 'FF', '"Attend" = frequentar/participar.'),
-            cor("My advisor don't work on weekends.", "don't", "doesn't", 'SO', 'Terceira pessoa: doesn\'t.', ['does not']),
-            lis('I collect data every morning', 'TA', 'Hábito = Present Simple.')
-          ]
+          exercises: steps({
+            recognize: mcq('Lucas diz que assiste a aulas duas vezes por semana. Qual frase ele usa?', ['I assist lectures twice a week.', 'I attend lectures twice a week.', 'I watch lectures in twice a week.'], 1, 'FF', '"Assistir a aulas" = attend lectures. "Assist" = ajudar.'),
+            build: ord('Monte a fala de Lucas: "Coleto dados de manhã e escrevo à tarde."', 'I collect data in the morning and write in the afternoon.', 'TA', 'Hábito = Present Simple. Partes do dia com "in the".'),
+            gap: [
+              fill('Complete a fala de Lucas: "Dr. Costa ___ three master\'s students." (verbo supervise)', 'supervises', 'TA', 'Sujeito singular: supervises.'),
+              lis('My advisor reviews the drafts on Fridays', 'TA', 'Rotina na 3ª pessoa: reviews.')
+            ],
+            fix: cor("My advisor don't review drafts on Mondays.", "don't", "doesn't", 'SO', '"My advisor" = he/she: doesn\'t. Em português a negativa não tem auxiliar, então ele sai errado ou some.', ['does not']),
+            produce: wr('Desafio final: Ines pergunta a você: "And what do you do every day?" Responda em inglês com sua rotina de estudo ou trabalho.', [['i'], ['every', 'in the morning', 'in the afternoon', 'at', 'usually', 'on']], 8, 'I collect data in the morning and I write in the afternoon.', 'TA', 'Rotina = Present Simple + quando (in the morning, on Fridays, every day).')
+          })
         },
         pop: {
           title: 'Seu fim de semana típico',
           context: 'Numa conversa casual, você conta o que costuma fazer no tempo livre.',
+          scene: scene(
+            'No Discord, Max pergunta à Bia o que ela costuma fazer nos fins de semana.',
+            line('Max', 'What do you usually do on weekends?', 'O que você costuma fazer nos fins de semana?'),
+            line('Bia', 'I hang out with friends on Saturdays. On Sundays I binge-watch series.', 'Saio com amigos aos sábados. Aos domingos eu maratono séries.'),
+            line('Max', 'Nice! My sister streams games every night.', 'Legal! Minha irmã faz live de games toda noite.'),
+            line('Bia', 'How often do you play?', 'Com que frequência você joga?'),
+            line('Max', 'I play on Fridays, but I never play online at night.', 'Jogo às sextas, mas nunca jogo online à noite.'),
+            line('Bia', 'My brother watches anime every night!', 'Meu irmão assiste anime toda noite!'),
+            line('Max', 'Do your friends play Minecraft?', 'Seus amigos jogam Minecraft?'),
+            line('Bia', 'Yes, they do. They play every weekend.', 'Sim. Eles jogam todo fim de semana.')
+          ),
           chunks: [
             ch('I binge-watch series.', 'Maratono séries.', 'I binge-watch series on Sundays.', '/aɪ ˈbɪndʒ wɑtʃ ˈsɪriz/'),
             ch('I hang out with friends.', 'Saio/passo tempo com amigos.', 'I hang out with friends on Saturdays.', '/aɪ hæŋ aʊt wɪð frɛndz/'),
             ch('She streams every night.', 'Ela faz live toda noite.', 'My sister streams games every night.', '/ʃi strimz ˈɛvri naɪt/'),
-            ch("I don't usually go out.", 'Normalmente não saio.', "I don't usually go out on Mondays.", '/aɪ doʊnt ˈjuʒuəli ɡoʊ aʊt/'),
+            ch('I never play online at night.', 'Nunca jogo online à noite.', 'I play on Fridays, but I never play online at night.', '/aɪ ˈnɛvər pleɪ ˈɑnˌlaɪn æt naɪt/'),
             ch('How often do you play?', 'Com que frequência você joga?', 'How often do you play online?', '/haʊ ˈɔfən du ju pleɪ/')
           ],
-          exercises: [
-            fill('Complete com "watch": "My brother ___ anime every night."', 'watches', 'TA', 'Verbos em -ch ganham -es: watches.'),
-            mcq('Escolha: "___ your friends play Minecraft?"', ['Does', 'Do', 'Are'], 1, 'SO', '"Your friends" = they: Do.'),
-            ord('Monte a frase: "Eu nunca jogo online à noite."', 'I never play online at night.', 'SO', 'Advérbio de frequência antes do verbo principal.'),
-            lis('I hang out with friends on Saturdays', 'TA', '"Hang out" = sair, passar tempo junto.')
-          ]
+          exercises: steps({
+            recognize: mcq('Max pergunta: "___ your friends play Minecraft?" Qual auxiliar ele usa?', ['Does', 'Do', 'Are'], 1, 'SO', '"Your friends" = they: Do.'),
+            build: ord('Monte a fala de Max: "Eu nunca jogo online à noite."', 'I never play online at night.', 'SO', 'Advérbio de frequência (never) antes do verbo principal.'),
+            gap: [
+              fill('Complete a fala de Bia: "My brother ___ anime every night!" (verbo watch)', 'watches', 'TA', 'Verbos em -ch ganham -es: watches.'),
+              lis('I hang out with friends on Saturdays', 'TA', '"Hang out" = sair, passar tempo junto.')
+            ],
+            fix: cor('On Sundays I make marathon of series.', 'make marathon of', 'binge-watch', 'CO', '"Maratonar séries" = binge-watch series. "Make marathon of" é tradução palavra por palavra.'),
+            produce: wr('Desafio final: Max pergunta a você: "What do you usually do on weekends?" Responda em inglês com 2 hábitos.', [['i'], ['usually', 'always', 'never', 'often', 'on', 'every', 'sometimes']], 8, 'I hang out with friends on Saturdays and I usually watch series on Sundays.', 'TA', 'Hábitos = Present Simple + frequência (usually, never) ou dia (on Saturdays).')
+          })
         }
       }
     },

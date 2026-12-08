@@ -43,21 +43,37 @@ export default [
   },
   {
     title: 'Leitura: a day in the life of a night nurse',
-    context: '<strong>Leia o texto:</strong><br><em>Paulo works at a hospital in Toronto. He works at night, so his routine is different. He gets up at 4 p.m. and has breakfast at 5. He starts work at 7 p.m. He doesn\'t sleep at night, but he sleeps very well in the morning. "On Sundays I don\'t work," he says. "I watch football and call my family in Brazil."</em>',
-    contrast: '<strong>Nota cultural:</strong> em países frios, a rotina muda com as estações. Canadenses falam muito do tempo para puxar assunto: <em>"Cold today, huh?"</em>. Uma resposta simples mantém a conversa: <em>"Yes! In Brazil it\'s hot now."</em>',
+    context: '<strong>Leia o texto:</strong> a rotina de Paulo, um enfermeiro brasileiro que trabalha à noite em Toronto.',
+    scene: scene(
+      'Leia o texto sobre Paulo, enfermeiro brasileiro que trabalha à noite em Toronto. No fim, ele conversa com uma vizinha.',
+      line('Text', 'Paulo works at a hospital in Toronto. He works at night, so his routine is different.', 'Paulo trabalha num hospital em Toronto. Ele trabalha à noite, então a rotina dele é diferente.'),
+      line('Text', 'He gets up at 4 p.m. and has breakfast at 5.', 'Ele se levanta às 4 da tarde e toma café da manhã às 5.'),
+      line('Text', 'He starts work at 7 p.m.', 'Ele começa a trabalhar às 7 da noite.'),
+      line('Text', "He doesn't sleep at night, but he sleeps very well in the morning.", 'Ele não dorme à noite, mas dorme muito bem de manhã.'),
+      line('Paulo', '"On Sundays I don\'t work. I watch football and call my family in Brazil."', '"Aos domingos eu não trabalho. Assisto futebol e ligo para minha família no Brasil."'),
+      line('Neighbour', 'Cold today, huh?', 'Frio hoje, né?'),
+      line('Paulo', "Yes! In Brazil it's hot now.", 'Sim! No Brasil está calor agora.')
+    ),
+    contrast: '<strong>Nota cultural:</strong> em países frios, a rotina muda com as estações. Canadenses falam muito do tempo para puxar assunto: <em>"Cold today, huh?"</em>. Uma resposta simples mantém a conversa: <em>"Yes! In Brazil it\'s hot now."</em> E repare: "ligar para alguém" é <em>call someone</em>, sem "to".',
     chunks: [
       ch('He gets up at...', 'Ele se levanta às...', 'He gets up at 4 p.m.', '/hi ɡɛts ʌp æt/'),
       ch('He doesn\'t sleep at night.', 'Ele não dorme à noite.', 'Paulo doesn\'t sleep at night.', '/hi ˈdʌzənt slip æt naɪt/'),
       ch('On Sundays', 'Aos domingos', 'On Sundays I don\'t work.', '/ɑn ˈsʌndeɪz/'),
       ch('call my family', 'ligar para minha família', 'I call my family every week.', '/kɔl maɪ ˈfæməli/')
     ],
-    exercises: [
-      mcq('When does Paulo start work?', ['At 4 p.m.', 'At 5 p.m.', 'At 7 p.m.', 'In the morning'], 2, 'TA', '"He starts work at 7 p.m."'),
-      mcq('What does Paulo do on Sundays?', ['He works at the hospital.', 'He watches football.', 'He sleeps all day.', 'He goes to Brazil.'], 1, 'TA', '"I watch football and call my family."'),
-      fill('Complete: "He ___ sleep at night." (negativa)', 'doesn\'t', 'TA', 'He/She/It no negativo: doesn\'t + verbo base.', ['does not']),
-      ord('Ele se levanta às 4 da tarde.', 'He gets up at 4 p.m.', 'SO', 'Sujeito + verbo com -s + complemento.'),
-      wr('Discussão: descreva sua rotina em 2 frases com horários.', [['i'], ['at'], ['get up', 'work', 'start', 'have', 'go', 'wake up', 'study']], 8, 'I get up at 6 a.m. I start work at 8 and I have lunch at noon.', 'TA', 'Present Simple + at + horário.')
-    ]
+    exercises: steps({
+      recognize: [
+        tr(mcq('When does Paulo start work?', ['At 4 p.m.', 'At 5 p.m.', 'At 7 p.m.', 'In the morning'], 2, 'TA', '"He starts work at 7 p.m."'), 'Quando o Paulo começa a trabalhar?'),
+        tr(mcq('What does Paulo do on Sundays?', ['He works at the hospital.', 'He watches football.', 'He sleeps all day.', 'He goes to Brazil.'], 1, 'TA', '"I watch football and call my family."'), 'O que o Paulo faz aos domingos?')
+      ],
+      build: ord('Monte a frase do texto: "Ele se levanta às 4 da tarde."', 'He gets up at 4 p.m.', 'SO', 'Sujeito + verbo com -s + complemento.'),
+      gap: [
+        fill('Complete o texto: "He ___ sleep at night." (negativa)', 'doesn\'t', 'TA', 'He/She/It no negativo: doesn\'t + verbo base.', ['does not']),
+        lis('He starts work at 7 p.m.', 'TA', 'Rotina na 3ª pessoa: starts.')
+      ],
+      fix: cor('On Sundays he calls to his family in Brazil.', 'calls to', 'calls', 'PT', '"Ligar para alguém" = call someone, sem "to". O "to" vem do "para" do português.'),
+      produce: wr('Discussão: a vizinha do Paulo pergunta a você sobre a sua rotina. Descreva sua rotina em 2 frases com horários.', [['i'], ['at'], ['get up', 'work', 'start', 'have', 'go', 'wake up', 'study']], 8, 'I get up at 6 a.m. I start work at 8 and I have lunch at noon.', 'TA', 'Present Simple + at + horário.')
+    })
   },
   {
     title: 'Leitura: questions at the airport',

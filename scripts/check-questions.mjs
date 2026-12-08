@@ -134,7 +134,9 @@ for (const [domainId, domain] of Object.entries(curriculum.domains || {})) {
         const en = englishOf(ex);
         if (!en) return;
         const words = contentWords(en);
-        if (words.length && !words.some(w => sceneWords.has(w))) {
+        // An mcq may also tie to the scene through its prompt ("Léo diz: ...").
+        const extra = ex.type === 'mcq' ? contentWords(ex.prompt) : [];
+        if (words.length && ![...words, ...extra].some(w => sceneWords.has(w))) {
           problems.push(`${where} exercício ${ei + 1}: não sai do diálogo do Contexto Real ("${en}")`);
         }
       });
