@@ -9,6 +9,8 @@ import { Progression } from './progression.js';
 import { router } from '../core/router.js';
 import { renderLesson } from './lesson-engine.js';
 import { showToast } from '../ui/components.js';
+import { learningSnapshot } from '../services/learning.js';
+import { daySeconds } from '../services/stats.js';
 
 export async function renderStudy(container, params) {
   const level = state.get('level');
@@ -35,6 +37,9 @@ export async function renderStudy(container, params) {
   const moduleData = Curriculum.getModule(level, moduleIdx);
   const currentLesson = Curriculum.getLesson(level, moduleIdx, lessonIdx);
 
+  const snap = learningSnapshot();
+  const todayMin = Math.round(daySeconds(snap.stats) / 60);
+  const todayPct = Math.min(100, Math.round((todayMin / snap.profile.dailyMinutes) * 100));
   const totalModules = levelData?.modules?.length || 5;
   const totalLessons = moduleData?.lessons?.length || 5;
   const moduleProgress = ((moduleIdx) / totalModules) * 100;
@@ -51,6 +56,25 @@ export async function renderStudy(container, params) {
           <span>${state.get('xp') || 0} XP</span>
         </div>
       </div>
+
+      <!-- XP level and today's goal -->
+      <a href="#analytics" class="card study-goal-strip" aria-label="Nível ${snap.xp.level} de XP; hoje ${todayMin} de ${snap.profile.dailyMinutes} minutos; streak de ${snap.streak} dias. Abrir Progresso.">
+        <div class="study-goal-item">
+          <span class="study-goal-badge" aria-hidden="true">${snap.xp.level}</span>
+          <div class="study-goal-text">
+            <strong>${snap.xp.title}</strong>
+            <div class="progress"><div class="progress-bar" style="width: ${snap.xp.pct}%"></div></div>
+          </div>
+        </div>
+        <div class="study-goal-item">
+          <span class="study-goal-ring" style="--pct: ${todayPct}" aria-hidden="true">${todayPct >= 100 ? '✓' : todayMin}</span>
+          <div class="study-goal-text"><strong>Hoje</strong><small>${todayMin}/${snap.profile.dailyMinutes} min</small></div>
+        </div>
+        <div class="study-goal-item">
+          <span class="study-goal-fire" aria-hidden="true">🔥</span>
+          <div class="study-goal-text"><strong>${snap.streak}</strong><small>${snap.streak === 1 ? 'dia' : 'dias'}</small></div>
+        </div>
+      </a>
 
       <!-- Progress Overview -->
       <div class="card" style="margin-bottom: var(--space-4);">
@@ -113,7 +137,7 @@ export async function renderStudy(container, params) {
       <!-- Quick Stats -->
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-top: var(--space-4);">
         <div class="card" style="padding: var(--space-4); text-align: center;">
-          <div style="font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: var(--font-weight-bold); color: var(--color-accent);">${state.get('streak') || 0}</div>
+          <div style="font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: var(--font-weight-bold); color: var(--color-accent);">${snap.streak}</div>
           <div style="font-size: var(--text-xs); color: var(--color-muted-foreground); text-transform: uppercase;">Dias de Streak</div>
         </div>
         <div class="card" style="padding: var(--space-4); text-align: center;">

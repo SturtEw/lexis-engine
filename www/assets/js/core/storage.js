@@ -3,26 +3,12 @@
  * Versioned schema with migration, debounced saves, export/import
  */
 
-const STORAGE_KEY = 'lexis:v1';
-const STORAGE_VERSION = 1;
-const SAVE_DEBOUNCE_MS = 300;
+import { SCHEMA_VERSION, defaultState, migrate as migrateState } from './migrations.js';
 
-const DEFAULT_STATE = {
-  user: null,
-  level: 'A1',
-  module: 0,
-  lesson: 0,
-  xp: 0,
-  accuracy: 100,
-  streak: 0,
-  lastSessionDate: null,
-  history: [],
-  errors: [],
-  exerciseHistory: [],
-  onboardingStep: 0,
-  onboardingComplete: false,
-  theme: 'system'
-};
+const STORAGE_KEY = 'lexis:v1';
+const BACKUP_KEY = 'lexis:v1:backup';
+const STORAGE_VERSION = SCHEMA_VERSION;
+const SAVE_DEBOUNCE_MS = 300;
 
 let saveTimeout = null;
 let isSaving = false;
@@ -32,14 +18,17 @@ export class Storage {
   static load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { ...DEFAULT_STATE };
+      if (!raw) return defaultState();
 
       const parsed = JSON.parse(raw);
-      const migrated = this.migrate(parsed);
-      return { ...DEFAULT_STATE, ...migrated };
+      // Keep the progress as it was before its first upgrade, to roll back by hand.
+      if ((parsed._version || 0) < STORAGE_VERSION && !localStorage.getItem(BACKUP_KEY)) {
+        try { localStorage.setItem(BACKUP_KEY, raw); } catch { /* storage full: go on */ }
+      }
+      return this.migrate(parsed);
     } catch (e) {
       console.error('Storage load failed:', e);
-      return { ...DEFAULT_STATE };
+      return defaultState();
     }
   }
 
@@ -73,22 +62,9 @@ export class Storage {
     });
   }
 
+  /** Any saved version -> current schema (see migrations.js). */
   static migrate(data) {
-    if (!data) return DEFAULT_STATE;
-
-    const version = data._version || 0;
-
-    if (version === STORAGE_VERSION) {
-      const { _version, _savedAt, ...clean } = data;
-      return clean;
-    }
-
-    // Future migrations would go here
-    // if (version < 2) { ... }
-
-    console.warn(`Storage migrated from v${version} to v${STORAGE_VERSION}`);
-    const { _version, _savedAt, ...clean } = data;
-    return { ...DEFAULT_STATE, ...clean };
+    return migrateState(data);
   }
 
   static exportJSON() {
@@ -118,8 +94,7 @@ export class Storage {
         throw new Error(`Backup is from newer version (v${parsed.version}). Please update the app.`);
       }
 
-      const migrated = this.migrate(parsed.data);
-      const merged = { ...DEFAULT_STATE, ...migrated };
+      const merged = this.migrate(parsed.data);
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         ...merged,
@@ -137,7 +112,7 @@ export class Storage {
 
   static clear() {
     localStorage.removeItem(STORAGE_KEY);
-    return { ...DEFAULT_STATE };
+    return defaultState();
   }
 
   static getSchemaVersion() {

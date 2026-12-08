@@ -3,23 +3,12 @@
  * Minimal PubSub store with path-based access
  */
 
+import { defaultState } from './migrations.js';
+
 export class State {
   constructor(initialState = {}) {
     this._state = {
-      user: null,
-      level: 'A1',
-      module: 0,
-      lesson: 0,
-      xp: 0,
-      accuracy: 100,
-      streak: 0,
-      lastSessionDate: null,
-      history: [],
-      errors: [],
-      exerciseHistory: [],
-      onboardingStep: 0,
-      onboardingComplete: false,
-      theme: 'system',
+      ...defaultState(),
       ...initialState
     };
     this._subscribers = new Set();
@@ -117,22 +106,7 @@ export class State {
    */
   reset() {
     const oldState = this._state;
-    this._state = {
-      user: null,
-      level: 'A1',
-      module: 0,
-      lesson: 0,
-      xp: 0,
-      accuracy: 100,
-      streak: 0,
-      lastSessionDate: null,
-      history: [],
-      errors: [],
-      exerciseHistory: [],
-      onboardingStep: 0,
-      onboardingComplete: false,
-      theme: 'system'
-    };
+    this._state = defaultState();
     this._notify('*', this._state, oldState);
   }
 }

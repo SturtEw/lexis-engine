@@ -11,6 +11,8 @@ import { router } from '../core/router.js';
 import { theme } from '../core/theme.js';
 import { Progression } from './progression.js';
 import { showToast, showConfirmModal } from '../ui/components.js';
+import { GOALS, DAILY_GOALS, defaultProfile } from '../services/profile.js';
+import { FONT_SIZES, defaultA11y, applyA11y } from '../core/a11y.js';
 
 const DOMAINS = [
   { id: 'tech', label: 'Tecnologia & Desenvolvimento', desc: 'Terminologia técnica, documentação, code reviews' },
@@ -34,6 +36,8 @@ export function renderConfig(container, params) {
   const currentTheme = theme.current;
   const audioRate = state.get('audioRate') || 'normal';
   const skipListening = state.get('skipListening') === true;
+  const profile = { ...defaultProfile(user), ...(state.get('profile') || {}) };
+  const a11y = { ...defaultA11y(), ...(state.get('a11y') || {}) };
 
   container.innerHTML = `
     <div class="config-page">
@@ -51,6 +55,24 @@ export function renderConfig(container, params) {
       <!-- Profile Section -->
       <section class="config-section" aria-labelledby="profile-title">
         <h2 id="profile-title" class="config-section-title">Perfil de Aprendizado</h2>
+        <div class="config-form" style="margin-bottom: var(--space-4);">
+          <div class="config-row">
+            <div class="config-option">
+              <label class="config-option-label" for="goal-select">Objetivo</label>
+              <select class="form-input config-select" id="goal-select">
+                ${GOALS.map(g => `<option value="${g.id}" ${profile.goal === g.id ? 'selected' : ''}>${g.icon} ${g.label}</option>`).join('')}
+              </select>
+              <p class="config-option-hint">Define quais exemplos, revisões e situações aparecem primeiro. Não muda seu nível.</p>
+            </div>
+            <div class="config-option">
+              <label class="config-option-label" for="daily-select">Meta diária</label>
+              <select class="form-input config-select" id="daily-select">
+                ${DAILY_GOALS.map(d => `<option value="${d.minutes}" ${profile.dailyMinutes === d.minutes ? 'selected' : ''}>${d.label}: ${d.desc}</option>`).join('')}
+              </select>
+              <p class="config-option-hint">A meta semanal é cumprir a meta diária em 5 dias.</p>
+            </div>
+          </div>
+        </div>
         <form class="config-form" id="profile-form">
           <div class="config-row">
             <div class="config-option">
@@ -121,6 +143,27 @@ export function renderConfig(container, params) {
               <span>Pular questões de escuta</span>
             </label>
             <p class="config-option-hint">Para quem tem dificuldade de audição: lições, provas e treinos trocam cada questão de escuta por uma questão escrita com a mesma frase, sem perder pontos.</p>
+          </div>
+          <div class="config-option">
+            <label class="config-option-label">Tamanho do texto</label>
+            <div class="tab-list" role="tablist" aria-label="Tamanho do texto">
+              ${FONT_SIZES.map(f => `
+              <button class="tab-trigger" role="tab" data-font-size="${f.id}" aria-selected="${a11y.fontSize === f.id}">${f.label}</button>`).join('')}
+            </div>
+          </div>
+          <div class="config-option">
+            <label class="config-toggle">
+              <input type="checkbox" id="high-contrast" ${a11y.contrast === 'high' ? 'checked' : ''}>
+              <span>Alto contraste</span>
+            </label>
+            <p class="config-option-hint">Texto preto no branco (ou branco no preto no tema escuro) e bordas mais fortes.</p>
+          </div>
+          <div class="config-option">
+            <label class="config-toggle">
+              <input type="checkbox" id="dyslexia-font" ${a11y.dyslexia ? 'checked' : ''}>
+              <span>Fonte para dislexia</span>
+            </label>
+            <p class="config-option-hint">Usa a fonte OpenDyslexic, com letras de base mais pesada e mais espaço entre palavras.</p>
           </div>
         </div>
       </section>
@@ -312,6 +355,30 @@ function attachConfigListeners() {
       : 'Questões de escuta voltaram.', 'success');
   });
 
+  // Objetivo e meta diária: salvos na hora, sem mexer no progresso
+  const saveProfile = (patch) => {
+    const current = { ...defaultProfile(state.get('user')), ...(state.get('profile') || {}) };
+    state.set('profile', { ...current, ...patch });
+    showToast('Perfil atualizado.', 'success');
+  };
+  document.getElementById('goal-select')?.addEventListener('change', (e) => saveProfile({ goal: e.target.value }));
+  document.getElementById('daily-select')?.addEventListener('change', (e) => saveProfile({ dailyMinutes: Number(e.target.value) || 10 }));
+
+  // Acessibilidade de leitura (aplica na hora e vai junto no backup e na nuvem)
+  const saveA11y = (patch) => {
+    const next = { ...defaultA11y(), ...(state.get('a11y') || {}), ...patch };
+    state.set('a11y', next);
+    applyA11y(next);
+  };
+  document.querySelectorAll('.tab-trigger[data-font-size]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      saveA11y({ fontSize: btn.dataset.fontSize });
+      document.querySelectorAll('.tab-trigger[data-font-size]').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+    });
+  });
+  document.getElementById('high-contrast')?.addEventListener('change', (e) => saveA11y({ contrast: e.target.checked ? 'high' : 'normal' }));
+  document.getElementById('dyslexia-font')?.addEventListener('change', (e) => saveA11y({ dyslexia: e.target.checked }));
+
   // Export backup
   document.getElementById('export-backup').addEventListener('click', async () => {
     await Storage.downloadBackup();
@@ -362,6 +429,7 @@ function attachConfigListeners() {
 
     Storage.clear();
     state.reset();
+    applyA11y(state.get('a11y'));
     theme.set('system');
     showToast('Progresso resetado completamente.', 'success');
     router.navigate('onboarding');

@@ -6,6 +6,7 @@
 
 import { Curriculum } from './curriculum.js';
 import { Progression } from './progression.js';
+import { emitLearned } from '../core/events.js';
 import { router } from '../core/router.js';
 import { bankQuestions } from './question-bank.js';
 import { applyQuestionPrefs, renderQuestion, bindQuestion, isCorrect, isValidQuestion, questionTitle, formatExpected, formatGiven, escapeHtml } from './question-kit.js';
@@ -185,6 +186,8 @@ function finishExam() {
 
   // Each answer feeds the Diagnóstico tab (errors by category).
   results.forEach(r => Progression.recordExerciseResult(r.correct, r.question.category));
+  results.forEach(r => emitLearned({ type: 'answer', correct: r.correct, category: r.question.category, qtype: r.question.type, xp: 0, source: 'exam' }));
+  emitLearned({ type: 'exam', level: examData.level, score, passed, seconds: Math.round((Date.now() - examStartTime) / 1000) });
 
   showExamResults(examContainer, results, score, passed, correctCount);
 }

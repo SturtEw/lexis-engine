@@ -78,7 +78,7 @@ export async function renderPractice(container, category, onExit) {
       if (ok) correct++;
       index++;
       next();
-    });
+    }, { source: 'practice' });
   };
   next();
 }

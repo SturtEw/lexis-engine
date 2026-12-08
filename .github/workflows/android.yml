@@ -25,6 +25,9 @@ jobs:
       - name: Checar questões (toda questão precisa renderizar)
         run: node scripts/check-questions.mjs
 
+      - name: Checar serviços (migração do progresso, estatísticas, conquistas)
+        run: node scripts/check-services.mjs
+
       - name: Preparar chave de assinatura
         id: chave
         env:
