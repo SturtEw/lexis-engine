@@ -12,6 +12,7 @@ import { showToast } from '../ui/components.js';
 import { learningSnapshot } from '../services/learning.js';
 import { studyReviewsHTML } from '../components/review-cards.js';
 import { daySeconds } from '../services/stats.js';
+import { getLessonResume } from '../services/lesson-resume.js';
 
 export async function renderStudy(container, params) {
   const level = state.get('level');
@@ -37,6 +38,7 @@ export async function renderStudy(container, params) {
   const track = Curriculum.resolveTrack(level);
   const moduleData = Curriculum.getModule(level, moduleIdx);
   const currentLesson = Curriculum.getLesson(level, moduleIdx, lessonIdx);
+  const resume = currentLesson ? getLessonResume(state, level, moduleIdx, lessonIdx, currentLesson.exercises?.length || 0) : null;
 
   const snap = learningSnapshot();
   const todayMin = Math.round(daySeconds(snap.stats) / 60);
@@ -118,11 +120,12 @@ export async function renderStudy(container, params) {
                 </div>
                 <h3 style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: var(--font-weight-bold); color: var(--color-foreground); margin: 0 0 var(--space-2);">${currentLesson.title}</h3>
                 <p style="font-size: var(--text-base); color: var(--color-muted-foreground); margin: 0; line-height: var(--line-height-relaxed);">${currentLesson.context?.substring(0, 120)}...</p>
+                ${resume ? `<p class="resume-hint" id="resume-hint">Em andamento: você parou no exercício ${resume.index + 1} de ${resume.total}.</p>` : ''}
               </div>
               <div style="flex-shrink: 0;">
                 <button class="btn btn-primary btn-lg" id="continue-lesson" style="min-width: 140px;">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  Continuar
+                  ${resume ? 'Retomar' : 'Continuar'}
                 </button>
               </div>
             </div>

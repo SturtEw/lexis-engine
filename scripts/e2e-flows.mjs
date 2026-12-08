@@ -10,6 +10,8 @@
  *  - Progresso (analytics), Perfil (config), theme buttons, header toggle
  *  - "Procurar atualizações" on the web and inside a fake APK
  *  - back button out of a lesson, reload on a lesson link, reset progress
+ *  - login screen before the questions, header back arrow on every screen,
+ *    Android back button (fake plugin), lesson resume (continue / start over)
  * Every tap is followed by a liveness probe: if the page stops answering for
  * 4 s, that is reported as a freeze. Page errors and console errors fail too.
  *
@@ -242,6 +244,9 @@ async function onboarding(domainId, mode, start) {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.waitForTimeout(300);
+  // Login screen first: this run goes on without an account.
+  if (await page.$('.welcome-page')) await tap('#welcome-skip', 'entrada: Continuar sem conta');
+  else fail(`primeira abertura sem a tela de login (rota ${await hash()})`);
   // Goal first (it pre-selects area and skill), then area and skill steps.
   if (await page.$('#goals-grid')) {
     await tap('#goals-grid [data-goal="work"]', 'onboarding objetivo');
@@ -478,7 +483,8 @@ await tap('#confirm-btn', 'Resetar: confirmar 1');
 await page.waitForTimeout(300);
 await tap('#confirm-btn', 'Resetar: confirmar 2');
 await page.waitForTimeout(300);
-if ((await hash()) !== '#onboarding') fail(`após reset a rota é ${await hash()}`);
+if ((await hash()) !== '#welcome') fail(`após reset a rota é ${await hash()} (esperado a tela de login)`);
+await tap('#welcome-skip', 'após reset: Continuar sem conta');
 if (await page.$('.option-card.selected')) fail('após reset o onboarding já vem com opção marcada (dados antigos)');
 
 // ---------- 4. Lesson links and back button ----------
@@ -524,6 +530,155 @@ await tap('#config-placement', 'Perfil: Refazer nivelamento');
     if (st2.credit?.C1 !== 'placement') fail(`níveis abaixo não marcados como dominados: ${JSON.stringify(st2.credit)}`);
     if ((await hash()) !== '#study') fail(`aceitar nível novo foi para ${await hash()}`);
   }
+}
+
+// ---------- 4c. Login first, back arrow everywhere, lesson resume ----------
+console.log('Login no início, seta voltar e retomar lição');
+const visible = (sel) => page.isVisible(sel).catch(() => false);
+const lessonCount = (m, l) => curriculum.domains.tech.core.A1.modules[m].lessons[l].exercises.length;
+async function doSomeExercises(name, n) {
+  for (let i = 0; i < n && !frozen; i++) {
+    await page.waitForSelector('#exercise-content', { timeout: 3000 }).catch(() => {});
+    const r = await answer('#exercise-content', true);
+    if (r.error) { fail(`${name} ex${i + 1}: ${r.error}`); return false; }
+    if (await page.$('#submit-exercise')) await tap('#submit-exercise', `${name} ex${i + 1} Verificar`);
+    if (!(await tap('#next-exercise', `${name} ex${i + 1} Próximo`))) return false;
+  }
+  return true;
+}
+
+await newPage();
+await page.goto(BASE + 'index.html');
+await page.evaluate(() => localStorage.clear());
+await page.reload(); await page.waitForTimeout(400);
+if ((await hash()) !== '#welcome') fail(`primeira abertura: rota ${await hash()} (esperado #welcome)`);
+if (!(await page.$('#welcome-email')) || !(await page.$('#welcome-form [data-action="signup"]'))) fail('tela de login sem e-mail ou "Criar conta"');
+if (await visible('#app-back')) fail('seta voltar aparece na tela de login');
+if (await visible('#tabbar')) fail('menu inferior aparece na tela de login');
+if (shotsDir) await page.screenshot({ path: join(shotsDir, 'login-inicio.png') });
+await goHash('#placement', 'nivelamento sem passar pelo login');
+if ((await hash()) !== '#welcome') fail(`nivelamento antes do login: rota ${await hash()}`);
+await tap('#welcome-skip', 'Continuar sem conta');
+if ((await hash()) !== '#onboarding') fail(`Continuar sem conta foi para ${await hash()}`);
+if (!(await visible('#app-back'))) fail('onboarding sem seta voltar');
+await tap('#app-back', 'voltar do onboarding');
+if ((await hash()) !== '#welcome') fail(`voltar do onboarding foi para ${await hash()}`);
+await tap('#welcome-skip', 'Continuar sem conta (2)');
+await tap('#goals-grid [data-goal="work"]', 'objetivo');
+await tap('#next-step', 'Próximo');
+await tap('#app-back', 'voltar na etapa 2 do onboarding');
+if (!(await page.$('#goals-grid'))) fail('voltar na etapa 2 não voltou para a pergunta anterior');
+await page.waitForTimeout(400);
+await page.reload(); await page.waitForTimeout(400);
+if ((await hash()) !== '#onboarding') fail(`login pulado volta a aparecer ao reabrir (rota ${await hash()})`);
+
+// Back arrow on every tab and screen
+await seed({});
+if (await visible('#app-back')) fail('seta voltar aparece no Estudar (tela inicial)');
+await tap('.tab-item[data-tab="exams"]', 'aba Provas');
+if (!(await visible('#app-back'))) fail('aba Provas sem seta voltar');
+await tap('.tab-item[data-tab="analytics"]', 'aba Progresso');
+if (!(await visible('#app-back'))) fail('aba Progresso sem seta voltar');
+await tap('#app-back', 'voltar de Progresso');
+if ((await hash()) !== '#exams') fail(`voltar de Progresso foi para ${await hash()} (esperado #exams)`);
+await tap('#app-back', 'voltar de Provas');
+if ((await hash()) !== '#study') fail(`voltar de Provas foi para ${await hash()}`);
+await tap('.tab-item[data-tab="config"]', 'aba Perfil');
+if (shotsDir) await page.screenshot({ path: join(shotsDir, 'perfil-com-voltar.png') });
+await tap('#app-back', 'voltar de Perfil');
+if ((await hash()) !== '#study') fail(`voltar de Perfil foi para ${await hash()}`);
+for (const [h, parent] of [['#achievements', '#study'], ['#reviews', '#study']]) {
+  await goHash(h, h);
+  if (!(await visible('#app-back'))) fail(`${h} sem seta voltar`);
+  await tap('#app-back', `voltar de ${h}`);
+  if ((await hash()) !== parent) fail(`voltar de ${h} foi para ${await hash()}`);
+}
+
+// Lesson: leave halfway, come back, continue from there
+{
+  const total = lessonCount(0, 0);
+  await tap('#continue-lesson', 'retomar: abrir lição 1.1');
+  if (!(await visible('#app-back'))) fail('lição sem seta voltar');
+  await doSomeExercises('retomar: lição 1.1', 3);
+  if (shotsDir) await page.screenshot({ path: join(shotsDir, 'licao-com-voltar.png') });
+  await tap('#app-back', 'voltar no meio da lição');
+  if ((await hash()) !== '#study') fail(`voltar da lição foi para ${await hash()}`);
+  const toast = await page.textContent('#toast-container').catch(() => '');
+  if (!/exercício 4 de/.test(toast)) fail(`voltar da lição sem aviso de progresso salvo ("${toast.trim()}")`);
+  const hint = await page.textContent('#resume-hint').catch(() => '');
+  if (!/exercício 4 de/.test(hint)) fail(`Estudar não mostra a lição em andamento ("${hint}")`);
+  if (shotsDir) await page.screenshot({ path: join(shotsDir, 'estudar-licao-em-andamento.png') });
+  await page.waitForTimeout(400);
+  await page.reload(); await page.waitForTimeout(400); // as if the app was closed
+  await tap('#continue-lesson', 'retomar: abrir de novo');
+  if (!(await page.$('.resume-card'))) fail('lição incompleta não oferece continuar ou recomeçar');
+  else {
+    if (shotsDir) { await page.waitForTimeout(300); await page.screenshot({ path: join(shotsDir, 'licao-continuar-ou-recomecar.png') }); }
+    await tap('#resume-continue', 'Continuar de onde parei');
+    // Only the remaining exercises: starting over would not reach the end here.
+    if (await doLessonExercises('retomar: resto da lição 1.1', total - 3)) {
+      await page.waitForTimeout(450); // saves are debounced (300 ms)
+      const left = await page.evaluate(() => JSON.parse(localStorage.getItem('lexis:v1'))?.lessonResume || {});
+      if (left['A1|0|0']) fail('lição concluída continua marcada como em andamento');
+      await tap('.lesson-complete #continue-btn', 'retomar: Continuar (Lição Concluída)');
+    }
+  }
+}
+// Next lesson: leave halfway, come back, start over
+{
+  const total = lessonCount(0, 1);
+  if ((await hash()) !== '#lesson/A1/0/1') fail(`depois da lição 1.1 a rota é ${await hash()}`);
+  await doSomeExercises('recomeçar: lição 1.2', 2);
+  await tap('#app-back', 'voltar no meio da lição 1.2');
+  await tap('#continue-lesson', 'recomeçar: abrir de novo');
+  if (!(await page.$('#resume-restart'))) fail('lição 1.2 incompleta não oferece recomeçar');
+  else {
+    await tap('#resume-restart', 'Recomeçar do início');
+    if (await doLessonExercises('recomeçar: lição 1.2 inteira', total)) await tap('.lesson-complete #continue-btn', 'recomeçar: Continuar');
+  }
+}
+// Exam: leaving asks first
+await goHash('#exam/A1', 'abrir prova');
+await tap('#app-back', 'voltar na prova');
+if (!(await page.$('[data-stay]'))) fail('sair da prova não pede confirmação');
+else {
+  if (shotsDir) await page.screenshot({ path: join(shotsDir, 'prova-sair.png') });
+  await tap('[data-stay]', 'prova: Continuar aqui');
+  await page.waitForTimeout(250);
+  if ((await hash()) !== '#exam/A1') fail(`"Continuar aqui" saiu da prova (${await hash()})`);
+  await tap('#app-back', 'voltar na prova (2)');
+  await tap('[data-leave]', 'prova: Sair da prova');
+  await page.waitForTimeout(250);
+  if ((await hash()).startsWith('#exam')) fail('"Sair da prova" não saiu');
+}
+
+// Android back button (plugin @capacitor/app simulated)
+await newPage({ native: true });
+await context.addInitScript(() => {
+  window.__minimized = 0;
+  window.Capacitor.Plugins = { App: {
+    addListener(ev, fn) { if (ev === 'backButton') window.__androidBack = fn; return { remove() {} }; },
+    minimizeApp() { window.__minimized++; }
+  } };
+});
+await seed({});
+await page.waitForTimeout(3800); // update notice opens 3 s after start
+const androidBack = async (where) => { await page.evaluate(() => window.__androidBack?.()); await page.waitForTimeout(350); return alive(where); };
+if (!(await page.evaluate(() => typeof window.__androidBack === 'function'))) fail('Android: botão voltar não foi registrado');
+else {
+  if (await page.$('#confirm-btn')) {
+    await androidBack('Android: voltar com aviso aberto');
+    if (await page.$('#confirm-btn')) fail('Android: voltar não fechou o aviso aberto');
+  }
+  await goHash('#analytics', 'Android: Progresso');
+  await androidBack('Android: voltar de Progresso');
+  if ((await hash()) !== '#study') fail(`Android: voltar de Progresso foi para ${await hash()}`);
+  await tap('#continue-lesson', 'Android: abrir lição');
+  await doSomeExercises('Android: lição', 1);
+  await androidBack('Android: voltar da lição');
+  if ((await hash()) !== '#study') fail(`Android: voltar da lição foi para ${await hash()}`);
+  await androidBack('Android: voltar no início');
+  if ((await page.evaluate(() => window.__minimized)) !== 1) fail('Android: voltar no início não minimizou o app');
 }
 
 // ---------- 5. Update check inside a (fake) APK ----------

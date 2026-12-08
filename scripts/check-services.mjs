@@ -17,6 +17,7 @@ import { applyAnswer, weakTopics, defaultMistakes } from '../www/assets/js/servi
 import { TOPICS, topicLabel, topicPosition } from '../www/assets/js/services/topics.js';
 import * as Placement from '../www/assets/js/services/placement.js';
 import { chapterStates, nextChapter, completeChapter, storyProgress, defaultStory } from '../www/assets/js/services/story.js';
+import { saveLessonProgress, getLessonResume, clearLessonResume, resumeKey, MAX_RESUME_ENTRIES, RESUME_MAX_AGE_MS } from '../www/assets/js/services/lesson-resume.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -486,6 +487,52 @@ test('profile goals map to areas that have content', () => {
   assert.equal(inferGoal({ domainId: 'custom', domain: 'Medicina', interactionMode: 'speaking' }), 'work');
   assert.equal(inferGoal(null), null);
   assert.equal(goalById('travel').domain, 'travel');
+});
+
+// ---------- lesson resume (lição incompleta) ----------
+function fakeState(init = {}) {
+  const data = { ...init };
+  let writes = 0;
+  return { get: k => data[k], set: (k, v) => { if (data[k] !== v) { data[k] = v; writes++; } }, data, writes: () => writes };
+}
+
+test('lesson resume: saves the next exercise and offers it back', () => {
+  const s = fakeState();
+  const now = 1796000000000;
+  saveLessonProgress(s, { level: 'A1', module: 0, lesson: 1, index: 4, total: 10 }, now);
+  assert.deepEqual(s.data.lessonResume[resumeKey('A1', 0, 1)], { index: 4, total: 10, savedAt: now });
+  assert.deepEqual(getLessonResume(s, 'A1', 0, 1, 10, now + 1000), { index: 4, total: 10, savedAt: now });
+  assert.equal(getLessonResume(s, 'A1', 0, 2, 10, now), null);
+  // Every save writes a new object (state.set skips the same reference).
+  const before = s.writes();
+  saveLessonProgress(s, { level: 'A1', module: 0, lesson: 1, index: 5, total: 10 }, now);
+  assert.equal(s.writes(), before + 1);
+});
+
+test('lesson resume: start, end, stale and changed lessons are not resumed', () => {
+  const s = fakeState();
+  const now = 1796000000000;
+  saveLessonProgress(s, { level: 'A1', module: 0, lesson: 0, index: 0, total: 8 }, now);
+  assert.equal(getLessonResume(s, 'A1', 0, 0, 8, now), null);
+  saveLessonProgress(s, { level: 'A1', module: 0, lesson: 0, index: 3, total: 8 }, now);
+  saveLessonProgress(s, { level: 'A1', module: 0, lesson: 0, index: 8, total: 8 }, now);
+  assert.equal(getLessonResume(s, 'A1', 0, 0, 8, now), null, 'last exercise done clears it');
+  saveLessonProgress(s, { level: 'B1', module: 2, lesson: 1, index: 6, total: 9 }, now);
+  assert.equal(getLessonResume(s, 'B1', 2, 1, 5, now), null, 'lesson got shorter in an update');
+  assert.equal(getLessonResume(s, 'B1', 2, 1, 9, now + RESUME_MAX_AGE_MS + 1), null, 'too old');
+  clearLessonResume(s, 'B1', 2, 1);
+  assert.equal(getLessonResume(s, 'B1', 2, 1, 9, now), null);
+  assert.equal(getLessonResume(fakeState({ lessonResume: [1, 2] }), 'A1', 0, 0, 5), null, 'bad saved data');
+});
+
+test('lesson resume: keeps only the most recent lessons', () => {
+  const s = fakeState();
+  for (let i = 0; i < MAX_RESUME_ENTRIES + 3; i++) {
+    saveLessonProgress(s, { level: 'A2', module: i, lesson: 0, index: 1, total: 5 }, 1000 + i);
+  }
+  assert.equal(Object.keys(s.data.lessonResume).length, MAX_RESUME_ENTRIES);
+  assert.equal(getLessonResume(s, 'A2', 0, 0, 5, 2000), null, 'oldest dropped');
+  assert.ok(getLessonResume(s, 'A2', MAX_RESUME_ENTRIES + 2, 0, 5, 2000));
 });
 
 console.log(`check-services: ${passed} testes ok${process.exitCode ? ' (com falhas)' : ''}`);

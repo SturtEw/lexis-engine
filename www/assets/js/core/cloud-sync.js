@@ -108,7 +108,10 @@ function applyRemote(remote) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   writeMeta({ lastSyncAt: Date.now(), uid: currentUser?.uid, dirty: false });
   sessionStorage.setItem('lexis:sync-restored', '1');
-  location.hash = progress.onboardingComplete ? '#study' : '';
+  // replaceState, not location.hash: a hash change ran the router with the old
+  // (empty) progress before the reload, which sent #study to #onboarding, and
+  // the app reopened on the goal question even with the account restored.
+  history.replaceState(null, '', progress.onboardingComplete ? '#study' : '#onboarding');
   location.reload();
 }
 
@@ -221,6 +224,11 @@ export const CloudSync = {
   },
 
   info: getInfo,
+
+  /** Signed in now, or on this device before (the Firebase session comes back async). */
+  hasAccount() {
+    return !!(currentUser || readMeta().uid);
+  },
 
   onChange(fn) {
     listeners.add(fn);
