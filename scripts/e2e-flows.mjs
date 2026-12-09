@@ -841,12 +841,12 @@ await goHash('#story?id=london-7', 'capítulo bloqueado por link');
 if (await page.$('.story-line')) fail('capítulo bloqueado abriu pelo link');
 const active = await page.$eval('.tab-item.active', el => el.dataset.tab).catch(() => null);
 if (active !== 'practice-hub') fail(`aba ativa no Story Mode: ${active}`);
-// Five tabs fit with the largest font.
+// Six tabs fit with the largest font.
 await page.evaluate(() => { document.documentElement.dataset.fontSize = 'xlarge'; });
 await page.waitForTimeout(200);
 {
   const overflow = await page.$$eval('.tab-label', els => els.some(e => e.scrollWidth > e.clientWidth + 1));
-  if (overflow) fail('rótulos das 5 abas cortados com fonte grande');
+  if (overflow) fail('rótulos das 6 abas cortados com fonte grande');
   if (shotsDir) await page.screenshot({ path: join(shotsDir, 'abas-fonte-grande.png') });
 }
 

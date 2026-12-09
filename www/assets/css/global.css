@@ -365,7 +365,10 @@ textarea::placeholder {
 .tab-label {
   position: relative;
   font-family: var(--font-heading);
-  font-size: 0.6875rem; /* 6 abas cabem em 320px sem cortar "Progresso" */
+  /* 6 abas: o rótulo acompanha a largura da tela para "Progresso" caber
+     de 320px em diante, mesmo com a fonte grande do Perfil. */
+  font-size: min(0.6875rem, 3.05vw);
+  letter-spacing: -0.01em;
   font-weight: var(--font-weight-medium, 500);
   line-height: 1.2;
   margin-top: 6px;
