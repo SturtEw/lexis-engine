@@ -26,7 +26,7 @@ const CARD_XP = 10;
 function header(title, subtitle) {
   return `
     <header class="analytics-header">
-      <button class="btn btn-ghost btn-sm" id="rev-back">← Estudar</button>
+      <button class="btn btn-ghost btn-sm" id="rev-back">← Praticar</button>
       <h1 class="analytics-title">${title}</h1>
       ${subtitle ? `<p class="analytics-subtitle">${subtitle}</p>` : ''}
     </header>`;
@@ -76,7 +76,7 @@ export async function renderReviews(container, params = {}) {
     ? recurringItems(snap.srs).filter(valid).sort((a, b) => b.ko - a.ko).slice(0, SESSION_SIZE)
     : sessionQueue(snap.srs, today, { filter: valid });
 
-  const goBack = () => { location.hash = '#study'; };
+  const goBack = () => { location.hash = '#practice-hub'; };
 
   if (recurringMode) {
     container.innerHTML = `

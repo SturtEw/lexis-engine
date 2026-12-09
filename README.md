@@ -11,7 +11,8 @@ O APK leva o app inteiro dentro dele, então funciona sem internet.
 
 ## Estrutura
 
-- `www/`: o app (HTML, CSS, JS, currículo em `www/assets/data/curriculum.json`).
+- `www/`: o app (HTML, CSS, JS, currículo em `www/assets/data/curriculum.json` Story Mode em `www/assets/data/stories.json` e aba Falar em `www/assets/data/speaking.json`, gerado de `content/speaking/`).
+- `content/`: fonte do conteúdo (níveis, leituras e histórias em `content/stories/`). `npm run build:curriculum` gera os JSON de `www/assets/data/`.
 - `android/`: projeto Android gerado pelo [Capacitor](https://capacitorjs.com), que empacota `www/` num app nativo.
 - `assets/`: imagens de origem dos ícones do Android.
 - `.github/workflows/android.yml`: a cada push na `main`, gera o APK assinado e publica em Releases.
@@ -22,8 +23,9 @@ O APK leva o app inteiro dentro dele, então funciona sem internet.
 A organização muda aos poucos, fase a fase: código novo já nasce no lugar certo.
 
 - `core/`: estado, armazenamento e migrações do progresso salvo (`migrations.js`), rotas, tema, acessibilidade, nuvem e o diário de aprendizagem (`events.js`: todo acerto, lição e prova vira um evento `lexis:learned`).
-- `services/`: regras sem tela, testadas em Node por `npm run check` (`scripts/check-services.mjs`): perfil e objetivo, estatísticas, XP e metas, conquistas, revisões espaçadas (`srs.js`: 1, 3, 7, 15, 30, 60 dias), erros por tópico (`mistakes.js`, `topics.js`).
-- `pages/`: telas novas (Dashboard, Conquistas, Revisões Pendentes).
+- `services/`: regras sem tela, testadas em Node por `npm run check` (`scripts/check-services.mjs`): perfil e objetivo, estatísticas, XP e metas, conquistas, revisões espaçadas (`srs.js`: 1, 3, 7, 15, 30, 60 dias), erros por tópico (`mistakes.js`, `topics.js`), teste de nivelamento adaptativo (`placement.js`: 15 a 20 questões, nota por faixa, nunca rebaixa) capítulos do Story Mode (`story.js`), comparação de fala palavra por palavra (`speech-match.js`) e progresso de fala, XP e diagnóstico oral (`speaking.js`).
+- `pages/`: telas novas (Dashboard, Conquistas, aba Praticar, Revisões Pendentes, Story Mode, aba Falar).
+- Aba Falar: microfone pelo plugin `@capacitor-community/speech-recognition` no APK (permissão RECORD_AUDIO) e Web Speech API no site; sem reconhecimento, autoavaliação. Teste: `npm run e2e:speak` (microfone simulado, também roda no fim de `npm run e2e:flows`).
 - `components/`: peças de tela reaproveitadas.
 - `features/`: telas e motores mais antigos; vão migrando para `pages/` e `services/`.
 

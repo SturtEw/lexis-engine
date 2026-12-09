@@ -14,6 +14,8 @@ import { defaultGamification } from '../services/gamification.js';
 import { defaultA11y } from './a11y.js';
 import { defaultSrs } from '../services/srs.js';
 import { defaultMistakes } from '../services/mistakes.js';
+import { defaultStory } from '../services/story.js';
+import { defaultSpeaking } from '../services/speaking.js';
 
 export const SCHEMA_VERSION = 3;
 
@@ -42,7 +44,9 @@ export function defaultState() {
     stats: defaultStats(),
     gamification: defaultGamification(),
     srs: defaultSrs(),
-    mistakes: defaultMistakes()
+    mistakes: defaultMistakes(),
+    story: defaultStory(),
+    speaking: defaultSpeaking()
   };
 }
 

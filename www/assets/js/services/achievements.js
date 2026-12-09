@@ -2,7 +2,8 @@
  * CEW English - Achievement catalog.
  * Each achievement reads one number from the context and unlocks at `goal`.
  * Context (built by services/learning.js):
- *   { stats, gam, words, advancedWords, streakBest, xpLevel, cefr, weeksGoalMet }
+ *   { stats, gam, words, advancedWords, streakBest, xpLevel, cefr, weeksGoalMet,
+ *     storyDone, reviewsDone, speechOk, phoneticPoints }
  * A new achievement = one entry here. No DOM: tested in Node.
  */
 
@@ -11,6 +12,8 @@ export const CATEGORIES = {
   grammar: 'Gramática',
   listening: 'Listening',
   habit: 'Consistência',
+  practice: 'Prática',
+  speaking: 'Fala',
   levels: 'Níveis'
 };
 
@@ -51,6 +54,11 @@ export const ACHIEVEMENTS = [
   { id: 'run-10', cat: 'grammar', rarity: 'rare', icon: '🎯', title: 'Mira certeira', desc: 'Acerte 10 exercícios seguidos.', goal: 10, metric: c => c.stats?.bestRun || 0 },
   { id: 'run-25', cat: 'grammar', rarity: 'epic', icon: '🏹', title: 'Imbatível', desc: 'Acerte 25 exercícios seguidos.', goal: 25, metric: c => c.stats?.bestRun || 0 },
 
+  // Fala (aba Falar)
+  { id: 'speech-1', cat: 'speaking', rarity: 'common', icon: '🎙️', title: 'Primeira fala', desc: 'Fale uma frase em inglês e acerte.', goal: 1, metric: c => c.speechOk || 0 },
+  { id: 'speech-50', cat: 'speaking', rarity: 'rare', icon: '🗣️', title: 'Voz ativa', desc: 'Acerte 50 treinos de fala.', goal: 50, metric: c => c.speechOk || 0 },
+  { id: 'phonetics-all', cat: 'speaking', rarity: 'epic', icon: '👄', title: 'Sotaque afiado', desc: 'Acerte frases de todos os 8 sons do Guia Fonético.', goal: 8, metric: c => c.phoneticPoints || 0 },
+
   // Listening
   { id: 'listen-10', cat: 'listening', rarity: 'common', icon: '🎧', title: 'Ouvido atento', desc: 'Acerte 10 exercícios de escuta.', goal: 10, metric: listenCorrect },
   { id: 'listen-50', cat: 'listening', rarity: 'rare', icon: '🔊', title: 'Ouvido treinado', desc: 'Acerte 50 exercícios de escuta.', goal: 50, metric: listenCorrect },
@@ -65,6 +73,12 @@ export const ACHIEVEMENTS = [
   { id: 'week-goal', cat: 'habit', rarity: 'rare', icon: '📅', title: 'Semana completa', desc: 'Cumpra a meta semanal (5 dias com a meta diária).', goal: 1, metric: c => c.weeksGoalMet },
   { id: 'hours-10', cat: 'habit', rarity: 'epic', icon: '⏱️', title: '10 horas de estudo', desc: 'Some 10 horas estudando no app.', goal: 600, metric: c => Math.floor((c.stats?.studySeconds || 0) / 60) },
   { id: 'answers-500', cat: 'habit', rarity: 'rare', icon: '✍️', title: '500 exercícios', desc: 'Responda 500 exercícios.', goal: 500, metric: c => c.stats?.answers || 0 },
+
+  // Prática (Story Mode, revisões)
+  { id: 'story-1', cat: 'practice', rarity: 'common', icon: '📖', title: 'Era uma vez', desc: 'Conclua seu primeiro capítulo do Story Mode.', goal: 1, metric: c => c.storyDone || 0 },
+  { id: 'story-6', cat: 'practice', rarity: 'rare', icon: '🗺️', title: 'Meio caminho', desc: 'Conclua 6 capítulos do Story Mode.', goal: 6, metric: c => c.storyDone || 0 },
+  { id: 'story-12', cat: 'practice', rarity: 'epic', icon: '🇬🇧', title: 'Londres conquistada', desc: 'Conclua os 12 capítulos de "Uma brasileira em Londres".', goal: 12, metric: c => c.storyDone || 0 },
+  { id: 'reviews-100', cat: 'practice', rarity: 'rare', icon: '🔁', title: 'Memória afiada', desc: 'Faça 100 revisões.', goal: 100, metric: c => c.reviewsDone || 0 },
 
   // Níveis
   { id: 'xp-level-5', cat: 'levels', rarity: 'rare', icon: '⭐', title: 'Nível 5', desc: 'Chegue ao nível 5 de XP.', goal: 5, metric: c => c.xpLevel },

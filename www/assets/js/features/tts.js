@@ -11,6 +11,7 @@ import { state } from '../core/state.js';
 
 let availableVoices = [];
 let preferredVoice = null;
+let britishVoice = null;
 
 const LANG = 'en-US';
 
@@ -62,6 +63,28 @@ export class TTS {
       en.find(v => norm(v) === 'en-US') ||
       en.find(v => /Google|Microsoft|Apple/.test(v.name)) ||
       en[0] || null;
+    britishVoice =
+      en.find(v => norm(v) === 'en-GB' && /Google|Microsoft|Apple|Daniel|Kate|Serena/.test(v.name)) ||
+      en.find(v => norm(v) === 'en-GB') || null;
+  }
+
+  /**
+   * Accents this device can speak (Falar tab: en-US / en-GB toggle).
+   * In the app the Android engine is asked; in the browser, the voice list.
+   */
+  static async accents() {
+    const native = nativePlugin();
+    if (native) {
+      const out = ['en-US'];
+      try {
+        const r = await native.isLanguageSupported({ lang: 'en-GB' });
+        if (r?.supported) out.push('en-GB');
+      } catch { /* old engines: US only */ }
+      return out;
+    }
+    if (!hasWebSpeech()) return [];
+    if (!availableVoices.length) this.loadVoices();
+    return britishVoice ? ['en-US', 'en-GB'] : ['en-US'];
   }
 
   /**
@@ -114,7 +137,8 @@ export class TTS {
       utterance.rate = rate;
       utterance.pitch = options.pitch || 1;
       utterance.volume = options.volume || 1;
-      if (preferredVoice) utterance.voice = preferredVoice;
+      const voice = utterance.lang === 'en-GB' ? (britishVoice || preferredVoice) : preferredVoice;
+      if (voice) utterance.voice = voice;
       utterance.onend = () => resolve();
       utterance.onerror = (e) => {
         // "interrupted"/"canceled": o aluno tocou em outro áudio, não é erro

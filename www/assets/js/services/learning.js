@@ -17,6 +17,8 @@ import { evaluateAchievements, newlyUnlocked, RARITY } from './achievements.js';
 import { defaultProfile } from './profile.js';
 import { defaultSrs, addItems, review, recordMistake, chunkItem, exerciseItem, srsSummary, recurringItems } from './srs.js';
 import { defaultMistakes, applyAnswer, weakTopics } from './mistakes.js';
+import { defaultStory, completeChapter } from './story.js';
+import { defaultSpeaking, applyAttempt, applyXpBalance } from './speaking.js';
 
 let started = false;
 
@@ -24,6 +26,8 @@ const getStats = () => ({ ...defaultStats(), ...(state.get('stats') || {}) });
 const getGam = () => ({ ...defaultGamification(), ...(state.get('gamification') || {}) });
 const getSrs = () => ({ ...defaultSrs(), ...(state.get('srs') || {}) });
 const getMistakes = () => ({ ...defaultMistakes(), ...(state.get('mistakes') || {}) });
+const getStory = () => ({ ...defaultStory(), ...(state.get('story') || {}) });
+const getSpeaking = () => ({ ...defaultSpeaking(), ...(state.get('speaking') || {}) });
 const getProfile = () => ({ ...defaultProfile(state.get('user')), ...(state.get('profile') || {}) });
 
 function lessonCounts() {
@@ -56,7 +60,11 @@ export function learningSnapshot() {
     advancedWords: chunks.filter(c => c.level === 'C1' || c.level === 'C2').length,
     streakBest: Math.max(gam.bestStreak || 0, streak),
     xpLevel: xp.level,
-    weeksGoalMet: weeksGoalMet(stats, profile.dailyMinutes)
+    weeksGoalMet: weeksGoalMet(stats, profile.dailyMinutes),
+    storyDone: Object.keys(getStory().done || {}).length,
+    reviewsDone: Object.values(state.get('srs')?.items || {}).reduce((n, i) => n + (i.reps || 0), 0),
+    speechOk: getSpeaking().total?.ok || 0,
+    phoneticPoints: Object.values(getSpeaking().points || {}).filter(p => p.ok > 0).length
   };
   const achievements = evaluateAchievements(ctx, gam.achievements || {});
   return {
@@ -123,6 +131,18 @@ function trackReviews(ev) {
     if (items.length) state.set('srs', addItems(getSrs(), items, today));
     return;
   }
+  if (ev.type === 'story-chapter' && ev.id) {
+    state.set('story', completeChapter(getStory(), ev.id, today));
+    const items = (ev.vocab || []).filter(c => c?.phrase).map(c => chunkItem(c, { level: ev.level || null, topic: ev.topic || null }));
+    if (items.length) state.set('srs', addItems(getSrs(), items, today));
+    return;
+  }
+  if (ev.type === 'speech') {
+    // Falar tab: history, difficult words and the XP balance (-20 never below 0).
+    state.set('speaking', applyAttempt(getSpeaking(), { ...ev, ok: !!ev.correct }));
+    if (ev.xp) state.set('xp', applyXpBalance(state.get('xp'), ev.xp));
+    return;
+  }
   if (ev.type === 'review' && ev.id) {
     state.set('srs', review(getSrs(), ev.id, !!ev.correct, today));
     return;
@@ -165,7 +185,7 @@ function handle(ev) {
 
   try { trackReviews(ev); } catch (e) { console.warn('Revisões:', e); }
 
-  if ((ev.type === 'answer' || ev.type === 'review') && ev.xp > 0) {
+  if (ev.type !== 'lesson-start' && ev.xp > 0) {
     const before = levelInfo(getGam().xpEarned).level;
     const gam = addXp(getGam(), ev.xp);
     state.set('gamification', gam);
@@ -176,7 +196,7 @@ function handle(ev) {
   }
 
   // Any answer counts as a study day (before, only right answers did).
-  if (ev.type === 'answer' || ev.type === 'review') Progression.updateStreak();
+  if (['answer', 'review', 'story-chapter', 'speech'].includes(ev.type)) Progression.updateStreak();
   const streak = state.get('streak') || 0;
   const gam = getGam();
   if (streak > (gam.bestStreak || 0)) state.set('gamification', { ...gam, bestStreak: streak });

@@ -9,12 +9,14 @@
     "e2e": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-questions.mjs",
     "e2e:cloud": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-cloud.mjs",
     "deploy:rules": "firebase deploy --only firestore:rules",
-    "e2e:flows": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-flows.mjs",
+    "e2e:flows": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-flows.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-speak.mjs",
     "build:curriculum": "node scripts/build-curriculum.mjs",
     "e2e:audio": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-audio.mjs",
-    "e2e:no-listening": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-questions.mjs --skip-listening"
+    "e2e:no-listening": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-questions.mjs --skip-listening",
+    "e2e:speak": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/e2e-speak.mjs"
   },
   "dependencies": {
+    "@capacitor-community/speech-recognition": "^8.0.0",
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/android": "^9.1.0",
     "@capacitor/app": "^9.0.2",

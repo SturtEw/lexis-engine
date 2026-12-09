@@ -7,12 +7,18 @@ import { state, computed } from '../core/state.js';
 import { Progression } from './progression.js';
 import { CATEGORIES, canonicalCategory, categoryLabel, categoryInfo } from './diagnostics.js';
 import { dashboardHTML, afterDashboard } from '../pages/dashboard.js';
+import { speakingInsights } from '../services/speaking.js';
+import { loadContent } from '../core/content.js';
+import { escapeHtml } from './question-kit.js';
 
 let chartInstances = {};
 
 export async function renderAnalytics(container, params) {
   const telemetry = Progression.getTelemetry();
   const dashboard = await dashboardHTML();
+  const speakingData = await loadContent('speaking', null);
+  const phonTitles = Object.fromEntries((speakingData?.phonetics || []).map(p => [p.id, p.title]));
+  const speech = speakingInsights(state.get('speaking'), phonTitles);
   if (location.hash.split('?')[0] !== '#analytics') return; // left the tab while loading
 
   container.innerHTML = `
@@ -53,7 +59,7 @@ export async function renderAnalytics(container, params) {
           Pontos Fortes
         </h2>
         <div class="strengths-grid" id="strengths-grid">
-          ${renderStrengths(telemetry.strengths)}
+          ${renderStrengths(telemetry.strengths, speech.strengths)}
         </div>
       </section>
 
@@ -64,7 +70,7 @@ export async function renderAnalytics(container, params) {
           Gargalos / Pontos Fracos
         </h2>
         <div class="weaknesses-grid" id="weaknesses-grid">
-          ${renderWeaknesses(telemetry.weaknesses)}
+          ${renderWeaknesses(telemetry.weaknesses, speech.weaknesses)}
         </div>
       </section>
 
@@ -142,7 +148,42 @@ function formatEngineStatus(status) {
   return map[status] || status;
 }
 
-function renderStrengths(strengths) {
+const SPEECH_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>';
+
+/** Fonética & Dicção / Conversação & Escuta (aba Falar) as strength cards. */
+function speechStrengthCards(list = []) {
+  return list.map(s => `
+    <article class="strength-card speech-insight">
+      <div class="strength-icon">${SPEECH_ICON}</div>
+      <div class="strength-content">
+        <h3 class="strength-title">${s.label}</h3>
+        <p class="strength-desc">${s.accuracy}% das frases saíram claras em ${s.total} treinos de fala.</p>
+        <span class="strength-stat">${s.accuracy}% de clareza</span>
+      </div>
+    </article>`).join('');
+}
+
+/** Speech bottlenecks: difficult words with "Treinar Pronúncia Deste Item". */
+function speechWeaknessCards(list = []) {
+  return list.map(w => `
+    <article class="weakness-card speech-insight">
+      <div class="weakness-icon">${SPEECH_ICON}</div>
+      <div class="weakness-content">
+        <h3 class="weakness-title">${w.label}</h3>
+        <p class="weakness-desc">${w.misses} de ${w.total} treinos de fala não saíram claros (${w.accuracy}% de clareza).</p>
+        ${w.words.length ? `<ul class="speech-trouble">${w.words.map(x => `
+          <li><span lang="en"><strong>${escapeHtml(x.word)}</strong> <small>${x.miss}× não captada</small></span>
+            <a class="btn btn-ghost btn-sm" href="#speak?mode=drill&word=${encodeURIComponent(x.word)}&cat=${w.cat}&from=analytics">Treinar Pronúncia Deste Item</a></li>`).join('')}</ul>` : ''}
+        ${w.points.length ? `<ul class="speech-trouble">${w.points.map(p => `
+          <li><span>Padrão: <strong>${escapeHtml(p.title)}</strong> <small>${p.accuracy}%</small></span>
+            <a class="btn btn-ghost btn-sm" href="#speak?mode=phonetics&id=${encodeURIComponent(p.id)}">Treinar este som</a></li>`).join('')}</ul>` : ''}
+        ${!w.words.length && !w.points.length ? `<a class="btn btn-ghost btn-sm" href="#speak?mode=${w.cat === 'oral' ? 'roleplay' : 'repeat'}">Treinar</a>` : ''}
+      </div>
+    </article>`).join('');
+}
+
+function renderStrengths(strengths, speech = []) {
+  if (speech.length) return (strengths?.length ? renderStrengths(strengths) : '') + speechStrengthCards(speech);
   if (!strengths || strengths.length === 0) {
     return `
       <div class="empty-state" style="padding: var(--space-6);">
@@ -170,7 +211,11 @@ function renderStrengths(strengths) {
   `).join('');
 }
 
-function renderWeaknesses(weaknesses) {
+function renderWeaknesses(weaknesses, speech = []) {
+  if (speech.length) {
+    const base = weaknesses?.length ? renderWeaknesses(weaknesses) : '';
+    return base + speechWeaknessCards(speech);
+  }
   if (!weaknesses || weaknesses.length === 0) {
     return `
       <div class="empty-state" style="padding: var(--space-6);">
