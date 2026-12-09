@@ -118,7 +118,7 @@ function englishOf(ex) {
   }
 }
 // Levels already rewritten in the step format: every lesson needs its scene.
-const STEP_LEVELS = ['A1'];
+const STEP_LEVELS = ['A1', 'A2'];
 let stepLessons = 0;
 for (const [domainId, domain] of Object.entries(curriculum.domains || {})) {
   for (const [level, data] of Object.entries(domain.core || {})) {
