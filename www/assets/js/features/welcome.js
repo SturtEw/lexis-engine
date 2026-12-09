@@ -15,7 +15,8 @@ function escapeHtml(v) {
 
 function goOn() {
   state.set('welcomeSeen', true);
-  router.navigate('onboarding');
+  // Students who already use the app (no account yet) go back to studying.
+  router.navigate(state.get('onboardingComplete') ? 'study' : 'onboarding');
 }
 
 export function renderWelcome(container) {
@@ -54,17 +55,18 @@ export function renderWelcome(container) {
 }
 
 /**
- * Router guard: before the first questions (onboarding and placement) the
- * student sees the login screen once, unless they already have an account.
+ * Router guard: the login screen comes first, once, for anyone without an
+ * account on this device (app and site alike): new students before the
+ * questions, and students who already study without an account the next time
+ * they open the app. "Continuar sem conta" or signing in never shows it again.
  */
 export async function welcomeGuard(to) {
   const done = state.get('onboardingComplete');
-  // A student who already did the questions (or got them back from the cloud)
-  // never sees the login screen or the goal question again.
-  if ((to.route === 'welcome' || to.route === 'onboarding') && done) return { redirect: 'study' };
-  if (!done && (to.route === 'onboarding' || to.route === 'placement')
-      && !state.get('welcomeSeen') && !CloudSync.hasAccount()) {
-    return { redirect: 'welcome' };
-  }
+  const askLogin = !state.get('welcomeSeen') && !CloudSync.hasAccount();
+  if (to.route === 'welcome') return askLogin || !done ? true : { redirect: 'study' };
+  if (askLogin) return { redirect: 'welcome' };
+  // Someone who already did the questions (or got them back from the cloud)
+  // never sees the goal question again.
+  if (to.route === 'onboarding' && done) return { redirect: 'study' };
   return true;
 }

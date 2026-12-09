@@ -48,7 +48,7 @@ async function scenario(name, initScript, check) {
   await page.evaluate((s) => {
     localStorage.clear();
     localStorage.setItem('lexis:v1', JSON.stringify({
-      _version: 1, onboardingComplete: true, theme: 'dark',
+      _version: 1, onboardingComplete: true, welcomeSeen: true, theme: 'dark',
       user: { name: 'Teste', domainId: 'tech', interactionMode: 'speaking' },
       level: s.level, module: s.module, lesson: s.lesson
     }));

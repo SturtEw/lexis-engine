@@ -14,6 +14,8 @@
  * então o app abre normalmente mesmo sem internet.
  */
 
+import { Storage } from './storage.js';
+
 const FIREBASE_CONFIG = {
   apiKey: 'AIzaSyD_SgraeROq1qMVeJ_6J-fJjFvYunUjyuo',
   authDomain: 'cew-english.firebaseapp.com',
@@ -25,6 +27,8 @@ const FIREBASE_CONFIG = {
 const STORAGE_KEY = 'lexis:v1';
 const META_KEY = 'lexis:sync';
 const PUSH_DELAY_MS = 2500;
+// After an answer: upload almost at once (a few answers in a row still go together).
+const URGENT_PUSH_DELAY_MS = 800;
 const VENDOR = '../../vendor/firebase/';
 
 let sdk = null;
@@ -142,11 +146,17 @@ async function pushNow() {
   }
 }
 
-function schedulePush() {
+function schedulePush(e) {
   if (!currentUser) return;
   writeMeta({ dirty: true });
   clearTimeout(pushTimer);
-  pushTimer = setTimeout(pushNow, PUSH_DELAY_MS);
+  pushTimer = setTimeout(pushNow, e?.detail?.urgent ? URGENT_PUSH_DELAY_MS : PUSH_DELAY_MS);
+}
+
+/** App going to the background or closing: upload what is waiting. */
+function pushPending() {
+  Storage.flush();
+  if (currentUser && (pushTimer || readMeta().dirty)) pushNow();
 }
 
 /** Session restored on app start: newest copy wins. */
@@ -202,8 +212,11 @@ export const CloudSync = {
     window.addEventListener('lexis:saved', schedulePush);
     window.addEventListener('online', () => { if (currentUser && readMeta().dirty) pushNow(); });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && pushTimer) pushNow();
+      if (document.visibilityState === 'hidden') pushPending();
     });
+    window.addEventListener('pagehide', pushPending);
+    // Capacitor (APK): the app went to the background.
+    document.addEventListener('pause', pushPending);
     try {
       await loadSdk();
       sdk.authFns.onAuthStateChanged(sdk.auth, async (user) => {

@@ -220,6 +220,8 @@ function showContextStep() {
   setStep(0, 'context');
   const ctx = document.getElementById('lesson-context');
   ctx.classList.remove('is-collapsed', 'is-peek');
+  ensureContextToggle(ctx);
+  syncContextToggle(ctx);
   const box = document.getElementById('exercise-container');
   box.innerHTML = `
     <div class="step-start">
@@ -234,18 +236,42 @@ function showContextStep() {
 
 function collapseContext() {
   const ctx = document.getElementById('lesson-context');
-  if (!ctx || ctx.classList.contains('is-collapsed')) return;
+  if (!ctx) return;
+  ensureContextToggle(ctx);
+  if (ctx.classList.contains('is-collapsed')) return;
   ctx.classList.add('is-collapsed');
-  // Reabrir com um toque no título.
+  ctx.classList.remove('is-peek');
+  syncContextToggle(ctx);
+}
+
+/** Contexto Real visível por inteiro (passo 1 ou "Reler" aberto)? */
+function contextShown(ctx) {
+  return !ctx.classList.contains('is-collapsed') || ctx.classList.contains('is-peek');
+}
+
+function syncContextToggle(ctx) {
+  const btn = ctx.querySelector('.context-reopen');
+  if (!btn) return;
+  const shown = contextShown(ctx);
+  btn.setAttribute('aria-expanded', String(shown));
+  btn.textContent = shown ? 'Ocultar' : 'Reler';
+}
+
+/** Botão Ocultar/Reler no título do Contexto Real, desde o passo 1. */
+function ensureContextToggle(ctx) {
   const head = ctx.querySelector('.lesson-section-title');
-  if (head && !head.querySelector('.context-reopen')) {
-    head.insertAdjacentHTML('beforeend', '<button type="button" class="context-reopen" aria-expanded="false">Reler</button>');
-    head.querySelector('.context-reopen').addEventListener('click', (e) => {
-      const open = ctx.classList.toggle('is-peek');
-      e.currentTarget.setAttribute('aria-expanded', String(open));
-      e.currentTarget.textContent = open ? 'Esconder' : 'Reler';
-    });
-  }
+  if (!head || head.querySelector('.context-reopen')) return;
+  head.insertAdjacentHTML('beforeend', '<button type="button" class="context-reopen" aria-controls="lesson-context"></button>');
+  head.querySelector('.context-reopen').addEventListener('click', () => {
+    if (contextShown(ctx)) {
+      ctx.classList.add('is-collapsed');
+      ctx.classList.remove('is-peek');
+    } else {
+      ctx.classList.add('is-peek');
+    }
+    syncContextToggle(ctx);
+  });
+  syncContextToggle(ctx);
 }
 
 // ---------- Etapas ----------

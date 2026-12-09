@@ -57,7 +57,7 @@ const statusText = (page) => page.textContent('#account-section .account-status'
 // ---------- Aparelho A: cria conta e sobe o progresso ----------
 console.log('Aparelho A: criar conta');
 const A = await device('A', {
-  onboardingComplete: true, theme: 'light',
+  onboardingComplete: true, welcomeSeen: true, theme: 'light',
   user: { name: 'Teste', domainId: 'tech', interactionMode: 'speaking' },
   level: 'B1', module: 0, lesson: 0, xp: 500
 });

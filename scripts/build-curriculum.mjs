@@ -34,6 +34,8 @@ export const DOMAINS = {
 };
 
 /** Core scene: one scene for all areas, or { default, tech, ... } per area. */
+import { withTr } from './translations.mjs';
+
 function pickScene(sc, id) {
   if (!sc) return null;
   if (Array.isArray(sc.lines)) return sc;
@@ -53,7 +55,7 @@ export async function buildCurriculum() {
     const readings = existsSync(readingFile) ? (await import(pathToFileURL(readingFile))).default : [];
     if (readings.length && readings.length !== src.modules.length) throw new Error(`readings/${level}.mjs: ${readings.length} leituras para ${src.modules.length} módulos`);
     for (const id of Object.keys(DOMAINS)) {
-      const tag = (list, code) => (list || []).map(ex => ({ ...ex, topic: code }));
+      const tag = (list, code, scene, chunks) => withTr((list || []).map(ex => ({ ...ex, topic: code })), { lines: scene?.lines || [], chunks });
       const modules = src.modules.map((m, mi) => {
         const p = m.practice?.[id];
         if (!p) throw new Error(`${level} ${m.code}: falta prática para ${id}`);
@@ -72,7 +74,7 @@ export async function buildCurriculum() {
               ...(coreScene ? { scene: coreScene } : {}),
               contrast: m.core.contrast,
               chunks: m.core.chunks,
-              exercises: tag([...m.core.exercises, ...coreExtra], m.code)
+              exercises: tag([...m.core.exercises, ...coreExtra], m.code, coreScene, m.core.chunks)
             },
             {
               id: 1,
@@ -81,7 +83,7 @@ export async function buildCurriculum() {
               ...(p.scene ? { scene: p.scene } : {}),
               contrast: p.contrast || m.recap,
               chunks: p.chunks,
-              exercises: tag(p.exercises, m.code)
+              exercises: tag(p.exercises, m.code, p.scene, p.chunks)
             },
             ...(readings[mi] ? [{
               id: 2,
@@ -90,12 +92,15 @@ export async function buildCurriculum() {
               ...(readings[mi].scene ? { scene: readings[mi].scene } : {}),
               contrast: readings[mi].contrast,
               chunks: readings[mi].chunks,
-              exercises: tag(readings[mi].exercises, m.code)
+              exercises: tag(readings[mi].exercises, m.code, readings[mi].scene, readings[mi].chunks)
             }] : [])
           ]
         };
       });
-      const exam = { passScore: src.exam.passScore, questions: [...src.exam.questions, ...(src.exam.extra?.[id] || [])] };
+      // Exam: the hint may come from any dialogue or chunk of the level.
+      const levelLessons = modules.flatMap(m => m.lessons);
+      const examCtx = { lines: levelLessons.flatMap(l => l.scene?.lines || []), chunks: levelLessons.flatMap(l => l.chunks || []), minScore: 2 };
+      const exam = { passScore: src.exam.passScore, questions: withTr([...src.exam.questions, ...(src.exam.extra?.[id] || [])], examCtx) };
       out.domains[id].core[level] = { title: src.title, modules, exam };
     }
   }

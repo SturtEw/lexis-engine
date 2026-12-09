@@ -82,7 +82,7 @@ async function boot(stateOverrides, hash) {
   await page.evaluate((s) => {
     localStorage.clear();
     localStorage.setItem('lexis:v1', JSON.stringify({
-      _version: 1, onboardingComplete: true, theme: 'light',
+      _version: 1, onboardingComplete: true, welcomeSeen: true, theme: 'light',
       user: { name: 'Teste', domainId: 'tech', interactionMode: 'speaking' },
       level: 'A1', module: 0, lesson: 0, ...s
     }));

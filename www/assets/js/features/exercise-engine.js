@@ -8,6 +8,7 @@ import { state } from '../core/state.js';
 import { Progression } from './progression.js';
 import { emitLearned } from '../core/events.js';
 import { cleanQuestion } from '../services/srs.js';
+import { translationFor } from './translation-lookup.js';
 import { applyQuestionPrefs, renderQuestion, bindQuestion, isCorrect, isValidQuestion, validateQuestion, questionTitle, formatExpected, escapeHtml } from './question-kit.js';
 
 let currentExercise = null;
@@ -29,7 +30,8 @@ export class ExerciseEngine {
     exerciseStartTime = Date.now();
     isFirstTry = options.firstTry !== false;
     const sheet = !!options.sheet;
-    const translation = exerciseData.tr ? translationToggleHTML(exerciseData.tr, 'ex-tr') : '';
+    const pt = translationFor(exerciseData);
+    const translation = pt ? translationToggleHTML(pt, 'ex-tr') : '';
     const feedbackHTML = sheet
       ? `<div class="lesson-sheet" id="lesson-sheet" aria-live="polite">
           <div class="lesson-sheet-inner">
