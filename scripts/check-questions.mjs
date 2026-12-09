@@ -16,7 +16,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'www');
 const kit = await import(pathToFileURL(join(root, 'assets/js/features/question-kit.js')));
 const { QUESTION_BANK } = await import(pathToFileURL(join(root, 'assets/js/features/question-bank.js')));
 const { CATEGORY_CODES } = await import(pathToFileURL(join(root, 'assets/js/features/diagnostics.js')));
-const { buildCurriculum, DOMAINS } = await import(pathToFileURL(join(root, '..', 'scripts/build-curriculum.mjs')));
+const { buildCurriculum, buildStories, buildSpeaking, DOMAINS } = await import(pathToFileURL(join(root, '..', 'scripts/build-curriculum.mjs')));
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 const problems = [];
@@ -75,6 +75,53 @@ for (const [domainId, domain] of Object.entries(curriculum.domains || {})) {
       levelData?.exam?.questions?.forEach((q, qi) => check(q, `curriculum ${domainId}/${mode}/${level} prova questão ${qi + 1}`));
     }
   }
+}
+
+// Story Mode: every challenge question works, chapters are complete and the
+// JSON is built from content/stories.
+const storiesFile = join(root, 'assets/data/stories.json');
+const stories = JSON.parse(readFileSync(storiesFile, 'utf8'));
+if (JSON.stringify(await buildStories()) !== JSON.stringify(stories)) {
+  problems.push('stories.json desatualizado: rode node scripts/build-curriculum.mjs');
+}
+stories.stories.forEach(story => story.chapters.forEach(c => {
+  const where = `história ${story.id} capítulo ${c.id}`;
+  if (!LEVELS.includes(c.level)) problems.push(`${where}: nível ${c.level}`);
+  if (!c.title || !c.summary || !c.grammar?.title || !c.grammar?.note) problems.push(`${where}: falta título, resumo ou gramática`);
+  if ((c.scene || []).length < 4 || c.scene.some(l => l.length !== 3 || l.some(x => typeof x !== 'string' || !x.trim()))) problems.push(`${where}: cena precisa de 4+ falas [quem, inglês, português]`);
+  if ((c.vocab || []).length < 2 || c.vocab.some(v => !v.phrase || !v.meaning)) problems.push(`${where}: vocabulário incompleto`);
+  if ((c.challenge || []).length < 3) problems.push(`${where}: desafio com menos de 3 questões`);
+  c.challenge?.forEach((q, i) => check(q, `${where} questão ${i + 1}`));
+}));
+
+// Falar / Fonética: speaking.json built from content/speaking; every
+// suggested roleplay answer fits its own keywords, phonetic phrases contain
+// their focus words.
+{
+  const { evaluateFree, normalizeTokens } = await import(pathToFileURL(join(root, 'assets/js/services/speech-match.js')));
+  const speakingFile = join(root, 'assets/data/speaking.json');
+  const speaking = JSON.parse(readFileSync(speakingFile, 'utf8'));
+  if (JSON.stringify(await buildSpeaking()) !== JSON.stringify(speaking)) problems.push('speaking.json desatualizado: rode node scripts/build-curriculum.mjs');
+  const words = (t) => new Set(normalizeTokens(t));
+  speaking.roleplays.forEach(r => {
+    if (r.turns.length < 3) problems.push(`roleplay ${r.id}: menos de 3 turnos`);
+    r.turns.forEach((t, i) => {
+      if (t.replies.map(x => x.kind).join() !== 'simple,natural,idiomatic') problems.push(`roleplay ${r.id} turno ${i + 1}: respostas devem ser simples, natural, idiomática`);
+      t.replies.forEach(x => {
+        if (!x.en || !x.pt) problems.push(`roleplay ${r.id} turno ${i + 1}: resposta sem texto ou tradução`);
+        if (!evaluateFree(x.en, t.keywords, { need: t.need, minWords: 1 }).ok) problems.push(`roleplay ${r.id} turno ${i + 1}: a sugestão "${x.en}" não passa nas palavras-chave`);
+      });
+    });
+  });
+  if (speaking.phonetics.length < 8) problems.push('guia fonético com menos de 8 sons');
+  speaking.phonetics.forEach(p => {
+    if (p.phrases.length !== 3) problems.push(`fonética ${p.id}: precisa de 3 frases`);
+    p.phrases.forEach(f => {
+      const w = words(f.en);
+      if (!f.pt) problems.push(`fonética ${p.id}: frase sem tradução`);
+      (f.focus || []).forEach(x => { if (!normalizeTokens(x).every(t => w.has(t))) problems.push(`fonética ${p.id}: "${x}" não está em "${f.en}"`); });
+    });
+  });
 }
 
 // Curriculum must be built from content/levels and cover every area x level.

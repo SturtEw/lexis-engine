@@ -26,6 +26,8 @@ import { emitLearned } from '../core/events.js';
 import { levelInfo } from '../services/gamification.js';
 import { saveLessonProgress, getLessonResume, clearLessonResume } from '../services/lesson-resume.js';
 import { escapeHtml } from './question-kit.js';
+import { openSpeechSheet } from '../components/speech-drill.js';
+import { lessonSpeechItems } from '../pages/speak.js';
 
 /** Etapas da escada, na ordem. Lições antigas derivam a etapa do tipo. */
 export const STAGE_ORDER = ['recognize', 'build', 'gap', 'listen', 'fix', 'produce'];
@@ -186,7 +188,8 @@ function renderContext() {
   if (!sc?.lines?.length) {
     return `
       <h2 class="lesson-section-title" id="context-title">${CHAT_ICON} Contexto Real</h2>
-      <div class="context-block"><p class="context-scenario">${lesson.context || ''}</p></div>`;
+      <div class="context-block"><p class="context-scenario">${lesson.context || ''}</p></div>
+      ${lessonSpeechItems(lesson).length ? '<div class="scene-actions"><button type="button" class="btn btn-secondary btn-sm scene-speak" id="scene-speak">🎙️ Treinar fala</button></div>' : ''}`;
   }
   const ids = sc.lines.map((_, i) => `scene-pt-${i}`).join(' ');
   return `
@@ -207,6 +210,7 @@ function renderContext() {
       <div class="scene-actions">
         <button type="button" class="tr-toggle" aria-expanded="false" aria-controls="${ids}">🌐 Ver tradução</button>
         <button type="button" class="btn btn-secondary btn-sm" id="scene-play">${SPEAKER_ICON_SM} Ouvir diálogo</button>
+        <button type="button" class="btn btn-secondary btn-sm scene-speak" id="scene-speak">🎙️ Treinar fala</button>
       </div>
     </div>`;
 }
@@ -410,10 +414,12 @@ function showLessonComplete() {
       </div>
       <div class="lesson-complete-actions">
         <button class="btn btn-primary btn-lg" id="continue-btn">${reviewMode ? 'Voltar à trilha' : 'Continuar'}</button>
+        ${lessonSpeechItems(lesson).length ? '<button type="button" class="btn btn-secondary scene-speak" id="complete-speak">🎙️ Treinar a fala desta lição</button>' : ''}
       </div>
     </div>
   `;
   scrollToPractice();
+  document.getElementById('complete-speak')?.addEventListener('click', openLessonSpeech);
   document.getElementById('continue-btn').addEventListener('click', () => {
     if (reviewMode) router.navigate('study');
     else handleLessonComplete();
@@ -492,6 +498,12 @@ const SPEAKER_ICON_SM = '<svg width="16" height="16" viewBox="0 0 24 24" fill="n
 // Tartaruga = ouvir devagar
 const TURTLE_ICON = '<span class="turtle-icon" aria-hidden="true">🐢</span>';
 
+/** "🎙️ Treinar fala": the lesson's dialogue in the speaking drill, over the lesson. */
+function openLessonSpeech() {
+  TTS.stop();
+  openSpeechSheet({ title: `🎙️ Treinar fala · ${escapeHtml(lesson.title || '')}`, items: lessonSpeechItems(lesson).slice(0, 8), mode: 'lesson' });
+}
+
 function bindSpeakers(root) {
   root.querySelectorAll('.speaker-btn[data-chunk]').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -507,6 +519,7 @@ function bindSpeakers(root) {
       btn.innerHTML = icon;
     });
   });
+  root.querySelector('#scene-speak')?.addEventListener('click', openLessonSpeech);
   const play = root.querySelector('#scene-play');
   if (play) {
     play.addEventListener('click', async () => {
